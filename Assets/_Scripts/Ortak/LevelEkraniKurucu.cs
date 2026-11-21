@@ -19,6 +19,8 @@ public class LevelEkraniKurucu : MonoBehaviour
     public const string ArkaplanYol = "Assets/_Art/Bolum1/Arkaplan/arkaplan_adiyaman.png";
     public const string OkYol = "Assets/_Art/Avatar/UI/ui_icon_sag_ok.png";
     public const string FontYol = "Assets/Resources/Fonts/SoruFontu.asset";
+    public const string VolumeAcikYol = "Assets/volume-on.png";
+    public const string VolumeKapaliYol = "Assets/volume-off.png";
 
     // Toplam seviye kartı (3–10 kilitli placeholder)
     private const int ToplamSeviye = 10;
@@ -250,7 +252,7 @@ public class LevelEkraniKurucu : MonoBehaviour
         }
     }
 
-    /// <summary>Sol alt sarı buton — yalnızca fon müziğini aç/kapa.</summary>
+    /// <summary>Sol alt sarı buton — yalnızca fon müziğini aç/kapa (volume-on/off ikon).</summary>
     private static void SesButonunuKur(Transform canvasRoot)
     {
         Button ses = ButonOlustur(canvasRoot, "SesButon", new Vector2(100f, 90f), new Vector2(110f, 110f));
@@ -261,16 +263,31 @@ public class LevelEkraniKurucu : MonoBehaviour
         sesRt.anchoredPosition = new Vector2(100f, 90f);
         ses.GetComponent<Image>().color = SariSecili;
 
-        // Varsayılan TMP — SoruFontu Türkçe glifleri bozabilir
-        TextMeshProUGUI yazi = TmpOlustur(
-            ses.transform, "SesYazi", "Müzik", 26f, Vector2.zero, new Vector2(100f, 90f));
-        yazi.font = TMP_Settings.defaultFontAsset;
-        yazi.fontStyle = FontStyles.Bold;
-        yazi.color = new Color(0.35f, 0.18f, 0.35f, 1f);
-        yazi.textWrappingMode = TextWrappingModes.NoWrap;
+        // Dosyadan tam kare (Multiple dilim volume-on'u yarım gösterirdi)
+        Sprite acikSp = VolumeSpriteYukle(VolumeAcikYol, "volume-on.png");
+        Sprite kapaliSp = VolumeSpriteYukle(VolumeKapaliYol, "volume-off.png");
+
+        // İkon: butonu doldur, ortala, aspect koru
+        Image ikon = ImageOlustur(ses.transform, "SesIkon", Vector2.zero, new Vector2(88f, 88f));
+        RectTransform ikonRt = ikon.rectTransform;
+        ikonRt.anchorMin = new Vector2(0.5f, 0.5f);
+        ikonRt.anchorMax = new Vector2(0.5f, 0.5f);
+        ikonRt.pivot = new Vector2(0.5f, 0.5f);
+        ikonRt.anchoredPosition = Vector2.zero;
+        ikonRt.sizeDelta = new Vector2(88f, 88f);
+        ikon.raycastTarget = false;
+        ikon.type = Image.Type.Simple;
+        ikon.preserveAspect = true;
+        if (acikSp != null)
+        {
+            ikon.sprite = acikSp;
+            ikon.color = Color.white;
+        }
 
         SesAcKapaButonu acKapa = ses.gameObject.AddComponent<SesAcKapaButonu>();
-        acKapa.durumYazisi = yazi;
+        acKapa.ikonGorseli = ikon;
+        acKapa.volumeAcik = acikSp;
+        acKapa.volumeKapali = kapaliSp;
         acKapa.GorunumuGuncelle();
     }
 
@@ -392,6 +409,34 @@ public class LevelEkraniKurucu : MonoBehaviour
         string ad = System.IO.Path.GetFileNameWithoutExtension(path);
         return Resources.Load<Sprite>("Leveller/" + ad);
 #endif
+    }
+
+    /// <summary>
+    /// volume-on/off tam kare sprite.
+    /// Multiple dilimde AssetDatabase ilk parçayı (yalnız hoparlör) verdiği için
+    /// önce dosyadan tüm texture ile Sprite oluşturulur.
+    /// </summary>
+    private static Sprite VolumeSpriteYukle(string assetYolu, string dosyaAdi)
+    {
+        string fullPath = System.IO.Path.Combine(Application.dataPath, dosyaAdi);
+        if (System.IO.File.Exists(fullPath))
+        {
+            byte[] bytes = System.IO.File.ReadAllBytes(fullPath);
+            Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            if (tex.LoadImage(bytes))
+            {
+                tex.filterMode = FilterMode.Bilinear;
+                tex.wrapMode = TextureWrapMode.Clamp;
+                return Sprite.Create(
+                    tex,
+                    new Rect(0f, 0f, tex.width, tex.height),
+                    new Vector2(0.5f, 0.5f),
+                    100f);
+            }
+        }
+
+        // Yedek: Single import edilmiş AssetDatabase sprite
+        return SpriteYukle(assetYolu);
     }
 
     /// <summary>kilit_sari.png dosyasını Application.dataPath üzerinden yükler.</summary>
