@@ -36,7 +36,7 @@ public static class LevelEkraniKurulumEditor
         SpriteOlarakGarantiEt(LevelEkraniKurucu.KilitYol);
         SpriteOlarakGarantiEt(LevelEkraniKurucu.ArkaplanYol);
         SpriteOlarakGarantiEt(LevelEkraniKurucu.YildizYol);
-        SpriteOlarakGarantiEt(LevelEkraniKurucu.OkYol);
+        SpriteOlarakGarantiEt(LevelEkraniKurucu.KarakterSecYol);
 
         Scene scene = EditorSceneManager.OpenScene(LevelSahne, OpenSceneMode.Single);
 

@@ -17,7 +17,8 @@ public class LevelEkraniKurucu : MonoBehaviour
     public const string KilitYol = "Assets/_Art/Leveller/kilit_sari.png";
     public const string YildizYol = "Assets/_Art/Bolum2/UI/Dogru_Yildiz.png";
     public const string ArkaplanYol = "Assets/_Art/Bolum1/Arkaplan/arkaplan_adiyaman.png";
-    public const string OkYol = "Assets/_Art/Avatar/UI/ui_icon_sag_ok.png";
+    // Geri butonu: karakter seçim ikonu (Assets kökü)
+    public const string KarakterSecYol = "Assets/karakter-sec.png";
     public const string FontYol = "Assets/Resources/Fonts/SoruFontu.asset";
     public const string VolumeAcikYol = "Assets/volume-on.png";
     public const string VolumeKapaliYol = "Assets/volume-off.png";
@@ -88,7 +89,8 @@ public class LevelEkraniKurucu : MonoBehaviour
         // Hazır PNG asset (kodla çizilmez)
         Sprite kilitSprite = KilitSpriteDosyadanYukle();
         Sprite yildiz = SpriteYukle(YildizYol);
-        Sprite okSprite = SpriteYukle(OkYol);
+        // Geri butonu için karakter-sec.png (ok yerine)
+        Sprite karakterSecSprite = KarakterSecSpriteYukle();
         TMP_FontAsset font = FontYukle();
 
         // Arka plan
@@ -106,7 +108,7 @@ public class LevelEkraniKurucu : MonoBehaviour
         arka.color = new Color(0.75f, 0.75f, 0.8f, 1f);
         arka.raycastTarget = false;
 
-        // Geri butonu
+        // Geri butonu (avatar seçime dönüş — karakter-sec ikonu)
         Button geri = ButonOlustur(canvasRoot, "GeriButon", new Vector2(100f, -90f), new Vector2(96f, 96f));
         RectTransform geriRt = geri.GetComponent<RectTransform>();
         geriRt.anchorMin = new Vector2(0f, 1f);
@@ -114,14 +116,13 @@ public class LevelEkraniKurucu : MonoBehaviour
         geriRt.pivot = new Vector2(0.5f, 0.5f);
         geriRt.anchoredPosition = new Vector2(100f, -90f);
         geri.GetComponent<Image>().color = SariSecili;
-        if (okSprite != null)
+        if (karakterSecSprite != null)
         {
-            Image okImg = ImageOlustur(geri.transform, "Ok", Vector2.zero, new Vector2(48f, 48f));
-            okImg.sprite = okSprite;
-            okImg.preserveAspect = true;
-            okImg.color = new Color(0.35f, 0.18f, 0.35f, 1f);
-            okImg.raycastTarget = false;
-            okImg.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+            Image ikonImg = ImageOlustur(geri.transform, "KarakterSecIkon", Vector2.zero, new Vector2(72f, 72f));
+            ikonImg.sprite = karakterSecSprite;
+            ikonImg.preserveAspect = true;
+            ikonImg.color = Color.white;
+            ikonImg.raycastTarget = false;
         }
         else
         {
@@ -461,6 +462,30 @@ public class LevelEkraniKurucu : MonoBehaviour
 
         // Son çare: Unity import
         return SpriteYukle(KilitYol);
+    }
+
+    /// <summary>karakter-sec.png — Assets kökünden tam kare sprite.</summary>
+    private static Sprite KarakterSecSpriteYukle()
+    {
+        string fullPath = System.IO.Path.Combine(Application.dataPath, "karakter-sec.png");
+        if (System.IO.File.Exists(fullPath))
+        {
+            byte[] bytes = System.IO.File.ReadAllBytes(fullPath);
+            Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            if (tex.LoadImage(bytes))
+            {
+                tex.filterMode = FilterMode.Bilinear;
+                tex.wrapMode = TextureWrapMode.Clamp;
+                return Sprite.Create(
+                    tex,
+                    new Rect(0f, 0f, tex.width, tex.height),
+                    new Vector2(0.5f, 0.5f),
+                    100f);
+            }
+        }
+
+        // Yedek: Unity import yolu
+        return SpriteYukle(KarakterSecYol);
     }
 
     private static TMP_FontAsset FontYukle()
