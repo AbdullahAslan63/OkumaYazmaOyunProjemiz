@@ -19,6 +19,8 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
     private const string GunesYolu = "Assets/_Art/Bolum1/UI/güneş.jpeg";
     private const string IsinYolu = "Assets/_Art/Bolum1/UI/ışın.jpeg";
     private const string TekrarDeneYolu = "Assets/_Art/Bolum2/UI/Tekrar_Dene_Mavi.png";
+    // Level 1 bitiş ekranındaki turuncu yeniden dene
+    private const string TekrarDeneTuruncuYolu = "Assets/_Art/Bolum1/UI/Tekrar_Dene_Turuncu.png";
     private const string SonrakiIkonYolu = "Assets/_Art/Avatar/UI/ui_icon_sag_ok.png";
     private const string DogruIkonYolu = "Assets/_Art/Bolum2/UI/correct_check.png";
     private const string YanlisIkonYolu = "Assets/_Art/Bolum2/UI/wrong_x.png";
@@ -114,7 +116,7 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
 #endif
         }
 
-        Canvas canvas = FindAnyObjectByType<Canvas>();
+        Canvas canvas = SahneGecisi.OyunCanvasiniBul();
         GameObject canvasGo;
         if (canvas == null)
         {
@@ -194,7 +196,7 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
 
         yonetici.oyunSuresi = 60f;
 
-        Canvas canvas = FindAnyObjectByType<Canvas>();
+        Canvas canvas = SahneGecisi.OyunCanvasiniBul();
         if (canvas == null)
             return;
 
@@ -211,15 +213,34 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         }
 
         if (yonetici.gunesSayac != null)
-            yonetici.gunesSayac.isinSuresi = 4f;
+        {
+            // Işın sayısı kaç olursa olsun tur 60 saniye
+            yonetici.oyunSuresi = 60f;
+            int adet = yonetici.gunesSayac.isinlar != null ? yonetici.gunesSayac.isinlar.Length : 0;
+            if (adet < 1)
+            {
+                adet = 15;
+            }
 
-        // Süre yazısı → sol üst Doğru sayacı (mm:ss yok; SoruFontu Türkçe bozar)
+            yonetici.gunesSayac.isinSuresi = 60f / adet;
+            // Var olan sayaç da sol üste gelsin
+            GunesSayaciniSolaAl(yonetici.gunesSayac.GetComponent<RectTransform>());
+        }
+
+        DuraklatmaMenusu.Kur(
+            canvasT,
+            new Color(0.35f, 0.55f, 0.95f, 1f),
+            ArtSpriteYukle(TekrarDeneYolu),
+            yonetici.TekrarOyna,
+            yonetici.AnaMenuyeDon);
+
+        // Doğru sayacı güneşin sağında, sol yarıda (mm:ss yok; SoruFontu Türkçe bozar)
         if (yonetici.sureYazisi != null && yonetici.gunesSayac != null)
         {
             yonetici.sureYazisi.text = "Doğru: 0";
             RectTransform srt = yonetici.sureYazisi.rectTransform;
             srt.anchorMin = srt.anchorMax = srt.pivot = new Vector2(0f, 1f);
-            srt.anchoredPosition = new Vector2(28f, -24f);
+            srt.anchoredPosition = new Vector2(360f, -24f);
             srt.sizeDelta = new Vector2(280f, 64f);
             yonetici.sureYazisi.fontSize = 40f;
             yonetici.sureYazisi.fontStyle = FontStyles.Bold;
@@ -293,6 +314,13 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         pRt.offsetMax = Vector2.zero;
         Image perde = panel.GetComponent<Image>();
         if (perde == null) perde = panel.AddComponent<Image>();
+        // Sprite yoksa bu Image çizilmez; Level 1 perdesi dolu bir kare kullanır
+        Sprite perdeSp = Resources.GetBuiltinResource<Sprite>("UI/Skin/Background.psd");
+        if (perdeSp == null)
+            perdeSp = Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd");
+        if (perdeSp != null)
+            perde.sprite = perdeSp;
+        perde.type = Image.Type.Simple;
         perde.color = new Color(0.08f, 0.1f, 0.18f, 0.78f);
         perde.raycastTarget = true;
 
@@ -417,6 +445,7 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         kRt.anchoredPosition = new Vector2(0f, 20f);
         kRt.sizeDelta = new Vector2(780f, 620f);
         Image kartImg = kart.GetComponent<Image>();
+        // Level 1 ile aynı yumuşak kart
         kartImg.sprite = YumusakPariltiYardimcisi.ElipsSpriteAl();
         kartImg.type = Image.Type.Simple;
         kartImg.color = new Color(1f, 1f, 1f, 0.92f);
@@ -434,8 +463,8 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
             new Color32(255, 120, 40, 255),
             new Color32(255, 90, 50, 255),
             new Color32(255, 160, 30, 255));
-        tebrik.outlineWidth = 0.28f;
-        tebrik.outlineColor = new Color32(80, 30, 10, 255);
+        // Kontur font malzemesi yoksa tüm kart kurulumu burada kesiliyordu
+        KonturUygula(tebrik, 0.28f, new Color32(80, 30, 10, 255));
 
         // Yıldız grubu
         GameObject yildizGrup = new GameObject("Yildizlar", typeof(RectTransform));
@@ -457,22 +486,17 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
             yrt.anchoredPosition = new Vector2(xPos[i], 0f);
             yrt.sizeDelta = new Vector2(120f, 120f);
             Image yi = y.GetComponent<Image>();
-            if (yildizSp != null)
-            {
-                yi.sprite = yildizSp;
-                yi.preserveAspect = true;
-            }
+            yi.sprite = yildizSp;
+            yi.preserveAspect = true;
             yi.color = new Color(0.55f, 0.55f, 0.6f, 0.5f);
             yildizlar[i] = yi;
         }
 
         TextMeshProUGUI bitisSkor = UiTmp(kart.transform, "BitisSkor", "Doğru: 0", 52f, new Vector2(0f, -40f), new Vector2(420f, 70f));
-        bitisSkor.font = TMP_Settings.defaultFontAsset;
         bitisSkor.fontStyle = FontStyles.Bold;
         bitisSkor.textWrappingMode = TextWrappingModes.NoWrap;
         bitisSkor.color = new Color(0.2f, 0.35f, 0.55f, 1f);
-        bitisSkor.outlineWidth = 0.15f;
-        bitisSkor.outlineColor = new Color32(255, 255, 255, 220);
+        KonturUygula(bitisSkor, 0.15f, new Color32(255, 255, 255, 220));
 
         // Buton satırı — Ana Menü | Yeniden Dene | Sonraki Level (L1 ile aynı hiza)
         GameObject btnSatir = new GameObject("ButonSatiri", typeof(RectTransform));
@@ -482,13 +506,13 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         bsRt.anchoredPosition = new Vector2(0f, -180f);
         bsRt.sizeDelta = new Vector2(700f, 130f);
 
-        Color mavi = new Color(0.35f, 0.55f, 0.95f, 1f);
+        Color turuncu = new Color(1f, 0.5f, 0.22f, 1f);
 
         Button anaBtn = BitisIkonButonuKur(
             btnSatir.transform,
-            "AnaMenuButon",
+            "AnaMenu",
             -180f,
-            mavi,
+            turuncu,
             null,
             "⌂",
             yonetici.AnaMenuyeDon);
@@ -497,8 +521,8 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
             btnSatir.transform,
             "TekrarDene",
             0f,
-            mavi,
-            ArtSpriteYukle(TekrarDeneYolu),
+            turuncu,
+            ArtSpriteYukle(TekrarDeneTuruncuYolu),
             null,
             yonetici.TekrarOyna);
 
@@ -506,7 +530,7 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
             btnSatir.transform,
             "SonrakiLevel",
             180f,
-            mavi,
+            turuncu,
             ArtSpriteYukle(SonrakiIkonYolu),
             "›",
             yonetici.SonrakiSeviyeyeGit);
@@ -579,8 +603,7 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
                     new Vector2(100f, 100f));
                 yazi.fontStyle = FontStyles.Bold;
                 yazi.color = Color.white;
-                yazi.outlineWidth = 0.2f;
-                yazi.outlineColor = new Color32(15, 40, 90, 255);
+                KonturUygula(yazi, 0.2f, new Color32(90, 30, 10, 255));
                 yazi.raycastTarget = false;
             }
         }
@@ -636,15 +659,24 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         return go;
     }
 
+    /// <summary>Güneş sayacını sol üste yaslar.</summary>
+    static void GunesSayaciniSolaAl(RectTransform kokRt)
+    {
+        if (kokRt == null)
+            return;
+
+        kokRt.anchorMin = new Vector2(0f, 1f);
+        kokRt.anchorMax = new Vector2(0f, 1f);
+        kokRt.pivot = new Vector2(0f, 1f);
+        kokRt.anchoredPosition = new Vector2(28f, -12f);
+    }
+
     GunesSayac GunesSayaciniKur(Transform canvas)
     {
         GameObject kok = new GameObject("GunesSayac", typeof(RectTransform));
         kok.transform.SetParent(canvas, false);
         RectTransform kokRt = kok.GetComponent<RectTransform>();
-        kokRt.anchorMin = new Vector2(1f, 1f);
-        kokRt.anchorMax = new Vector2(1f, 1f);
-        kokRt.pivot = new Vector2(1f, 1f);
-        kokRt.anchoredPosition = new Vector2(-28f, -12f);
+        GunesSayaciniSolaAl(kokRt);
         kokRt.sizeDelta = new Vector2(320f, 320f);
 
         GunesSayac sayac = kok.AddComponent<GunesSayac>();
@@ -688,7 +720,8 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         }
 
         sayac.isinlar = isinlar;
-        sayac.isinSuresi = 4f;
+        // 15 ışın × bu süre = 60 sn
+        sayac.isinSuresi = 60f / isinAdet;
         gunesGo.transform.SetAsLastSibling();
         return sayac;
     }
@@ -767,6 +800,12 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         tmp.fontSize = size;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.color = Color.white;
+        // Kontur, malzemesi olan bir font ister; yoksa kartın geri kalanı kurulmaz
+        TMP_FontAsset font = TMP_Settings.defaultFontAsset;
+        if (font == null || font.material == null)
+            font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+        if (font != null)
+            tmp.font = font;
         RectTransform rt = tmp.rectTransform;
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.pivot = new Vector2(0.5f, 0.5f);
@@ -785,6 +824,15 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         go.GetComponent<Image>().color = renk;
         go.GetComponent<Image>().raycastTarget = false;
         return go;
+    }
+
+    /// <summary>Font malzemesi yoksa outlineWidth tüm kurulumu keser.</summary>
+    static void KonturUygula(TMP_Text tmp, float genislik, Color32 renk)
+    {
+        if (tmp == null || tmp.font == null || tmp.font.material == null)
+            return;
+        tmp.outlineWidth = genislik;
+        tmp.outlineColor = renk;
     }
 
     // Editor'da AssetDatabase; build/Play'de Resources/UI fallback
@@ -851,14 +899,15 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
 
         int w = kaynak.width;
         int h = kaynak.height;
+        // Blit hedefi aktif kalabiliyor; önceki aktif dokuyu blit'ten önce sakla.
+        RenderTexture onceki = RenderTexture.active;
         RenderTexture rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
         Graphics.Blit(kaynak, rt);
-        RenderTexture onceki = RenderTexture.active;
         RenderTexture.active = rt;
         Texture2D kopya = new Texture2D(w, h, TextureFormat.RGBA32, false);
         kopya.ReadPixels(new Rect(0, 0, w, h), 0, 0);
         kopya.Apply();
-        RenderTexture.active = onceki;
+        RenderTexture.active = onceki != rt ? onceki : null;
         RenderTexture.ReleaseTemporary(rt);
         return kopya;
     }

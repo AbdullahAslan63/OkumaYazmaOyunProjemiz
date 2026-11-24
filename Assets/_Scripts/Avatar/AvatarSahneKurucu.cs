@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.IO;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -10,9 +12,8 @@ using UnityEditor;
 #endif
 
 /// <summary>
-/// Avatar seçim UI'sini Roblox tipi dolap düzenine kurar:
-/// solda karakter / renk / aksesuar sekmeleri, sağda 2D karakter.
-/// Aksesuar listesi boşsa art klasöründen doldurur.
+/// Avatar sahnesini ana menü yapar: üstte renkli başlık, solda Oyna ve Çıkış,
+/// sağda karakter ve oklar. Renk / aksesuar panelleri kurulmaz.
 /// </summary>
 [DefaultExecutionOrder(-50)]
 public class AvatarSahneKurucu : MonoBehaviour
@@ -48,10 +49,25 @@ public class AvatarSahneKurucu : MonoBehaviour
     private static Sprite kareSprite;
     private static Sprite daireSprite;
     private static Sprite yuvarlakKareSprite;
+    private static Sprite hapSprite;
 
-    // Dolap görselinin dünya merkezi — karakter halıya hizalansın
+    // Başlık harfleri: kırmızı, turuncu, altın, yeşil, mavi, mor
+    static readonly Color[] HarfRenkleri =
+    {
+        new Color(0.90f, 0.22f, 0.24f, 1f),
+        new Color(0.95f, 0.48f, 0.12f, 1f),
+        new Color(0.95f, 0.75f, 0.12f, 1f),
+        new Color(0.18f, 0.62f, 0.34f, 1f),
+        new Color(0.18f, 0.42f, 0.88f, 1f),
+        new Color(0.52f, 0.26f, 0.76f, 1f)
+    };
+
+    static readonly Color SariOyna = new Color(1f, 0.85f, 0.15f, 1f);
+    static readonly Color KremCikis = new Color(0.96f, 0.90f, 0.78f, 1f);
+    static readonly Color YaziKahve = new Color(0.35f, 0.20f, 0.10f, 1f);
+
+    // Dolap görselinin dünya merkezi
     private static Vector3 dolapMerkez;
-    private static float dolapYukseklik;
 
     void Awake()
     {
@@ -88,14 +104,18 @@ public class AvatarSahneKurucu : MonoBehaviour
         secim.avatarGorunumu = avatarGorunumu;
         secim.sonrakiSahneAdi = "LevelEkranı";
 
-        SolPaneliKur(secim, avatarGorunumu);
+        // AddComponent Awake menüyü kurduysa ikinci kez ekleme
+        if (secim.playDuzeniKuruldu)
+            return;
+
+        AnaMenuKur(secim);
         DolapArkaPlaniniKur();
         AvatariSagaAl(avatarGorunumu);
     }
 
     /// <summary>
-    /// Sahnedeki eski alt-bar Canvas'ı Roblox tipi dolap düzenine çevirir.
-    /// Hayvan / aksesuar verisini silmez.
+    /// Sahnedeki eski Canvas'ı ana menüye çevirir.
+    /// Hayvan verisini silmez.
     /// </summary>
     public static void MevcutCanvasaDolapUygula(AvatarSecimEkrani secim)
     {
@@ -113,12 +133,8 @@ public class AvatarSahneKurucu : MonoBehaviour
         }
         else
         {
-            bool eskiOkVar =
-                secim.transform.Find("GeriButon") != null ||
-                secim.transform.Find("IleriButon") != null ||
-                secim.transform.Find("RenkPaneli") != null;
-            bool solVar = secim.transform.Find("SolPanel") != null;
-            if (solVar && !eskiOkVar)
+            // Oyna varsa menü güncel; eski sol katalog yeniden kurulur
+            if (secim.transform.Find("OynaButon") != null)
                 return;
         }
 
@@ -144,7 +160,7 @@ public class AvatarSahneKurucu : MonoBehaviour
             Object.DestroyImmediate(cocuk);
         }
 
-        SolPaneliKur(secim, gorunum);
+        AnaMenuKur(secim);
         DolapArkaPlaniniKur();
         AvatariSagaAl(gorunum);
     }
@@ -155,15 +171,20 @@ public class AvatarSahneKurucu : MonoBehaviour
         if (gorunum == null)
             return;
 
-        if (dolapYukseklik < 0.1f)
-            dolapYukseklik = 10f;
-        if (dolapMerkez == Vector3.zero)
-            dolapMerkez = new Vector3(4.2f, 0f, 0f);
+        Camera cam = Camera.main;
+        float yukseklik = 10f;
+        float genislik = 16f;
+        if (cam != null && cam.orthographic)
+        {
+            yukseklik = cam.orthographicSize * 2f;
+            genislik = yukseklik * cam.aspect;
+        }
 
-        // Ayaklar halının / ışık lekesinin ortasında dursun
-        float haliY = dolapMerkez.y - dolapYukseklik * 0.5f + dolapYukseklik * 0.20f;
+        // Oda tam ekran; karakter yine sağ yarıda durur
+        float x = genislik * 0.22f;
+        float haliY = -yukseklik * 0.5f + yukseklik * 0.20f;
         float zemin = gorunum.hedefZeminY;
-        gorunum.transform.position = new Vector3(dolapMerkez.x, haliY - zemin - 1.35f, 0f);
+        gorunum.transform.position = new Vector3(x, haliY - zemin - 1.35f, 0f);
 
         if (gorunum.govdeRenderer != null)
             gorunum.govdeRenderer.sortingOrder = 10;
@@ -200,11 +221,10 @@ public class AvatarSahneKurucu : MonoBehaviour
             genislik = yukseklik * cam.aspect;
         }
 
-        // Sol katalog %48 — görsel biraz alta girsin ki birleşim çizgisi görünmesin
-        float solOran = 0.46f;
-        float hedefW = genislik * (1f - solOran);
+        // Katalog paneli yok; oda görseli tüm kamerayı kaplar
+        float hedefW = genislik;
         float hedefH = yukseklik;
-        float merkezX = -genislik * 0.5f + genislik * solOran + hedefW * 0.5f;
+        float merkezX = 0f;
         float merkezY = 0f;
 
         // Görseli sağ paneli kaplayacak şekilde ölçekle (en-boy bozulmasın)
@@ -213,7 +233,6 @@ public class AvatarSahneKurucu : MonoBehaviour
         float olcek = Mathf.Max(hedefW / spriteW, hedefH / spriteH);
 
         dolapMerkez = new Vector3(merkezX, merkezY, 0f);
-        dolapYukseklik = spriteH * olcek;
         SpriteObje(kok.transform, "DolapArkaPlan", dolap, Color.white, dolapMerkez, new Vector3(olcek, olcek, 1f), -50);
     }
 
@@ -229,6 +248,254 @@ public class AvatarSahneKurucu : MonoBehaviour
             return null;
 
         return Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    /// <summary>Eski renk ve aksesuar kaydını kapatır; hayvanın kendi çizimi kalsın.</summary>
+    static void SadeGorunumuUygula()
+    {
+        if (!Application.isPlaying || AvatarYoneticisi.Instance == null)
+            return;
+
+        AvatarYoneticisi.Instance.RenkSec(Color.white);
+        AvatarYoneticisi.Instance.AksesuarSec(-1);
+    }
+
+    /// <summary>Başlık, Oyna, Çıkış ve karakter oklarını kurar.</summary>
+    static void AnaMenuKur(AvatarSecimEkrani secim)
+    {
+        if (secim == null)
+            return;
+
+        SadeGorunumuUygula();
+
+        Transform canvas = secim.transform;
+        BaslikKur(canvas);
+        MenuButonlariniKur(canvas, secim);
+        OklariKur(canvas, secim);
+    }
+
+    /// <summary>Üst ortada her harfi ayrı renkli başlık.</summary>
+    static void BaslikKur(Transform canvas)
+    {
+        GameObject kok = new GameObject("OyunBasligi", typeof(RectTransform));
+        kok.transform.SetParent(canvas, false);
+        RectTransform rt = kok.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 1f);
+        rt.anchorMax = new Vector2(0.5f, 1f);
+        rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = new Vector2(0f, -28f);
+        rt.sizeDelta = new Vector2(1500f, 120f);
+
+        HorizontalLayoutGroup lay = kok.AddComponent<HorizontalLayoutGroup>();
+        lay.childAlignment = TextAnchor.MiddleCenter;
+        lay.spacing = 2f;
+        lay.childControlWidth = false;
+        lay.childControlHeight = true;
+        lay.childForceExpandWidth = false;
+        lay.childForceExpandHeight = true;
+
+        TMP_FontAsset font = SoruFontuYukle();
+        const string yazi = "Okuma Yazma Oyunu";
+        int renkIndex = 0;
+        for (int i = 0; i < yazi.Length; i++)
+        {
+            char harf = yazi[i];
+            bool bosluk = harf == ' ';
+            Color renk = bosluk ? Color.clear : HarfRenkleri[renkIndex % HarfRenkleri.Length];
+            if (!bosluk)
+                renkIndex++;
+
+            GameObject harfGo = new GameObject(bosluk ? "Bosluk" : harf.ToString(), typeof(RectTransform));
+            harfGo.transform.SetParent(kok.transform, false);
+            LayoutElement le = harfGo.AddComponent<LayoutElement>();
+            le.preferredWidth = bosluk ? 28f : 72f;
+            le.preferredHeight = 110f;
+
+            if (bosluk)
+                continue;
+
+            if (font != null)
+                HarfTmpEkle(harfGo.transform, harf, renk, font);
+            else
+                HarfGolgeli(TextEkle(harfGo.transform, harf.ToString(), 72, renk).gameObject);
+        }
+    }
+
+    /// <summary>Kahverengi düşen gölge; yazının okunması için.</summary>
+    static void HarfGolgeli(GameObject yazi)
+    {
+        Shadow golge = yazi.AddComponent<Shadow>();
+        golge.effectColor = new Color(YaziKahve.r, YaziKahve.g, YaziKahve.b, 0.8f);
+        golge.effectDistance = new Vector2(3f, -3f);
+        golge.useGraphicAlpha = true;
+    }
+
+    /// <summary>Tek başlık harfi.</summary>
+    static void HarfTmpEkle(Transform parent, char harf, Color renk, TMP_FontAsset font)
+    {
+        GameObject go = new GameObject("Yazi", typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+
+        TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
+        tmp.text = harf.ToString();
+        tmp.font = font;
+        tmp.fontSize = 78f;
+        tmp.fontStyle = FontStyles.Bold;
+        tmp.color = renk;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.overflowMode = TextOverflowModes.Overflow;
+        tmp.raycastTarget = false;
+        HarfGolgeli(go);
+    }
+
+    /// <summary>Solda büyük Oyna, altında küçük Çıkış.</summary>
+    static void MenuButonlariniKur(Transform canvas, AvatarSecimEkrani secim)
+    {
+        TMP_FontAsset font = SoruFontuYukle();
+
+        Button oyna = HapButon(canvas, "OynaButon", new Vector2(90f, 56f), new Vector2(460f, 150f), SariOyna);
+        ButonYazisi(oyna.transform, "OYNA", 64f, YaziKahve, font);
+        GolgeEkle(oyna.gameObject, new Color(0.45f, 0.28f, 0.08f, 0.45f), new Vector2(0f, -8f));
+        oyna.onClick.AddListener(secim.DevamEt);
+
+        Button cikis = HapButon(canvas, "CikisButon", new Vector2(90f, -78f), new Vector2(240f, 78f), KremCikis);
+        ButonYazisi(cikis.transform, "Çıkış", 34f, YaziKahve, font);
+        GolgeEkle(cikis.gameObject, new Color(0.35f, 0.20f, 0.10f, 0.28f), new Vector2(0f, -5f));
+        cikis.onClick.AddListener(secim.Cikis);
+    }
+
+    /// <summary>Karakterin solunda ve sağında ok.</summary>
+    static void OklariKur(Transform canvas, AvatarSecimEkrani secim)
+    {
+        Button sol = OkButonu(canvas, "SolOk", new Vector2(0.58f, 0.42f), true);
+        sol.onClick.AddListener(secim.OncekiHayvan);
+
+        Button sag = OkButonu(canvas, "SagOk", new Vector2(0.86f, 0.42f), false);
+        sag.onClick.AddListener(secim.SonrakiHayvan);
+    }
+
+    /// <summary>Sol kenara yaslı hap buton.</summary>
+    static Button HapButon(Transform parent, string ad, Vector2 pos, Vector2 size, Color renk)
+    {
+        Button btn = Buton(parent, ad, pos, size, renk);
+        Image img = btn.GetComponent<Image>();
+        img.sprite = HapSpriteAl();
+        img.type = Image.Type.Sliced;
+        img.pixelsPerUnitMultiplier = 1f;
+        RectTransform rt = btn.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0f, 0.5f);
+        rt.anchorMax = new Vector2(0f, 0.5f);
+        rt.pivot = new Vector2(0f, 0.5f);
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = size;
+        return btn;
+    }
+
+    /// <summary>Krem daire içinde ok. Sola bakması için ikon çevrilir.</summary>
+    static Button OkButonu(Transform parent, string ad, Vector2 anchor, bool sola)
+    {
+        Button btn = Buton(parent, ad, Vector2.zero, new Vector2(130f, 130f), new Color(0.98f, 0.95f, 0.88f, 1f));
+        Image img = btn.GetComponent<Image>();
+        img.sprite = DaireSpriteAl();
+        img.type = Image.Type.Simple;
+        RectTransform rt = btn.GetComponent<RectTransform>();
+        rt.anchorMin = anchor;
+        rt.anchorMax = anchor;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = Vector2.zero;
+
+        GolgeEkle(btn.gameObject, new Color(0.35f, 0.20f, 0.10f, 0.28f), new Vector2(0f, -6f));
+
+        GameObject ikon = new GameObject("Ikon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        ikon.transform.SetParent(btn.transform, false);
+        RectTransform ikonRt = ikon.GetComponent<RectTransform>();
+        ikonRt.anchorMin = new Vector2(0.16f, 0.22f);
+        ikonRt.anchorMax = new Vector2(0.84f, 0.78f);
+        ikonRt.offsetMin = Vector2.zero;
+        ikonRt.offsetMax = Vector2.zero;
+        if (sola)
+            ikonRt.localScale = new Vector3(-1f, 1f, 1f);
+
+        Image ikonImg = ikon.GetComponent<Image>();
+        ikonImg.sprite = OkSpriteYukle();
+        ikonImg.preserveAspect = true;
+        ikonImg.raycastTarget = false;
+        return btn;
+    }
+
+    static void ButonYazisi(Transform parent, string metin, float punto, Color renk, TMP_FontAsset font)
+    {
+        if (font == null)
+        {
+            TextEkle(parent, metin, Mathf.RoundToInt(punto), renk);
+            return;
+        }
+
+        GameObject go = new GameObject("Yazi", typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+
+        TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
+        tmp.text = metin;
+        tmp.font = font;
+        tmp.fontSize = punto;
+        tmp.fontStyle = FontStyles.Bold;
+        tmp.color = renk;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.raycastTarget = false;
+    }
+
+    static TMP_FontAsset SoruFontuYukle()
+    {
+#if UNITY_EDITOR
+        return AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Resources/Fonts/SoruFontu.asset");
+#else
+        return Resources.Load<TMP_FontAsset>("Fonts/SoruFontu");
+#endif
+    }
+
+    /// <summary>Okun ana gövdesi. Editörde dilim, build'de dosyadaki aynı dikdörtgen.</summary>
+    static Sprite OkSpriteYukle()
+    {
+#if UNITY_EDITOR
+        Object[] hepsi = AssetDatabase.LoadAllAssetsAtPath("Assets/_Art/Avatar/UI/ui_icon_sag_ok.png");
+        if (hepsi != null)
+        {
+            for (int i = 0; i < hepsi.Length; i++)
+            {
+                Sprite s = hepsi[i] as Sprite;
+                if (s != null && s.name == "ui_icon_sag_ok_0")
+                    return s;
+            }
+        }
+#endif
+        string tam = Path.Combine(Application.dataPath, "_Art/Avatar/UI/ui_icon_sag_ok.png");
+        if (!File.Exists(tam))
+            return null;
+
+        byte[] bayt = File.ReadAllBytes(tam);
+        Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+        if (!tex.LoadImage(bayt))
+            return null;
+
+        // Sprite sheet'teki büyük ok (meta rect)
+        const int x = 13;
+        const int y = 75;
+        const int w = 495;
+        const int h = 366;
+        if (x + w > tex.width || y + h > tex.height)
+            return Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+
+        return Sprite.Create(tex, new Rect(x, y, w, h), new Vector2(0.5f, 0.5f), 100f);
     }
 
     /// <summary>Soldaki katalog paneli + sekmeleri + seçenek ızgaralarını kurar.</summary>
@@ -893,6 +1160,47 @@ public class AvatarSahneKurucu : MonoBehaviour
             new Vector4(r, r, r, r));
         yuvarlakKareSprite.name = "YuvarlakKareSprite";
         return yuvarlakKareSprite;
+    }
+
+    /// <summary>Uçları yuvarlak hap. Geniş butonda 9-slice ile şeker gibi durur.</summary>
+    static Sprite HapSpriteAl()
+    {
+        if (hapSprite != null)
+            return hapSprite;
+
+        int s = 64;
+        int r = 30;
+        Texture2D t = new Texture2D(s, s, TextureFormat.RGBA32, false);
+        t.filterMode = FilterMode.Bilinear;
+        t.wrapMode = TextureWrapMode.Clamp;
+        for (int y = 0; y < s; y++)
+        {
+            for (int x = 0; x < s; x++)
+            {
+                float cx = Mathf.Clamp(x, r, s - 1 - r);
+                float cy = Mathf.Clamp(y, r, s - 1 - r);
+                float dx = x - cx;
+                float dy = y - cy;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                Color c = Color.white;
+                if (d > r)
+                    c = Color.clear;
+                else if (d > r - 1.2f)
+                    c.a = Mathf.Clamp01(r - d);
+                t.SetPixel(x, y, c);
+            }
+        }
+        t.Apply();
+        hapSprite = Sprite.Create(
+            t,
+            new Rect(0f, 0f, s, s),
+            new Vector2(0.5f, 0.5f),
+            100f,
+            0,
+            SpriteMeshType.FullRect,
+            new Vector4(r, r, r, r));
+        hapSprite.name = "HapSprite";
+        return hapSprite;
     }
 
     static void EventSystemiGarantiEt()

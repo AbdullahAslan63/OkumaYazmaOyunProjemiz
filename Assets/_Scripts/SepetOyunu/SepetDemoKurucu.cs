@@ -242,8 +242,8 @@ public class SepetDemoKurucu : MonoBehaviour
 #endif
         }
 
-        // Mevcut canvas veya yeni
-        Canvas canvas = FindAnyObjectByType<Canvas>();
+        // Geçiş perdesinin canvas'ı değil; oyun canvas'ı
+        Canvas canvas = SahneGecisi.OyunCanvasiniBul();
         GameObject canvasGo;
         if (canvas == null)
         {
@@ -260,15 +260,15 @@ public class SepetDemoKurucu : MonoBehaviour
             canvasGo = canvas.gameObject;
         }
 
-        // Üst orta küçük puan barı
+        // Sol üst, güneşin sağında küçük puan barı
         GameObject bar = new GameObject("PuanBari", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         bar.transform.SetParent(canvasGo.transform, false);
         RectTransform barRt = bar.GetComponent<RectTransform>();
-        // Sol üst köşe
+        // Güneş kökü x=28, genişlik 320; bar ışınların dışında kalsın
         barRt.anchorMin = new Vector2(0f, 1f);
         barRt.anchorMax = new Vector2(0f, 1f);
         barRt.pivot = new Vector2(0f, 1f);
-        barRt.anchoredPosition = new Vector2(24f, -24f);
+        barRt.anchoredPosition = new Vector2(360f, -24f);
         barRt.sizeDelta = new Vector2(280f, 64f);
         Image barImg = bar.GetComponent<Image>();
         barImg.color = new Color(0.12f, 0.18f, 0.32f, 0.82f);
@@ -281,7 +281,7 @@ public class SepetDemoKurucu : MonoBehaviour
         sureTmp.color = Color.white;
         sureTmp.gameObject.SetActive(false);
 
-        // Sağ üst: güneş + 12 ışın
+        // Sol üst: güneş + ışınlar
         GunesSayac gunes = GunesSayaciniKur(canvasGo.transform, yonetici);
 
         // Bitiş paneli: 3 yıldız + Tekrar Dene
@@ -326,18 +326,24 @@ public class SepetDemoKurucu : MonoBehaviour
         yonetici.skorYazisi = skorTmp;
         yonetici.sureYazisi = sureTmp;
         yonetici.gunesSayac = gunes;
+        DuraklatmaMenusu.Kur(
+            canvasGo.transform,
+            new Color(1f, 0.5f, 0.22f, 1f),
+            ArtSpriteYukle(TekrarDeneYolu),
+            yonetici.TekrarOyna,
+            yonetici.AnaMenuyeDon);
     }
 
-    // Sağ üst güneş + çevresinde 12 ışın (siyah arka plan silinir)
+    // Sol üst güneş + çevresinde ışınlar (siyah arka plan silinir)
     private GunesSayac GunesSayaciniKur(Transform canvas, SepetOyunYoneticisi yonetici)
     {
         GameObject kok = new GameObject("GunesSayac", typeof(RectTransform));
         kok.transform.SetParent(canvas, false);
         RectTransform kokRt = kok.GetComponent<RectTransform>();
-        kokRt.anchorMin = new Vector2(1f, 1f);
-        kokRt.anchorMax = new Vector2(1f, 1f);
-        kokRt.pivot = new Vector2(1f, 1f);
-        kokRt.anchoredPosition = new Vector2(-28f, -12f);
+        kokRt.anchorMin = new Vector2(0f, 1f);
+        kokRt.anchorMax = new Vector2(0f, 1f);
+        kokRt.pivot = new Vector2(0f, 1f);
+        kokRt.anchoredPosition = new Vector2(28f, -12f);
         // Daha büyük sayaç
         kokRt.sizeDelta = new Vector2(320f, 320f);
 
@@ -455,14 +461,15 @@ public class SepetDemoKurucu : MonoBehaviour
 
         int w = kaynak.width;
         int h = kaynak.height;
+        // Blit hedefi aktif kalabiliyor; önceki aktif dokuyu blit'ten önce sakla.
+        RenderTexture onceki = RenderTexture.active;
         RenderTexture rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
         Graphics.Blit(kaynak, rt);
-        RenderTexture onceki = RenderTexture.active;
         RenderTexture.active = rt;
         Texture2D kopya = new Texture2D(w, h, TextureFormat.RGBA32, false);
         kopya.ReadPixels(new Rect(0, 0, w, h), 0, 0);
         kopya.Apply();
-        RenderTexture.active = onceki;
+        RenderTexture.active = onceki != rt ? onceki : null;
         RenderTexture.ReleaseTemporary(rt);
         return kopya;
     }

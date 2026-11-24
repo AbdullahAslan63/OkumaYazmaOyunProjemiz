@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
@@ -243,6 +242,7 @@ public class SepetOyunYoneticisi : MonoBehaviour
             bitisPaneli.SetActive(false);
         }
 
+        DuraklatmaMenusu.ButonuGoster();
         // Oyun HUD'unu geri aç
         OyunHudunuAyarla(true);
 
@@ -282,8 +282,8 @@ public class SepetOyunYoneticisi : MonoBehaviour
             return;
         }
 
-        // Level seçim sahnesini aç
-        SceneManager.LoadScene(anaMenuSahneAdi);
+        // Level seçim sahnesini perdeyle aç
+        SahneGecisi.Git(anaMenuSahneAdi);
     }
 
     /// <summary>Sonraki seviye sahnesini açar.</summary>
@@ -295,8 +295,8 @@ public class SepetOyunYoneticisi : MonoBehaviour
             return;
         }
 
-        // Sonraki mini oyun / level ekranı
-        SceneManager.LoadScene(sonrakiSahneAdi);
+        // Sonraki mini oyun / level ekranı perdeyle
+        SahneGecisi.Git(sonrakiSahneAdi);
     }
 
     /// <summary>Yeni harf seçer, objeleri yeniden dizer (ilk tur / animasyonsuz).</summary>
@@ -763,6 +763,7 @@ public class SepetOyunYoneticisi : MonoBehaviour
         oyunAktif = false;
         islemKilitli = true;
         kalanSure = 0f;
+        DuraklatmaMenusu.OyunuKapatti();
         SureYazisiniGuncelle();
 
         if (OyunKarakteri.Instance != null)

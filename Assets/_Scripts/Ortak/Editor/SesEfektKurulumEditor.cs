@@ -170,15 +170,19 @@ public static class SesEfektKurulumEditor
         }
         ses.harfSesleri = harfler.ToArray();
 
-        // Oyun müziği: Level 1 / Level 2 ayrı; oyunMuzigi yedek
+        // Oyun müziği: Level 1 / Level 2 adıyla; ana tema ayrı dosya
         AudioClip[] muzikler = ClipleriYukle(MuzikKlasor);
-        ses.level1Muzigi = MuzikClipiniSec(muzikler, "level1", "sepet", "kapadokya", "anadolu");
-        ses.level2Muzigi = MuzikClipiniSec(muzikler, "level2", "harf", "harfsecme");
-        ses.oyunMuzigi = MuzikClipiniSec(muzikler, "oyun", "sesli", "sarki", "şarkı");
+        ses.anaTemaMuzigi = AssetDatabase.LoadAssetAtPath<AudioClip>(
+            "Assets/_Audio/Muzik/Harf Harfe El Verir.wav");
+        if (ses.anaTemaMuzigi == null)
+            ses.anaTemaMuzigi = MuzikClipiniAdaGore(muzikler, "Harf Harfe El Verir");
+        ses.level1Muzigi = MuzikClipiniAdaGore(muzikler, "level1");
+        ses.level2Muzigi = MuzikClipiniAdaGore(muzikler, "level2");
         if (ses.level1Muzigi == null)
-            ses.level1Muzigi = MuzikClipiniSec(muzikler, "level1");
+            ses.level1Muzigi = MuzikClipiniSecHaric(muzikler, ses.anaTemaMuzigi, "sepet", "kapadokya", "anadolu");
         if (ses.level2Muzigi == null)
-            ses.level2Muzigi = MuzikClipiniSec(muzikler, "level2");
+            ses.level2Muzigi = MuzikClipiniSecHaric(muzikler, ses.anaTemaMuzigi, "harfsecme");
+        ses.oyunMuzigi = MuzikClipiniSecHaric(muzikler, ses.anaTemaMuzigi, "oyun", "sesli", "sarki", "şarkı");
         if (ses.oyunMuzigi == null)
             ses.oyunMuzigi = ses.level2Muzigi != null ? ses.level2Muzigi : ses.level1Muzigi;
         // Harf/obje duyulsun diye fon kısık
@@ -199,7 +203,7 @@ public static class SesEfektKurulumEditor
             while (siradaki < muzikler.Length)
             {
                 AudioClip aday = muzikler[siradaki++];
-                if (aday == null || aday == ses.oyunMuzigi || aday == ses.level1Muzigi || aday == ses.level2Muzigi)
+                if (aday == null || aday == ses.oyunMuzigi || aday == ses.level1Muzigi || aday == ses.level2Muzigi || aday == ses.anaTemaMuzigi)
                     continue;
                 ses.hayvanMuzikleri[i] = aday;
                 break;
@@ -226,6 +230,7 @@ public static class SesEfektKurulumEditor
             " prompt=" + (ses.soruPromptSesi != null ? ses.soruPromptSesi.name : "yok") +
             " level1Muzigi=" + (ses.level1Muzigi != null ? ses.level1Muzigi.name : "yok") +
             " level2Muzigi=" + (ses.level2Muzigi != null ? ses.level2Muzigi.name : "yok") +
+            " anaTema=" + (ses.anaTemaMuzigi != null ? ses.anaTemaMuzigi.name : "yok") +
             " oyunMuzigi=" + (ses.oyunMuzigi != null ? ses.oyunMuzigi.name : "yok") +
             " muzikVol=" + ses.muzikSesSeviyesi +
             " tiklama=" + (ses.tiklamaSesi != null ? ses.tiklamaSesi.name : "yok") +
@@ -248,6 +253,36 @@ public static class SesEfektKurulumEditor
                 liste.Add(clip);
         }
         return liste.OrderBy(c => c.name).ToArray();
+    }
+
+    /// <summary>Klip adının tam eşleşmesi (level1, level2, tema dosyası).</summary>
+    private static AudioClip MuzikClipiniAdaGore(AudioClip[] klipler, string ad)
+    {
+        if (klipler == null || string.IsNullOrEmpty(ad)) return null;
+        for (int i = 0; i < klipler.Length; i++)
+        {
+            if (klipler[i] == null) continue;
+            if (string.Equals(klipler[i].name, ad, System.StringComparison.OrdinalIgnoreCase))
+                return klipler[i];
+        }
+        return null;
+    }
+
+    /// <summary>Anahtar içeren ilk klip; verilen klip (tema) elenir.</summary>
+    private static AudioClip MuzikClipiniSecHaric(AudioClip[] klipler, AudioClip haric, params string[] anahtarlar)
+    {
+        if (klipler == null) return null;
+        for (int i = 0; i < klipler.Length; i++)
+        {
+            if (klipler[i] == null || klipler[i] == haric) continue;
+            string ad = klipler[i].name.ToLowerInvariant();
+            for (int k = 0; k < anahtarlar.Length; k++)
+            {
+                if (ad.Contains(anahtarlar[k].ToLowerInvariant()))
+                    return klipler[i];
+            }
+        }
+        return null;
     }
 
     private static AudioClip MuzikClipiniSec(AudioClip[] klipler, params string[] anahtarlar)
@@ -485,8 +520,9 @@ public static class SesEfektKurulumEditor
         if (renderer != null)
         {
             renderer.sortingOrder = 50;
-            // Default-Particle materyali Unity içinde var
-            Material mat = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Particle.mat");
+            // URP parçacık materyali. Builtin Default-Particle Unity 6'da yüklenmiyor.
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(
+                "Assets/_Art/Ortak/Resources/PariltiMateryali.mat");
             if (mat != null)
                 renderer.sharedMaterial = mat;
         }

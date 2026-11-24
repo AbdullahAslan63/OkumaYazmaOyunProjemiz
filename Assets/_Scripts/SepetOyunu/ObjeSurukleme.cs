@@ -56,6 +56,18 @@ public class ObjeSurukleme : MonoBehaviour
     // Her karede basış, takip ve bırakmayı yönet
     private void Update()
     {
+        // Duraklatma menüsü açıkken obje bırakılıp puan yazılmasın
+        if (DuraklatmaMenusu.Acik)
+        {
+            if (aktif == this && surukleniyor)
+            {
+                SuruklemeyiIptalEt();
+                aktif = null;
+            }
+
+            return;
+        }
+
         // İşaretçi bu kare basılı mı
         bool basili = IsaretBasiliMi();
 
@@ -100,6 +112,40 @@ public class ObjeSurukleme : MonoBehaviour
         }
     }
 
+    // Çizim sırasını sürükleme öncesine alır
+    private void SirayiGeriAl()
+    {
+        SpriteRenderer cizici = GetComponent<SpriteRenderer>();
+        if (cizici != null)
+        {
+            cizici.sortingOrder = eskiSira;
+        }
+
+        if (eskiPsSiralar != null)
+        {
+            ParticleSystemRenderer[] psList = GetComponentsInChildren<ParticleSystemRenderer>(true);
+            int nPs = Mathf.Min(eskiPsSiralar.Length, psList.Length);
+            for (int i = 0; i < nPs; i++)
+            {
+                if (psList[i] != null)
+                    psList[i].sortingOrder = eskiPsSiralar[i];
+            }
+        }
+
+        if (eskiCocukSiralar != null)
+        {
+            SpriteRenderer[] cocuklar = GetComponentsInChildren<SpriteRenderer>(true);
+            int n = Mathf.Min(eskiCocukSiralar.Length, cocuklar.Length);
+            for (int i = 0; i < n; i++)
+            {
+                if (cocuklar[i] == cizici) continue;
+                cocuklar[i].sortingOrder = eskiCocukSiralar[i];
+            }
+
+            eskiCocukSiralar = null;
+        }
+    }
+
     // Sürüklemeyi aç ve objeyi üste çiz
     private void SuruklemeyiBaslat()
     {
@@ -137,44 +183,20 @@ public class ObjeSurukleme : MonoBehaviour
         }
     }
 
+    // Duraklatınca puan yazmadan başlangıca bırak
+    private void SuruklemeyiIptalEt()
+    {
+        surukleniyor = false;
+        transform.position = baslangicPozisyonu;
+        SirayiGeriAl();
+    }
+
     // Bırakınca balona yakın mı bak, değilse başa dön
     private void SuruklemeyiBitir()
     {
         // Sürükleme durumunu kapat
         surukleniyor = false;
-        // Çiziciyi bul
-        SpriteRenderer cizici = GetComponent<SpriteRenderer>();
-        // Çizim sırasını eski haline al
-        if (cizici != null)
-        {
-            // Saklanan sırayı geri yaz
-            cizici.sortingOrder = eskiSira;
-        }
-
-        // Ambient sparkle sıralarını geri al
-        if (eskiPsSiralar != null)
-        {
-            ParticleSystemRenderer[] psList = GetComponentsInChildren<ParticleSystemRenderer>(true);
-            int nPs = Mathf.Min(eskiPsSiralar.Length, psList.Length);
-            for (int i = 0; i < nPs; i++)
-            {
-                if (psList[i] != null)
-                    psList[i].sortingOrder = eskiPsSiralar[i];
-            }
-        }
-
-        // Çocuk parıltı sıralarını geri al
-        if (eskiCocukSiralar != null)
-        {
-            SpriteRenderer[] cocuklar = GetComponentsInChildren<SpriteRenderer>(true);
-            int n = Mathf.Min(eskiCocukSiralar.Length, cocuklar.Length);
-            for (int i = 0; i < n; i++)
-            {
-                if (cocuklar[i] == cizici) continue;
-                cocuklar[i].sortingOrder = eskiCocukSiralar[i];
-            }
-            eskiCocukSiralar = null;
-        }
+        SirayiGeriAl();
 
         // Balonu tag ile bul
         GameObject balon = GameObject.FindGameObjectWithTag("Balon");

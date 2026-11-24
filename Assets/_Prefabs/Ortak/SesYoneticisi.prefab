@@ -54,6 +54,7 @@ MonoBehaviour:
   oyunMuzigi: {fileID: 8300000, guid: 4f5a7979ba014f0909339eb19efbbbfa, type: 3}
   level1Muzigi: {fileID: 8300000, guid: c4a81f2e9b7d4e6a8c1d0f3e5a7b9c2d, type: 3}
   level2Muzigi: {fileID: 8300000, guid: 4f5a7979ba014f0909339eb19efbbbfa, type: 3}
+  anaTemaMuzigi: {fileID: 8300000, guid: 92a204e61a6e1319b82496683bb37af3, type: 3}
   muzikSesSeviyesi: 0.18
   efektSesSeviyesi: 1
   tiklamaSesi: {fileID: 8300000, guid: 6d6a1cb04b296a84da4d1572d7c00c70, type: 3}

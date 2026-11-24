@@ -123,10 +123,7 @@ public static class OrtamPariltilari
         {
             renderer.sortingOrder = sortingOrder;
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
-            // Builtin particle materyali
-            Material mat = Resources.GetBuiltinResource<Material>("Default-Particle.mat");
-            if (mat != null)
-                renderer.sharedMaterial = mat;
+            MateryalBagla(renderer);
         }
 
         // UI Canvas altında ölçü birimi farklı — biraz büyüt
@@ -183,9 +180,99 @@ public static class OrtamPariltilari
         if (renderer != null)
         {
             renderer.sortingOrder = 50;
-            Material mat = Resources.GetBuiltinResource<Material>("Default-Particle.mat");
-            if (mat != null)
-                renderer.sharedMaterial = mat;
+            MateryalBagla(renderer);
         }
+    }
+
+    // Unity 6 builtin Default-Particle.mat yüklemez; URP materyali kullanılır.
+    static Material parcacikMateryali;
+
+    /// <summary>Parçacık renderer'ına proje materyalini bağlar.</summary>
+    static void MateryalBagla(ParticleSystemRenderer renderer)
+    {
+        if (renderer == null)
+            return;
+
+        Material mat = ParcacikMateryaliAl();
+        if (mat != null)
+            renderer.sharedMaterial = mat;
+    }
+
+    /// <summary>Kayıtlı URP materyali; yoksa çalışma anında yedek üretir.</summary>
+    static Material ParcacikMateryaliAl()
+    {
+        if (parcacikMateryali != null)
+            return parcacikMateryali;
+
+        parcacikMateryali = Resources.Load<Material>("PariltiMateryali");
+        if (parcacikMateryali != null)
+            return parcacikMateryali;
+
+        parcacikMateryali = YedekMateryalOlustur();
+        return parcacikMateryali;
+    }
+
+    /// <summary>Resources materyali yoksa şeffaf URP parçacık materyali kurar.</summary>
+    static Material YedekMateryalOlustur()
+    {
+        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (shader == null)
+            shader = Shader.Find("Sprites/Default");
+        if (shader == null)
+            return null;
+
+        Material mat = new Material(shader);
+        mat.name = "PariltiMateryali";
+        mat.hideFlags = HideFlags.HideAndDontSave;
+
+        Texture2D doku = YumusakDaireOlustur(64);
+        if (mat.HasProperty("_BaseMap"))
+            mat.SetTexture("_BaseMap", doku);
+        if (mat.HasProperty("_MainTex"))
+            mat.SetTexture("_MainTex", doku);
+        if (mat.HasProperty("_BaseColor"))
+            mat.SetColor("_BaseColor", Color.white);
+
+        if (mat.HasProperty("_Surface"))
+            mat.SetFloat("_Surface", 1f);
+        if (mat.HasProperty("_Blend"))
+            mat.SetFloat("_Blend", 0f);
+        mat.SetOverrideTag("RenderType", "Transparent");
+        mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        mat.SetInt("_ZWrite", 0);
+        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        mat.enableInstancing = true;
+        return mat;
+    }
+
+    /// <summary>Kenarı yumuşak beyaz daire; parçacık rengi bunun üstüne biner.</summary>
+    static Texture2D YumusakDaireOlustur(int boyut)
+    {
+        Texture2D doku = new Texture2D(boyut, boyut, TextureFormat.RGBA32, false);
+        doku.hideFlags = HideFlags.HideAndDontSave;
+        doku.wrapMode = TextureWrapMode.Clamp;
+        doku.filterMode = FilterMode.Bilinear;
+
+        float merkez = (boyut - 1) * 0.5f;
+        Color[] pikseller = new Color[boyut * boyut];
+        for (int y = 0; y < boyut; y++)
+        {
+            for (int x = 0; x < boyut; x++)
+            {
+                float dx = (x - merkez) / merkez;
+                float dy = (y - merkez) / merkez;
+                float mesafe = Mathf.Sqrt(dx * dx + dy * dy);
+                float alfa = Mathf.Clamp01(1f - mesafe);
+                alfa *= alfa;
+                pikseller[y * boyut + x] = new Color(1f, 1f, 1f, alfa);
+            }
+        }
+
+        doku.SetPixels(pikseller);
+        doku.Apply(false, true);
+        return doku;
     }
 }

@@ -30,9 +30,13 @@ public class SesYoneticisi : MonoBehaviour
     public AudioClip level1Muzigi;
     // Level 2 (HarfSecmeOyunu) — bitiş panelinde de loop sürer
     public AudioClip level2Muzigi;
+    // Ana menü ve level ekranı — Harf Harfe El Verir
+    public AudioClip anaTemaMuzigi;
 
     [Header("Ses seviyeleri")]
-    // Fon müzik düşük kalsın; harf/obje sesleri duyulsun
+    // Ana menü ve level ekranı — normal ses
+    [Range(0f, 1f)] public float menuMuzikSesSeviyesi = 1f;
+    // Level içi fon kısık; harf/obje sesleri duyulsun
     [Range(0f, 1f)] public float muzikSesSeviyesi = 0.18f;
     // SFX (harf, obje, tıklama, doğru/yanlış)
     [Range(0f, 1f)] public float efektSesSeviyesi = 1f;
@@ -55,7 +59,7 @@ public class SesYoneticisi : MonoBehaviour
     // sprite.name ile eşleşir (örn. elma; elma_0 de kabul)
     public AudioClip[] objeSesleri;
 
-    // Oyun sahnelerinde hayvan müziği yerine oyun şarkısı
+    // Oyun sahnelerinde level müziği
     private static readonly HashSet<string> OyunSahneAdlari = new HashSet<string>
     {
         "HarfSecmeOyunu",
@@ -199,8 +203,8 @@ public class SesYoneticisi : MonoBehaviour
             muzikKaynagi.playOnAwake = false;
         }
 
-        // Harf/obje seslerinin üstüne binmesin
-        muzikKaynagi.volume = Mathf.Clamp01(muzikSesSeviyesi);
+        // Müzik her zaman 2B; sesi sahne (menü / level) belirler
+        muzikKaynagi.spatialBlend = 0f;
 
         if (efektKaynagi == null)
         {
@@ -281,42 +285,46 @@ public class SesYoneticisi : MonoBehaviour
 
         if (oyunMuzigi == null)
             oyunMuzigi = level2Muzigi != null ? level2Muzigi : level1Muzigi;
+
+        if (anaTemaMuzigi == null)
+        {
+            anaTemaMuzigi = Resources.Load<AudioClip>("Muzik/Harf Harfe El Verir");
+#if UNITY_EDITOR
+            if (anaTemaMuzigi == null)
+            {
+                anaTemaMuzigi = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>(
+                    "Assets/_Audio/Muzik/Harf Harfe El Verir.wav");
+            }
+#endif
+        }
     }
 
-    /// <summary>Aktif oyun sahnesine göre doğru level klibini seçer.</summary>
+    /// <summary>Sahneye göre level müziği veya ana temayı seçer.</summary>
     AudioClip SahneMuzikClipiniSec(string sahneAdi)
     {
         if (sahneAdi == "SepetOyunu")
             return level1Muzigi != null ? level1Muzigi : oyunMuzigi;
         if (sahneAdi == "HarfSecmeOyunu")
             return level2Muzigi != null ? level2Muzigi : oyunMuzigi;
-        return null;
+        // Ana menü, level ekranı ve diğer sahneler
+        return anaTemaMuzigi;
     }
 
-    /// <summary>Oyun sahnesinde şarkı, menüde hayvan müziği.</summary>
+    /// <summary>Level'de level müziği, menüde ana tema. Aynı klip çalıyorsa kesilmez.</summary>
     public void SahneMuziginiAyarla(string sahneAdi)
     {
         EksikMuzikClipleriniDoldur();
         KaynaklariGarantiEt();
 
-        // Level 1 / Level 2 fon müziği
-        AudioClip oyunClip = SahneMuzikClipiniSec(sahneAdi);
-        if (oyunClip != null)
+        AudioClip clip = SahneMuzikClipiniSec(sahneAdi);
+        if (clip != null)
         {
-            MuzikClipiniCal(oyunClip);
+            MuzikClipiniCal(clip);
             return;
         }
 
         if (OyunSahneAdlari.Contains(sahneAdi))
-        {
             OyunMuziginiCal();
-            return;
-        }
-
-        int index = 0;
-        if (AvatarYoneticisi.Instance != null)
-            index = AvatarYoneticisi.Instance.seciliHayvanIndex;
-        HayvanMuziginiCal(index);
     }
 
     /// <summary>Ortak buton tıklama sesi.</summary>
@@ -344,7 +352,7 @@ public class SesYoneticisi : MonoBehaviour
 
         muzikKaynagi.clip = clip;
         muzikKaynagi.loop = true;
-        muzikKaynagi.volume = Mathf.Clamp01(muzikSesSeviyesi);
+        muzikKaynagi.volume = AktifMuzikSesi();
         muzikKaynagi.mute = sesKapali;
         muzikKaynagi.Play();
     }
@@ -370,7 +378,7 @@ public class SesYoneticisi : MonoBehaviour
 
         // Loop bayrağı her zaman açık kalsın
         muzikKaynagi.loop = true;
-        muzikKaynagi.volume = Mathf.Clamp01(muzikSesSeviyesi);
+        muzikKaynagi.volume = AktifMuzikSesi();
 
         // Aktif sahneye göre doğru clip'i seç
         string sahneAdi = SceneManager.GetActiveScene().name;
@@ -386,6 +394,18 @@ public class SesYoneticisi : MonoBehaviour
         muzikKaynagi.Play();
     }
 
+    /// <summary>Menüde normal ses, levelde kısık fon.</summary>
+    float AktifMuzikSesi()
+    {
+        string ad = SceneManager.GetActiveScene().name;
+        if (OyunSahneAdlari.Contains(ad))
+        {
+            return Mathf.Clamp01(muzikSesSeviyesi);
+        }
+
+        return Mathf.Clamp01(menuMuzikSesSeviyesi);
+    }
+
     /// <summary>Verilen klibi loop ile çalar; null veya aynı clip çalıyorsa sessiz/dokunma.</summary>
     void MuzikClipiniCal(AudioClip clip)
     {
@@ -396,17 +416,18 @@ public class SesYoneticisi : MonoBehaviour
             return;
         }
 
-        // Aynı clip zaten çalıyorsa yalnızca loop + kısık sesi garanti et
+        // Aynı clip zaten çalıyorsa kesme; yalnızca bu sahnenin sesini yaz
+        float ses = AktifMuzikSesi();
         if (muzikKaynagi.clip == clip && muzikKaynagi.isPlaying)
         {
             muzikKaynagi.loop = true;
-            muzikKaynagi.volume = Mathf.Clamp01(muzikSesSeviyesi);
+            muzikKaynagi.volume = ses;
             return;
         }
 
         muzikKaynagi.clip = clip;
         muzikKaynagi.loop = true;
-        muzikKaynagi.volume = Mathf.Clamp01(muzikSesSeviyesi);
+        muzikKaynagi.volume = ses;
         muzikKaynagi.mute = sesKapali;
         muzikKaynagi.Play();
 

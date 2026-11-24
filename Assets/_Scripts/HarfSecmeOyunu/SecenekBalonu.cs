@@ -233,6 +233,8 @@ public class SecenekBalonu : MonoBehaviour
 
     public void Tiklandi()
     {
+        if (DuraklatmaMenusu.Acik)
+            return;
         if (HarfSecmeYoneticisi.Instance == null)
             return;
 

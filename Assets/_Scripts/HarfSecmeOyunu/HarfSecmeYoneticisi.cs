@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 
@@ -38,6 +37,7 @@ public class HarfSecmeYoneticisi : MonoBehaviour
     public string soruBaslikMetni = "Hangisinin baş harfi";
 
     [Header("Süre")]
+    // Level 2 turu 60 saniye
     public float oyunSuresi = 60f;
     public float kalanSure;
     // Ortak güneş sayacı (15×4 = 60 sn); varsa dijital süre gizlenir
@@ -192,12 +192,12 @@ public class HarfSecmeYoneticisi : MonoBehaviour
                 }
             }
 
-            // Skor satırı — güneş varken sol üst "Doğru: N" (SoruFontu Türkçe bozar)
+            // Skor satırı — güneşin sağında, sol yarıda "Doğru: N" (SoruFontu Türkçe bozar)
             if (sureYazisi != null)
             {
                 RectTransform srt = sureYazisi.rectTransform;
                 srt.anchorMin = srt.anchorMax = srt.pivot = new Vector2(0f, 1f);
-                srt.anchoredPosition = new Vector2(28f, -24f);
+                srt.anchoredPosition = new Vector2(360f, -24f);
                 srt.sizeDelta = new Vector2(280f, 64f);
                 sureYazisi.fontSize = 40f;
                 sureYazisi.fontStyle = FontStyles.Bold;
@@ -412,7 +412,7 @@ public class HarfSecmeYoneticisi : MonoBehaviour
             canvas = secenekPozisyonlari[i].GetComponentInParent<Canvas>();
             if (canvas != null) break;
         }
-        if (canvas == null) canvas = FindAnyObjectByType<Canvas>();
+        if (canvas == null) canvas = SahneGecisi.OyunCanvasiniBul();
         if (canvas == null) return;
 
         RectTransform canvasRt = canvas.GetComponent<RectTransform>();
@@ -482,6 +482,7 @@ public class HarfSecmeYoneticisi : MonoBehaviour
         if (bitisPaneli != null)
             bitisPaneli.SetActive(false);
 
+        DuraklatmaMenusu.ButonuGoster();
         OyunHudunuAyarla(true);
 
         oyunBitti = false;
@@ -569,14 +570,14 @@ public class HarfSecmeYoneticisi : MonoBehaviour
     public void AnaMenuyeDon()
     {
         if (string.IsNullOrEmpty(anaMenuSahneAdi)) return;
-        SceneManager.LoadScene(anaMenuSahneAdi);
+        SahneGecisi.Git(anaMenuSahneAdi);
     }
 
     /// <summary>Sonraki seviye; L2’de geçici olarak LevelEkranı.</summary>
     public void SonrakiSeviyeyeGit()
     {
         if (string.IsNullOrEmpty(sonrakiSahneAdi)) return;
-        SceneManager.LoadScene(sonrakiSahneAdi);
+        SahneGecisi.Git(sonrakiSahneAdi);
     }
 
     IEnumerator SecenekleriYerlestir()
@@ -812,6 +813,7 @@ public class HarfSecmeYoneticisi : MonoBehaviour
         oyunBitti = true;
         islemYapiliyor = true;
         sureAkiyor = false;
+        DuraklatmaMenusu.OyunuKapatti();
         StopAllCoroutines();
         SecenekleriTemizle();
 
@@ -856,8 +858,8 @@ public class HarfSecmeYoneticisi : MonoBehaviour
             bitisSkorYazisi.gameObject.SetActive(true);
         }
 
-        Color sari = new Color(1f, 0.78f, 0.2f, 1f);
-        Color soluk = new Color(0.85f, 0.88f, 0.92f, 1f);
+        Color sari = new Color(1f, 0.85f, 0.15f, 1f);
+        Color soluk = new Color(0.45f, 0.45f, 0.5f, 0.55f);
         if (bitisYildizlari != null)
         {
             for (int i = 0; i < bitisYildizlari.Length; i++)

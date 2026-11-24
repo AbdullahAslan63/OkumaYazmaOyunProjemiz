@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Level ekranı navigasyonu: seviye kartları ve geri butonu.
@@ -18,7 +17,7 @@ public class SeviyeSecimEkrani : MonoBehaviour
             return;
         }
 
-        SceneManager.LoadScene(sahneAdi);
+        SahneGecisi.Git(sahneAdi);
     }
 
     /// <summary>Avatar / karakter ekranına döner.</summary>
@@ -30,6 +29,6 @@ public class SeviyeSecimEkrani : MonoBehaviour
             return;
         }
 
-        SceneManager.LoadScene(geriSahneAdi);
+        SahneGecisi.Git(geriSahneAdi);
     }
 }

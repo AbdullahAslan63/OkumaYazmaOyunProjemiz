@@ -1,9 +1,9 @@
+using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Avatar seçim ekranı: sol sekmeler (karakter / renk / aksesuar) ve Devam.
+/// Ana menü: okla hayvan seçimi, Oyna ve Çıkış.
 /// </summary>
 public class AvatarSecimEkrani : MonoBehaviour
 {
@@ -26,6 +26,11 @@ public class AvatarSecimEkrani : MonoBehaviour
     // Play'de UI bir kez kurulunca tekrar yıkılmasın
     [System.NonSerialized] public bool playDuzeniKuruldu;
 
+    // Karakterin durduğu yer; okla değişince buraya kayar
+    Vector3 karakterTaban;
+    bool tabanHazir;
+    Coroutine kayma;
+
     // Hayvan sayısı (Kedi, Tavşan, Kuş, Rakun)
     private const int HayvanSayisi = 4;
 
@@ -42,6 +47,7 @@ public class AvatarSecimEkrani : MonoBehaviour
     {
         // Awake atlanırsa (scene reload kapalı vb.) eski oklar kalmasın
         AvatarSahneKurucu.MevcutCanvasaDolapUygula(this);
+        TabanıKaydet();
     }
 
     /// <summary>Sıradaki hayvana geçer (3'ten sonra 0).</summary>
@@ -52,6 +58,7 @@ public class AvatarSecimEkrani : MonoBehaviour
         int yeni = (AvatarYoneticisi.Instance.seciliHayvanIndex + 1) % HayvanSayisi;
         AvatarYoneticisi.Instance.HayvanSec(yeni);
         GorunumuYenile();
+        Kaydir(1f);
     }
 
     /// <summary>Önceki hayvana geçer (0'dan önce 3).</summary>
@@ -63,6 +70,7 @@ public class AvatarSecimEkrani : MonoBehaviour
         if (yeni < 0) yeni = HayvanSayisi - 1;
         AvatarYoneticisi.Instance.HayvanSec(yeni);
         GorunumuYenile();
+        Kaydir(-1f);
     }
 
     /// <summary>Verilen indeksteki hayvanı seçer.</summary>
@@ -91,7 +99,7 @@ public class AvatarSecimEkrani : MonoBehaviour
         SekmeGoster(2);
     }
 
-    /// <summary>Seçimi kaydedip sonraki sahneye geçer.</summary>
+    /// <summary>Seçimi kaydedip level ekranına eğlenceli geçişle gider.</summary>
     public void DevamEt()
     {
         if (string.IsNullOrEmpty(sonrakiSahneAdi))
@@ -99,7 +107,83 @@ public class AvatarSecimEkrani : MonoBehaviour
             Debug.LogWarning("AvatarSecimEkrani: sonrakiSahneAdi boş.");
             return;
         }
-        SceneManager.LoadScene(sonrakiSahneAdi);
+        StartCoroutine(OynaGecisi());
+    }
+
+    /// <summary>Oyunu kapatır. Editörde Play durur.</summary>
+    public void Cikis()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
+    /// <summary>Oyna butonu kısa büzülür, sonra sarı daire geçişi başlar.</summary>
+    IEnumerator OynaGecisi()
+    {
+        Transform btn = transform.Find("OynaButon");
+        if (btn != null)
+        {
+            Vector3 olcek = btn.localScale;
+            float gecen = 0f;
+            const float sure = 0.12f;
+            while (gecen < sure)
+            {
+                gecen += Time.unscaledDeltaTime;
+                float oran = Mathf.Clamp01(gecen / sure);
+                float k = oran < 0.5f
+                    ? Mathf.Lerp(1f, 0.92f, oran * 2f)
+                    : Mathf.Lerp(0.92f, 1f, (oran - 0.5f) * 2f);
+                btn.localScale = olcek * k;
+                yield return null;
+            }
+            btn.localScale = olcek;
+        }
+
+        SahneGecisi.GitEglenceli(sonrakiSahneAdi);
+    }
+
+    void TabanıKaydet()
+    {
+        if (avatarGorunumu == null)
+            avatarGorunumu = Object.FindAnyObjectByType<AvatarGorunumu>();
+        if (avatarGorunumu == null)
+            return;
+        karakterTaban = avatarGorunumu.transform.position;
+        tabanHazir = true;
+    }
+
+    /// <summary>Yeni hayvan yana kayarak gelir. yon: 1 sağdan, -1 soldan.</summary>
+    void Kaydir(float yon)
+    {
+        if (!tabanHazir)
+            TabanıKaydet();
+        if (!tabanHazir || avatarGorunumu == null)
+            return;
+        if (kayma != null)
+            StopCoroutine(kayma);
+        kayma = StartCoroutine(KaymaOynat(yon));
+    }
+
+    IEnumerator KaymaOynat(float yon)
+    {
+        Transform govde = avatarGorunumu.transform;
+        Vector3 bas = karakterTaban + new Vector3(0.45f * yon, 0f, 0f);
+        govde.position = bas;
+        float gecen = 0f;
+        const float sure = 0.2f;
+        while (gecen < sure)
+        {
+            gecen += Time.unscaledDeltaTime;
+            float oran = Mathf.Clamp01(gecen / sure);
+            float s = oran * oran * (3f - 2f * oran);
+            govde.position = Vector3.Lerp(bas, karakterTaban, s);
+            yield return null;
+        }
+        govde.position = karakterTaban;
+        kayma = null;
     }
 
     /// <summary>0=karakter, 1=renk, 2=aksesuar panelini gösterir.</summary>
