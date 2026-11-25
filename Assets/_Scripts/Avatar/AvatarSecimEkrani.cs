@@ -47,7 +47,13 @@ public class AvatarSecimEkrani : MonoBehaviour
     {
         // Awake atlanırsa (scene reload kapalı vb.) eski oklar kalmasın
         AvatarSahneKurucu.MevcutCanvasaDolapUygula(this);
+        if (avatarGorunumu == null)
+            avatarGorunumu = Object.FindAnyObjectByType<AvatarGorunumu>();
+        // Gövde ölçeği Start sırasından önce hazır olsun; butonlar ayaklara göre durur
+        if (avatarGorunumu != null)
+            avatarGorunumu.Guncelle();
         TabanıKaydet();
+        AvatarSahneKurucu.MenuyuKaraktereHizala(this, avatarGorunumu);
     }
 
     /// <summary>Sıradaki hayvana geçer (3'ten sonra 0).</summary>
@@ -99,9 +105,14 @@ public class AvatarSecimEkrani : MonoBehaviour
         SekmeGoster(2);
     }
 
+    // BAŞLA kutlaması sürerken ikinci tıklama yok
+    bool gecisSuruyor;
+
     /// <summary>Seçimi kaydedip level ekranına eğlenceli geçişle gider.</summary>
     public void DevamEt()
     {
+        if (gecisSuruyor)
+            return;
         if (string.IsNullOrEmpty(sonrakiSahneAdi))
         {
             Debug.LogWarning("AvatarSecimEkrani: sonrakiSahneAdi boş.");
@@ -120,9 +131,23 @@ public class AvatarSecimEkrani : MonoBehaviour
 #endif
     }
 
-    /// <summary>Oyna butonu kısa büzülür, sonra sarı daire geçişi başlar.</summary>
+    /// <summary>BAŞLA büzülür, karakter mutlu zıplar, sonra sarı daire geçişi.</summary>
     IEnumerator OynaGecisi()
     {
+        gecisSuruyor = true;
+        MenuButonlariniKilitle(false);
+
+        // Kayma ortasındaysa kes; kutlama tabandan başlasın
+        if (kayma != null)
+        {
+            StopCoroutine(kayma);
+            kayma = null;
+        }
+        if (!tabanHazir)
+            TabanıKaydet();
+        if (avatarGorunumu != null && tabanHazir)
+            avatarGorunumu.transform.position = karakterTaban;
+
         Transform btn = transform.Find("OynaButon");
         if (btn != null)
         {
@@ -142,7 +167,34 @@ public class AvatarSecimEkrani : MonoBehaviour
             btn.localScale = olcek;
         }
 
+        // Mutlu ifade
+        if (AvatarYoneticisi.Instance != null)
+            AvatarYoneticisi.Instance.IfadeSec(1);
+        if (avatarGorunumu != null)
+            avatarGorunumu.Guncelle();
+
+        Vector3 taban = tabanHazir && avatarGorunumu != null
+            ? karakterTaban
+            : (avatarGorunumu != null ? avatarGorunumu.transform.position : Vector3.zero);
+        if (avatarGorunumu != null)
+            yield return AvatarKutlama.Oynat(avatarGorunumu.transform, taban);
+
         SahneGecisi.GitEglenceli(sonrakiSahneAdi);
+    }
+
+    /// <summary>BAŞLA ve yön oklarını aç/kapa.</summary>
+    void MenuButonlariniKilitle(bool acik)
+    {
+        string[] adlar = { "OynaButon", "SolOk", "SagOk", "CikisButon" };
+        for (int i = 0; i < adlar.Length; i++)
+        {
+            Transform t = transform.Find(adlar[i]);
+            if (t == null)
+                continue;
+            Button b = t.GetComponent<Button>();
+            if (b != null)
+                b.interactable = acik;
+        }
     }
 
     void TabanıKaydet()
@@ -184,6 +236,8 @@ public class AvatarSecimEkrani : MonoBehaviour
         }
         govde.position = karakterTaban;
         kayma = null;
+        // BAŞLA ayaklara otursun; ok mesafesi tüm hayvanlar için aynı kalır
+        AvatarSahneKurucu.MenuyuKaraktereHizala(this, avatarGorunumu);
     }
 
     /// <summary>0=karakter, 1=renk, 2=aksesuar panelini gösterir.</summary>

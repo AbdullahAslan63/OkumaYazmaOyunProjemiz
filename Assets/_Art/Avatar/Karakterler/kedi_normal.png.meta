@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 4332f0fd42178c0d4baa06d532d45d8c
+guid: 098d3e03ef2cb8a06aa503774d1226a1
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 1153188567824183562
-    second: avatar_tavsan_normal_0
+      213: 4383145210153637834
+    second: kedi_normal_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,12 +113,12 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: avatar_tavsan_normal_0
+      name: kedi_normal_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 295
+        width: 450
         height: 512
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a01b33084e2f00010800000000000000
-      internalID: 1153188567824183562
+      spriteID: ac79922885f04dc30800000000000000
+      internalID: 4383145210153637834
       vertices: []
       indices: 
       edges: []
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      avatar_tavsan_normal_0: 1153188567824183562
+      kedi_normal_0: 4383145210153637834
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -31,8 +31,8 @@ public static class AvatarAksesuarOtomatikHizala
 
     private static readonly string[] HayvanPrefix =
     {
-        "avatar_kedi_normal",
-        "avatar_tavsan_normal",
+        "kedi_normal",
+        "tavsan_normal",
         "avatar_kus_normal",
         "avatar_rakun_normal"
     };

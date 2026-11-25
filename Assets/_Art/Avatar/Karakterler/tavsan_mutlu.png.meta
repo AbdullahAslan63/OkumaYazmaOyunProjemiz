@@ -4,7 +4,7 @@ TextureImporter:
   internalIDToNameTable:
   - first:
       213: 5869272504414987646
-    second: avatar_tavsan_mutlu_0
+    second: tavsan_mutlu_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,7 +113,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: avatar_tavsan_mutlu_0
+      name: tavsan_mutlu_0
       rect:
         serializedVersion: 2
         x: 0
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      avatar_tavsan_mutlu_0: 5869272504414987646
+      tavsan_mutlu_0: 5869272504414987646
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

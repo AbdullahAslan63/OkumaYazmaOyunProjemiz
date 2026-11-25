@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 4bf42d106dcce438d88e4caa68f2f221
+guid: 8eb5489f8bb0d4a8eb8b1f28350a3627
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -661529905683360949
-    second: avatar_kedi_mutlu_0
+      213: 1946391630538052084
+    second: kedi_uzgun_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,7 +113,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: avatar_kedi_mutlu_0
+      name: kedi_uzgun_0
       rect:
         serializedVersion: 2
         x: 0
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b4312734e06c1d6f0800000000000000
-      internalID: -661529905683360949
+      spriteID: 4f1930420e8f20b10800000000000000
+      internalID: 1946391630538052084
       vertices: []
       indices: 
       edges: []
@@ -138,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      avatar_kedi_mutlu_0: -661529905683360949
+      kedi_uzgun_0: 1946391630538052084
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

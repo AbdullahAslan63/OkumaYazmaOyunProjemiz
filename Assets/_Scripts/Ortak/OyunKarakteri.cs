@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Mini oyunlarda sağ alt köşede seçili avatarı gösterir.
-/// Doğruda mutlu + zıplar; yanlışta üzgün; süre bitince normal.
+/// Doğruda mutlu + squash zıplama + parıltı; yanlışta üzgün; süre bitince normal.
 /// </summary>
 public class OyunKarakteri : MonoBehaviour
 {
@@ -16,11 +16,11 @@ public class OyunKarakteri : MonoBehaviour
     // Ekran yüksekliğine göre karakter boyu oranı
     public float ekranYukseklikOrani = 0.30f;
 
-    // Zıplama süresi (sn)
-    public float ziplamaSuresi = 0.4f;
+    // Zıplama süresi (sn) — menü BAŞLA ile aynı
+    public float ziplamaSuresi = AvatarKutlama.VarsayilanSure;
 
-    // Zıplama yüksekliği (dünya birimi)
-    public float ziplamaYuksekligi = 0.35f;
+    // Zıplama yüksekliği (dünya birimi) — menü BAŞLA ile aynı
+    public float ziplamaYuksekligi = AvatarKutlama.VarsayilanYukseklik;
 
     // Gövde çizim sırası
     public int sortingOrderGovde = 7;
@@ -128,6 +128,7 @@ public class OyunKarakteri : MonoBehaviour
         float sablonH = SablonGovdeYuksekligi;
         float olcek = sablonH > 0.001f ? hedefWorldH / sablonH : 0.2f;
         transform.localScale = new Vector3(olcek, olcek, 1f);
+        kokOlcek = transform.localScale;
         SortingAyarla();
         PariltiyiGarantiEt();
     }
@@ -144,7 +145,10 @@ public class OyunKarakteri : MonoBehaviour
         }
     }
 
-    /// <summary>Mutlu poz + kısa zıplama.</summary>
+    // Kutlama öncesi kök ölçeği (squash bozmasın)
+    private Vector3 kokOlcek;
+
+    /// <summary>Mutlu poz + squash zıplama + parıltı (menü BAŞLA ile aynı).</summary>
     public void DogruTepki()
     {
         if (AvatarYoneticisi.Instance != null)
@@ -156,13 +160,18 @@ public class OyunKarakteri : MonoBehaviour
             GorunumuYenile();
         }
 
-        // Önceki zıplamayı kes
+        // Önceki kutlamayı kes
         if (ziplaRutin != null)
         {
             StopCoroutine(ziplaRutin);
+            transform.position = tabanKonum;
+            if (kokOlcek.sqrMagnitude > 0.0001f)
+                transform.localScale = kokOlcek;
         }
 
-        ziplaRutin = StartCoroutine(Zipla());
+        kokOlcek = transform.localScale;
+        AvatarKutlama.BurstGarantiEt(transform);
+        ziplaRutin = StartCoroutine(KutlamaOynat());
     }
 
     /// <summary>Üzgün poz (zıplama yok).</summary>
@@ -181,6 +190,12 @@ public class OyunKarakteri : MonoBehaviour
     /// <summary>Normal poza döner.</summary>
     public void NormalPoz()
     {
+        if (ziplaRutin != null)
+        {
+            StopCoroutine(ziplaRutin);
+            ziplaRutin = null;
+        }
+
         if (AvatarYoneticisi.Instance != null)
         {
             AvatarYoneticisi.Instance.IfadeSec(0);
@@ -190,27 +205,20 @@ public class OyunKarakteri : MonoBehaviour
             gorunum.Guncelle();
         }
 
-        // Zıplama ortasında kaldıysa tabana oturt
+        // Zıplama ortasında kaldıysa taban + ölçek
         transform.position = tabanKonum;
+        if (kokOlcek.sqrMagnitude > 0.0001f)
+            transform.localScale = kokOlcek;
     }
 
-    // Kısa sine zıplama
-    private IEnumerator Zipla()
+    // Ortak kutlama (zıpla + squash + burst)
+    private IEnumerator KutlamaOynat()
     {
-        Vector3 bas = tabanKonum;
-        float sure = Mathf.Max(0.05f, ziplamaSuresi);
-        float t = 0f;
-        while (t < sure)
-        {
-            t += Time.deltaTime;
-            float n = Mathf.Clamp01(t / sure);
-            // 0→1→0 parabola
-            float yukari = Mathf.Sin(n * Mathf.PI) * ziplamaYuksekligi;
-            transform.position = new Vector3(bas.x, bas.y + yukari, bas.z);
-            yield return null;
-        }
-
-        transform.position = bas;
+        yield return AvatarKutlama.Oynat(
+            transform,
+            tabanKonum,
+            Mathf.Max(0.05f, ziplamaSuresi),
+            ziplamaYuksekligi);
         ziplaRutin = null;
     }
 
@@ -323,6 +331,9 @@ public class OyunKarakteri : MonoBehaviour
             3f,
             sortingOrderAksesuar + 1,
             false);
+
+        // Doğru cevap burst'ü hazır dursun
+        AvatarKutlama.BurstGarantiEt(transform);
     }
 
     /// <summary>Şablon boşsa Editor'da Karakterler art'ından doldurur.</summary>
@@ -335,8 +346,8 @@ public class OyunKarakteri : MonoBehaviour
 
 #if UNITY_EDITOR
         HayvanGorseli[] hayvanlar = new HayvanGorseli[4];
-        hayvanlar[0] = HayvanSpriteYukle("Kedi", "avatar_kedi");
-        hayvanlar[1] = HayvanSpriteYukle("Tavşan", "avatar_tavsan");
+        hayvanlar[0] = HayvanSpriteYukle("Kedi", "kedi");
+        hayvanlar[1] = HayvanSpriteYukle("Tavşan", "tavsan");
         hayvanlar[2] = HayvanSpriteYukle("Kuş", "avatar_kus");
         hayvanlar[3] = HayvanSpriteYukle("Rakun", "avatar_rakun");
         AvatarGorunumu.SablonHayvanlar = hayvanlar;
