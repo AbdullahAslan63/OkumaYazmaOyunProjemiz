@@ -5907,7 +5907,7 @@ MonoBehaviour:
   - hayvanAdi: Rakun
     normalPoz: {fileID: -3121074332411749344, guid: 65e5e906a460491e18ca943eb816ad4c, type: 3}
     mutluPoz: {fileID: -5200758030901369874, guid: 658063bfe4565453bac86e6c906bee7a, type: 3}
-    uzgunPoz: {fileID: -3802810221231629889, guid: 033781ec27b7b4faab7508d0d6559122, type: 3}
+    uzgunPoz: {fileID: 7581705636811689891, guid: 033781ec27b7b4faab7508d0d6559122, type: 3}
     govdeOlcekCarpani: 1
     aksesuarOfset: {x: 0, y: 2.38}
     aksesuarAyarlari:

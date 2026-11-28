@@ -337,8 +337,8 @@ public static class Bolum1KurulumEditor
         gorunum.hayvanlar[0] = HayvanYukle("Kedi", "kedi", "kedi", 2.25f, 1.64f);
         // Uzun kulak: yüz daha aşağıda (göz ~1.21, taç ~1.56)
         gorunum.hayvanlar[1] = HayvanYukle("Tavşan", "tavsan", "tavsan", 1.56f, 1.21f);
-        gorunum.hayvanlar[2] = HayvanYukle("Kuş", "avatar_kus", "kus", 2.30f, 1.75f);
-        gorunum.hayvanlar[3] = HayvanYukle("Rakun", "avatar_rakun", "rakun", 2.38f, 1.88f);
+        gorunum.hayvanlar[2] = HayvanYukle("Kuş", "kus", "kus", 2.30f, 1.75f);
+        gorunum.hayvanlar[3] = HayvanYukle("Rakun", "rakun", "rakun", 2.38f, 1.88f);
         gorunum.hedefGovdeYuksekligi = 4.5f;
         gorunum.hedefZeminY = -1.5f;
         // UI katalog ikonları kedi klasöründen (sabit sıra)

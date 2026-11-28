@@ -32,7 +32,7 @@ Bu dosya **sadece Mustafa Said Bayram** için faz kapılı çalışma planıdır
 | Karakter ölçü       | Her hayvan için ayrı `govdeOlcekCarpani` (+ zemin hizası)                                                         |
 | Aksesuar ölçü/konum | Her aksesuar `olcek` / `yerelOfset` + hayvan `aksesuarOfset`                                                      |
 | Hedef cihazlar      | Mobil + Windows akıllı tahta                                                                                      |
-| Ana menü            | Özelleştirme yok. Üstte renkli başlık, karakter ışıkta ortada, hemen altında BAŞLA, sağ altta Çıkış, oklar gövde ortasında. BAŞLA → LevelEkranı eğlenceli geçiş. |
+| Ana menü            | Özelleştirme yok. Üstte renkli başlık, karakter ışıkta ortada (ayaklar zeminde), sağ altta BAŞLA + Çıkış, oklar gövde ortasında. BAŞLA → LevelEkranı eğlenceli geçiş. |
 
 
 ---

@@ -42,7 +42,9 @@ public class SepetDemoKurucu : MonoBehaviour
     private const string YildizYolu = "Assets/_Art/Bolum2/UI/Dogru_Yildiz.png";
 
     // Bitiş ikon buton boyutu
-    private const float BitisIkonBoy = 120f;
+    // Bitiş satırı: Yan ikonlar soft, Yeniden Dene dominant
+    private const float BitisIkonYanBoy = 110f;
+    private const float BitisIkonTekrarBoy = 140f;
 
     // Bir turda kaç obje
     private const int ObjeSayisi = 4;
@@ -485,10 +487,11 @@ public class SepetDemoKurucu : MonoBehaviour
         pRt.anchorMax = Vector2.one;
         pRt.offsetMin = Vector2.zero;
         pRt.offsetMax = Vector2.zero;
-        panel.GetComponent<Image>().color = new Color(0.08f, 0.1f, 0.18f, 0.78f);
+        // Yumuşak dim — sahne tamamen kararmasın (kutlama hissi)
+        panel.GetComponent<Image>().color = new Color(0.08f, 0.1f, 0.18f, 0.50f);
         panel.GetComponent<Image>().raycastTarget = true;
 
-        // Ortada yumuşak kart — içerik burada toplanır
+        // Ortada krem kutlama kartı
         GameObject kart = new GameObject("BitisKart", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         kart.transform.SetParent(panel.transform, false);
         RectTransform kRt = kart.GetComponent<RectTransform>();
@@ -498,14 +501,14 @@ public class SepetDemoKurucu : MonoBehaviour
         Image kartImg = kart.GetComponent<Image>();
         kartImg.sprite = YumusakPariltiYardimcisi.ElipsSpriteAl();
         kartImg.type = Image.Type.Simple;
-        kartImg.color = new Color(1f, 1f, 1f, 0.92f);
+        kartImg.color = new Color(1f, 0.97f, 0.92f, 0.96f);
         kartImg.raycastTarget = false;
 
         // Büyük düz tebrik (eğri yok — okunaklı)
         TextMeshProUGUI tebrik = UiTmp(
             kart.transform,
             "BitisTebrik",
-            "Tebrikler!",
+            "Süper!",
             78f,
             new Vector2(0f, 210f),
             new Vector2(700f, 110f));
@@ -565,42 +568,46 @@ public class SepetDemoKurucu : MonoBehaviour
         bitisSkor.outlineWidth = 0.15f;
         bitisSkor.outlineColor = new Color32(255, 255, 255, 220);
 
-        // Buton satırı — Ana Menü | Yeniden Dene | Sonraki Level (üç eşit ikon)
+        // Buton satırı — orta Yeniden Dene dominant, yanlar soft
         GameObject btnSatir = new GameObject("ButonSatiri", typeof(RectTransform));
         btnSatir.transform.SetParent(kart.transform, false);
         RectTransform bsRt = btnSatir.GetComponent<RectTransform>();
         bsRt.anchorMin = bsRt.anchorMax = bsRt.pivot = new Vector2(0.5f, 0.5f);
         bsRt.anchoredPosition = new Vector2(0f, -180f);
-        bsRt.sizeDelta = new Vector2(700f, 130f);
+        bsRt.sizeDelta = new Vector2(700f, 150f);
 
-        Color turuncu = new Color(1f, 0.5f, 0.22f, 1f);
+        Color turuncuTok = new Color(1f, 0.5f, 0.22f, 1f);
+        Color turuncuSoft = new Color(1f, 0.62f, 0.38f, 1f);
 
         // Sol: Ana Menü (daire + home glyph)
         Button anaBtn = BitisIkonButonuKur(
             btnSatir.transform,
             "AnaMenu",
-            -180f,
-            turuncu,
+            -190f,
+            turuncuSoft,
             null,
-            "⌂");
+            "⌂",
+            BitisIkonYanBoy);
 
         // Orta: Yeniden Dene (turuncu art sprite; yoksa turuncu daire)
         Button tekrarBtn = BitisIkonButonuKur(
             btnSatir.transform,
             "TekrarDene",
             0f,
-            turuncu,
+            turuncuTok,
             ArtSpriteYukle(TekrarDeneYolu),
-            null);
+            null,
+            BitisIkonTekrarBoy);
 
         // Sağ: Sonraki Level (ok ikonu)
         Button sonrakiBtn = BitisIkonButonuKur(
             btnSatir.transform,
             "SonrakiLevel",
-            180f,
-            turuncu,
+            190f,
+            turuncuSoft,
             ArtSpriteYukle(SonrakiIkonYolu),
-            "›");
+            "›",
+            BitisIkonYanBoy);
 
         panel.SetActive(false);
         yonetici.bitisPaneli = panel;
@@ -614,21 +621,22 @@ public class SepetDemoKurucu : MonoBehaviour
         yonetici.sonrakiSahneAdi = "HarfSecmeOyunu";
     }
 
-    // Bitiş satırı için eşit daire ikon butonu
+    // Bitiş satırı için daire ikon butonu (boy: Tekrar büyük, yanlar soft)
     private Button BitisIkonButonuKur(
         Transform parent,
         string ad,
         float x,
         Color daireRenk,
         Sprite ikonSprite,
-        string glyphFallback)
+        string glyphFallback,
+        float boy)
     {
         GameObject go = new GameObject(ad, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
         go.transform.SetParent(parent, false);
         RectTransform rt = go.GetComponent<RectTransform>();
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = new Vector2(x, 0f);
-        rt.sizeDelta = new Vector2(BitisIkonBoy, BitisIkonBoy);
+        rt.sizeDelta = new Vector2(boy, boy);
 
         Image img = go.GetComponent<Image>();
         Button btn = go.GetComponent<Button>();

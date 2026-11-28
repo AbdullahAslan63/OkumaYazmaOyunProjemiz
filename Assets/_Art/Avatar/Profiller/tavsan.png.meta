@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 033781ec27b7b4faab7508d0d6559122
+guid: 1d66ffdd495cf2ec0b9684ec86be3536
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7581705636811689891
-    second: avatar_rakun_uzgun_0
+      213: -4208672676373915707
+    second: tavsan_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -96,17 +96,30 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: avatar_rakun_uzgun_0
+      name: tavsan_0
       rect:
         serializedVersion: 2
-        x: 143
-        y: 0
-        width: 477
-        height: 512
+        x: 3
+        y: 160
+        width: 289
+        height: 351
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3afccb96b11a73960800000000000000
-      internalID: 7581705636811689891
+      spriteID: 5c717d4df7ac795c0800000000000000
+      internalID: -4208672676373915707
       vertices: []
       indices: 
       edges: []
@@ -135,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      avatar_rakun_uzgun_0: 7581705636811689891
+      tavsan_0: -4208672676373915707
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

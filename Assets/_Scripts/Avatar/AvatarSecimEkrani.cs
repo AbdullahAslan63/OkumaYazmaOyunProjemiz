@@ -49,8 +49,11 @@ public class AvatarSecimEkrani : MonoBehaviour
         AvatarSahneKurucu.MevcutCanvasaDolapUygula(this);
         if (avatarGorunumu == null)
             avatarGorunumu = Object.FindAnyObjectByType<AvatarGorunumu>();
+        // BAŞLA sonrası menüye dönüşte mutlu/üzgün takılı kalmasın
+        if (AvatarYoneticisi.Instance != null)
+            AvatarYoneticisi.Instance.IfadeSec(0);
         // Gövde ölçeği Start sırasından önce hazır olsun; butonlar ayaklara göre durur
-        if (avatarGorunumu != null)
+        else if (avatarGorunumu != null)
             avatarGorunumu.Guncelle();
         TabanıKaydet();
         AvatarSahneKurucu.MenuyuKaraktereHizala(this, avatarGorunumu);
@@ -236,7 +239,7 @@ public class AvatarSecimEkrani : MonoBehaviour
         }
         govde.position = karakterTaban;
         kayma = null;
-        // BAŞLA ayaklara otursun; ok mesafesi tüm hayvanlar için aynı kalır
+        // Ok mesafesi tüm hayvanlar için aynı kalır; BAŞLA sağda sabit
         AvatarSahneKurucu.MenuyuKaraktereHizala(this, avatarGorunumu);
     }
 

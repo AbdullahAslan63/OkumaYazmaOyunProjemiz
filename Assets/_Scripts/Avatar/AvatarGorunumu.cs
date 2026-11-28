@@ -71,15 +71,26 @@ public class AvatarGorunumu : MonoBehaviour
     public SpriteRenderer govdeRenderer;
     public SpriteRenderer aksesuarRenderer;
 
+    // Ayak altı zemin gölgesi (yoksa Play'de otomatik oluşur)
+    public SpriteRenderer golgeRenderer;
+
     // Tüm hayvanlar bu yüksekliğe (dünya birimi) çekilir
     public float hedefGovdeYuksekligi = 4.5f;
 
     // Gövde alt kenarının hizalanacağı Y (ayaklar UI'dan uzak)
     public float hedefZeminY = -1.5f;
 
+    // Gölge: gövde genişliğine oran ve yassılık
+    const float GolgeGenislikOrani = 0.70f;
+    const float GolgeYassilik = 0.28f;
+    static readonly Color GolgeRenk = new Color(0.10f, 0.06f, 0.04f, 0.32f);
+
     // Karakter ekranından doldurulur; SepetOyunu balon karakteri için yaşar
     public static HayvanGorseli[] SablonHayvanlar;
     public static AksesuarGorseli[] SablonAksesuarlar;
+
+    // Awake içinde ZeminGolge yaratmak SendMessage uyarısı verir
+    bool basladi;
 
     /// <summary>Şablon sprite listeleri hazır mı?</summary>
     public static bool SablonHazir
@@ -118,9 +129,10 @@ public class AvatarGorunumu : MonoBehaviour
 
     private void Start()
     {
+        basladi = true;
         // Şablon güncel kalsın
         SablonOlarakKaydet();
-        // Sahne açılınca seçili görünüme göre çiz
+        // Sahne açılınca seçili görünüme göre çiz (+ zemin gölgesi)
         Guncelle();
     }
 
@@ -206,6 +218,9 @@ public class AvatarGorunumu : MonoBehaviour
         // Farklı rect'leri aynı hedef yüksekliğe çek
         float govdeOlcek = GovdeyiNormalizeEt(govdeSprite, hayvan.govdeOlcekCarpani);
 
+        // Ayak altında hafif elips gölge (zeminde durduğu belli olsun)
+        ZeminGolgesiniGuncelle(govdeSprite, govdeOlcek);
+
         // Aksesuar katmanı
         if (aksesuarRenderer == null)
             return;
@@ -264,6 +279,57 @@ public class AvatarGorunumu : MonoBehaviour
         govdeT.localPosition = yerelPos;
 
         return olcek;
+    }
+
+    /// <summary>Ayak hizasında yumuşak koyu elips; hayvan genişliğine göre ölçeklenir.</summary>
+    private void ZeminGolgesiniGuncelle(Sprite govdeSprite, float govdeOlcek)
+    {
+        // Awake/OnValidate sırasında child yaratma → SendMessage uyarısı
+        if (!Application.isPlaying || !basladi)
+            return;
+
+        ZeminGolgesiniGarantiEt();
+        if (golgeRenderer == null || govdeSprite == null)
+            return;
+
+        golgeRenderer.enabled = true;
+        golgeRenderer.sprite = YumusakPariltiYardimcisi.ElipsSpriteAl();
+        golgeRenderer.color = GolgeRenk;
+
+        // Gövdenin altında kalsın
+        int govdeSira = govdeRenderer != null ? govdeRenderer.sortingOrder : 10;
+        golgeRenderer.sortingOrder = govdeSira - 1;
+
+        // Ayak çizgisinde ortala
+        golgeRenderer.transform.localPosition = new Vector3(0f, hedefZeminY, 0f);
+
+        float govdeGenislik = Mathf.Abs(govdeSprite.bounds.size.x) * govdeOlcek;
+        float hedefW = Mathf.Max(0.4f, govdeGenislik * GolgeGenislikOrani);
+        float hedefH = hedefW * GolgeYassilik;
+
+        Sprite elips = golgeRenderer.sprite;
+        float sprW = Mathf.Max(0.001f, elips.bounds.size.x);
+        float sprH = Mathf.Max(0.001f, elips.bounds.size.y);
+        golgeRenderer.transform.localScale = new Vector3(hedefW / sprW, hedefH / sprH, 1f);
+    }
+
+    /// <summary>ZeminGolge child'ı yoksa oluşturur.</summary>
+    private void ZeminGolgesiniGarantiEt()
+    {
+        if (golgeRenderer != null)
+            return;
+
+        Transform mevcut = transform.Find("ZeminGolge");
+        if (mevcut != null)
+        {
+            golgeRenderer = mevcut.GetComponent<SpriteRenderer>();
+            if (golgeRenderer != null)
+                return;
+        }
+
+        GameObject go = new GameObject("ZeminGolge");
+        go.transform.SetParent(transform, false);
+        golgeRenderer = go.AddComponent<SpriteRenderer>();
     }
 
     /// <summary>
@@ -414,6 +480,13 @@ public class AvatarGorunumu : MonoBehaviour
             Transform aksesuar = transform.Find("Aksesuar");
             if (aksesuar != null)
                 aksesuarRenderer = aksesuar.GetComponent<SpriteRenderer>();
+        }
+
+        if (golgeRenderer == null)
+        {
+            Transform golge = transform.Find("ZeminGolge");
+            if (golge != null)
+                golgeRenderer = golge.GetComponent<SpriteRenderer>();
         }
     }
 }

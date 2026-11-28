@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: e637309e6de3e4bac82444064370a0eb
+guid: abff63068beb4387d8f008fb99eac44b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3850390660085421179
-    second: avatar_kus_mutlu_0
+      213: 5604539251270583319
+    second: kedi_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,23 +113,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: avatar_kus_mutlu_0
+      name: kedi_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 385
-        height: 512
+        x: 74
+        y: 230
+        width: 302
+        height: 282
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b749fd4b7e55f6530800000000000000
-      internalID: 3850390660085421179
+      spriteID: 71487b141c257cd40800000000000000
+      internalID: 5604539251270583319
       vertices: []
       indices: 
       edges: []
@@ -138,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 50ad895b0b76be2e79b419239a640340
     internalID: 0
     vertices: []
     indices: 
@@ -146,9 +146,11 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      avatar_kus_mutlu_0: 3850390660085421179
+      kedi_0: 5604539251270583319
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

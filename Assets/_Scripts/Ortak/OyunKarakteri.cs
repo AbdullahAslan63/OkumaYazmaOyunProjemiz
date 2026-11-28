@@ -348,8 +348,8 @@ public class OyunKarakteri : MonoBehaviour
         HayvanGorseli[] hayvanlar = new HayvanGorseli[4];
         hayvanlar[0] = HayvanSpriteYukle("Kedi", "kedi");
         hayvanlar[1] = HayvanSpriteYukle("Tavşan", "tavsan");
-        hayvanlar[2] = HayvanSpriteYukle("Kuş", "avatar_kus");
-        hayvanlar[3] = HayvanSpriteYukle("Rakun", "avatar_rakun");
+        hayvanlar[2] = HayvanSpriteYukle("Kuş", "kus");
+        hayvanlar[3] = HayvanSpriteYukle("Rakun", "rakun");
         AvatarGorunumu.SablonHayvanlar = hayvanlar;
         AvatarGorunumu.SablonAksesuarlar = new AksesuarGorseli[0];
 #endif

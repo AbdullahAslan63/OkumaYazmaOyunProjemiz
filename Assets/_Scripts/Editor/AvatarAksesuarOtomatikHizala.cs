@@ -33,8 +33,8 @@ public static class AvatarAksesuarOtomatikHizala
     {
         "kedi_normal",
         "tavsan_normal",
-        "avatar_kus_normal",
-        "avatar_rakun_normal"
+        "kus_normal",
+        "rakun_normal"
     };
 
     [MenuItem("Oyun/Avatar Aksesuar Otomatik Hizala")]

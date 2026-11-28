@@ -17,8 +17,10 @@ public class LevelEkraniKurucu : MonoBehaviour
     public const string KilitYol = "Assets/_Art/Leveller/kilit_sari.png";
     public const string YildizYol = "Assets/_Art/Bolum2/UI/Dogru_Yildiz.png";
     public const string ArkaplanYol = "Assets/_Art/Bolum1/Arkaplan/arkaplan_adiyaman.png";
-    // Geri butonu: karakter seçim ikonu (Assets kökü)
-    public const string KarakterSecYol = "Assets/karakter-sec.png";
+    // Geri / profil butonu: seçili hayvan kafası
+    public const string ProfilKlasor = "Assets/_Art/Avatar/Profiller";
+    // 0=Kedi, 1=Tavşan, 2=Kuş, 3=Rakun (AvatarYoneticisi ile aynı)
+    public static readonly string[] ProfilDosyaAdlari = { "kedi", "tavsan", "kus", "rakun" };
     public const string FontYol = "Assets/Resources/Fonts/SoruFontu.asset";
     public const string VolumeAcikYol = "Assets/volume-on.png";
     public const string VolumeKapaliYol = "Assets/volume-off.png";
@@ -89,8 +91,8 @@ public class LevelEkraniKurucu : MonoBehaviour
         // Hazır PNG asset (kodla çizilmez)
         Sprite kilitSprite = KilitSpriteDosyadanYukle();
         Sprite yildiz = SpriteYukle(YildizYol);
-        // Geri butonu için karakter-sec.png (ok yerine)
-        Sprite karakterSecSprite = KarakterSecSpriteYukle();
+        // Geri butonu: seçili hayvanın profil kafası
+        Sprite profilSprite = SeciliProfilSpriteYukle();
         TMP_FontAsset font = FontYukle();
 
         // Arka plan
@@ -108,7 +110,7 @@ public class LevelEkraniKurucu : MonoBehaviour
         arka.color = new Color(0.75f, 0.75f, 0.8f, 1f);
         arka.raycastTarget = false;
 
-        // Geri butonu (avatar seçime dönüş — karakter-sec ikonu)
+        // Geri butonu (ana menü / avatar seçime dönüş — profil kafası)
         Button geri = ButonOlustur(canvasRoot, "GeriButon", new Vector2(100f, -90f), new Vector2(96f, 96f));
         RectTransform geriRt = geri.GetComponent<RectTransform>();
         geriRt.anchorMin = new Vector2(0f, 1f);
@@ -116,10 +118,10 @@ public class LevelEkraniKurucu : MonoBehaviour
         geriRt.pivot = new Vector2(0.5f, 0.5f);
         geriRt.anchoredPosition = new Vector2(100f, -90f);
         geri.GetComponent<Image>().color = SariSecili;
-        if (karakterSecSprite != null)
+        if (profilSprite != null)
         {
-            Image ikonImg = ImageOlustur(geri.transform, "KarakterSecIkon", Vector2.zero, new Vector2(72f, 72f));
-            ikonImg.sprite = karakterSecSprite;
+            Image ikonImg = ImageOlustur(geri.transform, "ProfilIkon", Vector2.zero, new Vector2(80f, 80f));
+            ikonImg.sprite = profilSprite;
             ikonImg.preserveAspect = true;
             ikonImg.color = Color.white;
             ikonImg.raycastTarget = false;
@@ -464,10 +466,27 @@ public class LevelEkraniKurucu : MonoBehaviour
         return SpriteYukle(KilitYol);
     }
 
-    /// <summary>karakter-sec.png — Assets kökünden tam kare sprite.</summary>
-    private static Sprite KarakterSecSpriteYukle()
+    /// <summary>Seçili hayvanın Profiller/{kedi|tavsan|kus|rakun}.png kafası.</summary>
+    private static Sprite SeciliProfilSpriteYukle()
     {
-        string fullPath = System.IO.Path.Combine(Application.dataPath, "karakter-sec.png");
+        int index = 0;
+        if (AvatarYoneticisi.Instance != null)
+            index = AvatarYoneticisi.Instance.seciliHayvanIndex;
+        else
+            index = PlayerPrefs.GetInt("Avatar_Hayvan", 0);
+
+        index = Mathf.Clamp(index, 0, ProfilDosyaAdlari.Length - 1);
+        return ProfilSpriteYukle(ProfilDosyaAdlari[index]);
+    }
+
+    /// <summary>Profiller klasöründen hayvan kafası sprite'ı yükler.</summary>
+    public static Sprite ProfilSpriteYukle(string dosyaAdi)
+    {
+        if (string.IsNullOrEmpty(dosyaAdi))
+            return null;
+
+        string fullPath = System.IO.Path.Combine(
+            Application.dataPath, "_Art/Avatar/Profiller", dosyaAdi + ".png");
         if (System.IO.File.Exists(fullPath))
         {
             byte[] bytes = System.IO.File.ReadAllBytes(fullPath);
@@ -485,7 +504,7 @@ public class LevelEkraniKurucu : MonoBehaviour
         }
 
         // Yedek: Unity import yolu
-        return SpriteYukle(KarakterSecYol);
+        return SpriteYukle(ProfilKlasor + "/" + dosyaAdi + ".png");
     }
 
     private static TMP_FontAsset FontYukle()

@@ -12,8 +12,8 @@ using UnityEditor;
 #endif
 
 /// <summary>
-/// Avatar sahnesini ana menü yapar: üstte renkli başlık, karakter ışıkta ortada,
-/// hemen altında BAŞLA, sağ altta Çıkış, oklar gövde ortasında.
+/// Avatar sahnesini ana menü yapar: üstte renkli başlık, karakter ışıkta ortada
+/// (ayaklar zeminde), sağ altta BAŞLA + Çıkış, oklar gövde ortasında.
 /// Renk / aksesuar panelleri kurulmaz.
 /// </summary>
 [DefaultExecutionOrder(-50)]
@@ -70,11 +70,15 @@ public class AvatarSahneKurucu : MonoBehaviour
     // BAŞLA hapı ve oklar — referans tuval 1920×1080
     const float BaslaGenislik = 460f;
     const float BaslaYukseklik = 150f;
-    const float AyakBoslugu = 24f;
+    // Ayakların ekran altından yüksekliği (dolap zemini ~%10); BAŞLA artık ayak altında değil
+    const float ZeminKenar = 110f;
     const float AltKenar = 36f;
     const float OkCap = 130f;
     const float OkKenarPayi = 40f;
     const float CikisKenar = 40f;
+    // Çıkış hapı yüksekliği — BAŞLA bunun üstüne konur
+    const float CikisYukseklik = 78f;
+    const float BaslaCikisAralik = 28f;
 
     // Dolap görselinin dünya merkezi
     private static Vector3 dolapMerkez;
@@ -181,7 +185,7 @@ public class AvatarSahneKurucu : MonoBehaviour
         MenuyuKaraktereHizala(secim, gorunum);
     }
 
-    /// <summary>Karakteri odanın ortasındaki ışık sütununa alır. Ayakların altında BAŞLA için yer bırakır.</summary>
+    /// <summary>Karakteri odanın ortasındaki ışık sütununa alır; ayaklar arka plan zeminine oturur.</summary>
     static void AvatariSagaAl(AvatarGorunumu gorunum)
     {
         if (gorunum == null)
@@ -196,11 +200,10 @@ public class AvatarSahneKurucu : MonoBehaviour
             camPos = cam.transform.position;
         }
 
-        // Referans tuval yüksekliği 1080. Altta hap + aralık + kenar boşluğu kalsın.
+        // Referans tuval 1080: ayaklar dolap zemin çizgisine yakın
         const float referansYukseklik = 1080f;
-        float altBosluk = BaslaYukseklik + AyakBoslugu + AltKenar;
         float birim = yukseklik / referansYukseklik;
-        float ayakY = camPos.y - yukseklik * 0.5f + altBosluk * birim;
+        float ayakY = camPos.y - yukseklik * 0.5f + ZeminKenar * birim;
 
         float zemin = gorunum.hedefZeminY;
         gorunum.transform.position = new Vector3(camPos.x, ayakY - zemin, 0f);
@@ -382,14 +385,14 @@ public class AvatarSahneKurucu : MonoBehaviour
         GolgeEkle(oyna.gameObject, new Color(0.45f, 0.28f, 0.08f, 0.45f), new Vector2(0f, -8f));
         oyna.onClick.AddListener(secim.DevamEt);
 
-        Button cikis = HapButon(canvas, "CikisButon", new Vector2(90f, -78f), new Vector2(240f, 78f), KremCikis);
+        Button cikis = HapButon(canvas, "CikisButon", new Vector2(90f, -78f), new Vector2(240f, CikisYukseklik), KremCikis);
         ButonYazisi(cikis.transform, "Çıkış", 34f, YaziKahve, font);
         GolgeEkle(cikis.gameObject, new Color(0.35f, 0.20f, 0.10f, 0.28f), new Vector2(0f, -5f));
         cikis.onClick.AddListener(secim.Cikis);
     }
 
     /// <summary>
-    /// BAŞLA'yı ayakların altına, okları gövdenin dikey ortasına, Çıkış'ı sağ alta koyar.
+    /// BAŞLA ve Çıkış'ı sağ alta, okları gövdenin dikey ortasına koyar.
     /// Oklar tüm hayvanların en geniş gövdesine göre sabit durur; kayma sırasında çağrılmaz.
     /// </summary>
     public static void MenuyuKaraktereHizala(AvatarSecimEkrani secim, AvatarGorunumu gorunum)
@@ -398,6 +401,7 @@ public class AvatarSahneKurucu : MonoBehaviour
             return;
 
         RectTransform canvasRt = secim.transform as RectTransform;
+        BaslayiSagaAl(canvasRt);
         CikisiSagaAl(canvasRt);
 
         if (gorunum == null || gorunum.govdeRenderer == null || gorunum.govdeRenderer.sprite == null)
@@ -411,21 +415,14 @@ public class AvatarSahneKurucu : MonoBehaviour
         Vector3 kok = gorunum.transform.position;
         float yari = EnGenisYarim(gorunum);
         Vector2 orta;
-        Vector2 ayak;
         Vector2 solKenar;
         Vector2 sagKenar;
         if (!DunyaTuval(canvasRt, cam, govde.center, out orta))
-            return;
-        if (!DunyaTuval(canvasRt, cam, new Vector3(govde.center.x, govde.min.y, govde.center.z), out ayak))
             return;
         if (!DunyaTuval(canvasRt, cam, new Vector3(kok.x - yari, govde.center.y, kok.z), out solKenar))
             return;
         if (!DunyaTuval(canvasRt, cam, new Vector3(kok.x + yari, govde.center.y, kok.z), out sagKenar))
             return;
-
-        RectTransform oyna = secim.transform.Find("OynaButon") as RectTransform;
-        if (oyna != null)
-            MerkezeKoy(oyna, canvasRt, new Vector2(orta.x, ayak.y - AyakBoslugu), new Vector2(0.5f, 1f));
 
         float disari = OkCap * 0.5f + OkKenarPayi;
         RectTransform solOk = secim.transform.Find("SolOk") as RectTransform;
@@ -435,6 +432,24 @@ public class AvatarSahneKurucu : MonoBehaviour
         RectTransform sagOk = secim.transform.Find("SagOk") as RectTransform;
         if (sagOk != null)
             MerkezeKoy(sagOk, canvasRt, new Vector2(sagKenar.x + disari, orta.y), new Vector2(0.5f, 0.5f));
+    }
+
+    /// <summary>BAŞLA hapını sağ alta, Çıkış'ın hemen üstüne yaslar.</summary>
+    static void BaslayiSagaAl(RectTransform canvasRt)
+    {
+        if (canvasRt == null)
+            return;
+
+        RectTransform oyna = canvasRt.Find("OynaButon") as RectTransform;
+        if (oyna == null)
+            return;
+
+        oyna.anchorMin = new Vector2(1f, 0f);
+        oyna.anchorMax = new Vector2(1f, 0f);
+        oyna.pivot = new Vector2(1f, 0f);
+        oyna.anchoredPosition = new Vector2(
+            -CikisKenar,
+            AltKenar + CikisYukseklik + BaslaCikisAralik);
     }
 
     /// <summary>

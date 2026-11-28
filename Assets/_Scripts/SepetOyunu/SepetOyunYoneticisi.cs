@@ -766,11 +766,6 @@ public class SepetOyunYoneticisi : MonoBehaviour
         DuraklatmaMenusu.OyunuKapatti();
         SureYazisiniGuncelle();
 
-        if (OyunKarakteri.Instance != null)
-        {
-            OyunKarakteri.Instance.NormalPoz();
-        }
-
         if (gunesSayac != null)
         {
             gunesSayac.Durdur();
@@ -826,6 +821,15 @@ public class SepetOyunYoneticisi : MonoBehaviour
         // Seviye 1 (Sepet) en iyi yıldızını kalıcı kaydet
         SeviyeIlerleme.KaydetYildiz(1, sariYildiz);
 
+        // ≥2 yıldızda kutlama zıplaması; aksi halde nötr poz
+        if (OyunKarakteri.Instance != null)
+        {
+            if (sariYildiz >= 2)
+                OyunKarakteri.Instance.DogruTepki();
+            else
+                OyunKarakteri.Instance.NormalPoz();
+        }
+
         // Soluk / sarı
         Color sari = new Color(1f, 0.85f, 0.15f, 1f);
         Color soluk = new Color(0.45f, 0.45f, 0.5f, 0.55f);
@@ -847,11 +851,12 @@ public class SepetOyunYoneticisi : MonoBehaviour
         }
     }
 
-    /// <summary>Yıldıza göre kısa tebrik.</summary>
+    /// <summary>Skora göre kısa tebrik (0 doğru → teşvik).</summary>
     private static string TebrikMetni(int puan)
     {
+        if (puan <= 0) return "Tekrar dene!";
         int y = YildizHesaplayici.Hesapla(puan);
-        if (y >= 3) return "Tebrikler!";
+        if (y >= 3) return "Süper!";
         if (y == 2) return "Aferin!";
         return "Güzel!";
     }

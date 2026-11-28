@@ -60,8 +60,9 @@ Bu dosya **sadece Mustafa Üz** için faz kapılı çalışma planıdır. Kod ya
 - **Köşe karakter:** `OyunKarakteri` sağ alt
 - Ana Menü hedefi: `LevelEkranı`; Sonraki Level (geçici): `LevelEkranı` (L3 gelince güncellenir)
 - **UI/feedback (2026-11-19, kod):** glow yalnız objede; beyaz harf + koyu panel; tik/çarpı tıklanan objede + partikül; `BitisKart` L1 paritesi.
-- **Bitiş + Doğru HUD (2026-11-20, kod):** `BitisPaneliniPariteKur` idempotent (eksikse L1 kart: yıldız / `Doğru: N` / Tekrar / Ana Menü); `OyunuBitir` çocukları `SetActive`; oyun içi `sureYazisi` artık `SoruFontu` kullanmıyor (Türkçe `ğ` okunur). **Play teyidi bekleniyor.**
-- **Bitiş üç ikon (2026-11-21, kod):** Ana Menü \| Yeniden Dene (mavi) \| Sonraki Level — L1 ile aynı hiza; `SonrakiSeviyeyeGit()`.
+- **Bitiş + Doğru HUD (2026-11-20, kod):** `BitisPaneliniPariteKur` L1 kart (yıldız / `Doğru: N` / üç ikon); `OyunuBitir` çocukları `SetActive`; oyun içi `sureYazisi` artık `SoruFontu` kullanmıyor (Türkçe `ğ` okunur).
+- **Bitiş üç ikon (2026-11-21, kod):** Ana Menü \| Yeniden Dene \| Sonraki Level — L1 ile aynı hiza; `SonrakiSeviyeyeGit()`.
+- **Bitiş zorla L1 (2026-11-28, kod):** Eski sahne paneli her Play’de L1 kartına çevriliyor. `SetOutlineThickness` NRE kartı yarıda bırakıyordu → outline try/catch + ref’ler önce yazılıyor. **Play teyidi bekleniyor.**
 
 **Eksik / sonraki:**
 

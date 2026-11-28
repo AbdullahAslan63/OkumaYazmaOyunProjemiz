@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: ada661af0a6e2410d9261d1198bea2df
+guid: 937e3b131837f58e3ba42329cbdcbd37
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8378548140099857260
-    second: avatar_kus_normal_0
+      213: -5096502370143619379
+    second: rakun_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,13 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: avatar_kus_normal_0
+      name: rakun_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 385
-        height: 512
+        width: 318
+        height: 272
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c6b69285425964470800000000000000
-      internalID: 8378548140099857260
+      spriteID: dc637a6c8169549b0800000000000000
+      internalID: -5096502370143619379
       vertices: []
       indices: 
       edges: []
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      avatar_kus_normal_0: 8378548140099857260
+      rakun_0: -5096502370143619379
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

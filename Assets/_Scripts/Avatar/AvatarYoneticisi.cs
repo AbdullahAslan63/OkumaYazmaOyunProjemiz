@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 // Abdullah Aslan test yaptı.
 /// <summary>
 /// Oyuncunun seçtiği hayvan, renk ve aksesuarı tutar.
@@ -47,6 +48,30 @@ public class AvatarYoneticisi : MonoBehaviour
 
         // Kayıtlı seçimleri yükle
         KayitlariYukle();
+    }
+
+    private void OnEnable()
+    {
+        // Sahne değişince geçici ifadeyi dinle
+        SceneManager.sceneLoaded += SahneYuklendi;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= SahneYuklendi;
+    }
+
+    /// <summary>
+    /// BAŞLA / oyun tepkisi mutlu-üzgün bırakır; menüye dönüşte normala çek.
+    /// sceneLoaded, yeni sahnedeki Start'tan önce çalışır.
+    /// </summary>
+    private void SahneYuklendi(Scene sahne, LoadSceneMode mod)
+    {
+        if (seciliIfadeIndex == 0)
+            return;
+
+        seciliIfadeIndex = 0;
+        GorunumuYenile();
     }
 
     /// <summary>

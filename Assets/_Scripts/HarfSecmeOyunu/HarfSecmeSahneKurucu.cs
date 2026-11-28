@@ -25,7 +25,12 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
     private const string DogruIkonYolu = "Assets/_Art/Bolum2/UI/correct_check.png";
     private const string YanlisIkonYolu = "Assets/_Art/Bolum2/UI/wrong_x.png";
     private const string YildizYolu = "Assets/_Art/Bolum2/UI/Dogru_Yildiz.png";
-    private const float BitisIkonBoy = 120f;
+    // Bitiş satırı: Yan ikonlar soft, Yeniden Dene dominant (L1 ile aynı)
+    private const float BitisIkonYanBoy = 110f;
+    private const float BitisIkonTekrarBoy = 140f;
+
+    // UI Image sprite'sız çizilmez; 1×1 beyaz kare önbelleği
+    static Sprite doluBeyazSprite;
 
     public HarfSecmeYoneticisi yonetici;
 
@@ -161,14 +166,18 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
             slotlar[i] = slot.transform;
         }
 
-        // Tam ekran perde + Level 1 tarzı bitiş kartı
-        GameObject bitis = Panel(canvasGo.transform, "BitisPaneli", new Color(0.08f, 0.1f, 0.18f, 0.78f));
+        // Tam ekran yumuşak dim + Level 1 tarzı kutlama kartı
+        GameObject bitis = Panel(canvasGo.transform, "BitisPaneli", new Color(0.08f, 0.1f, 0.18f, 0.50f));
         RectTransform brt = bitis.GetComponent<RectTransform>();
         brt.anchorMin = Vector2.zero;
         brt.anchorMax = Vector2.one;
         brt.offsetMin = Vector2.zero;
         brt.offsetMax = Vector2.zero;
-        bitis.GetComponent<Image>().raycastTarget = true;
+        Image bitisImg = bitis.GetComponent<Image>();
+        bitisImg.sprite = DoluBeyazSprite();
+        bitisImg.type = Image.Type.Simple;
+        bitisImg.color = new Color(0.08f, 0.1f, 0.18f, 0.50f);
+        bitisImg.raycastTarget = true;
         BitisKartiniLevel1TarziKur(bitis);
         bitis.SetActive(false);
 
@@ -234,6 +243,9 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
             yonetici.TekrarOyna,
             yonetici.AnaMenuyeDon);
 
+        // Bitiş paneli ÖNCE kurulsun — outline NRE sonrası hiç çalışmıyordu
+        BitisPaneliniPariteKur(canvasT);
+
         // Doğru sayacı güneşin sağında, sol yarıda (mm:ss yok; SoruFontu Türkçe bozar)
         if (yonetici.sureYazisi != null && yonetici.gunesSayac != null)
         {
@@ -247,15 +259,12 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
             yonetici.sureYazisi.color = Color.white;
             yonetici.sureYazisi.alignment = TextAlignmentOptions.Left;
             yonetici.sureYazisi.textWrappingMode = TextWrappingModes.NoWrap;
-            yonetici.sureYazisi.outlineWidth = 0.2f;
-            yonetici.sureYazisi.outlineColor = new Color32(20, 30, 60, 255);
             yonetici.sureYazisi.font = TMP_Settings.defaultFontAsset;
+            // outlineWidth NRE verebilir — güvenli yol
+            KonturUygula(yonetici.sureYazisi, 0.2f, new Color32(20, 30, 60, 255));
             if (yonetici.geriBildirim != null)
                 yonetici.geriBildirim.skorYazisi = yonetici.sureYazisi;
         }
-
-        // Bitiş paneli L1 kart — eksikse kur, varsa yalnız ref bağla
-        BitisPaneliniPariteKur(canvasT);
 
         if (yonetici.tekrarDeneButonu != null &&
             yonetici.tekrarDeneButonu.GetComponent<ButonTiklamaSesi>() == null)
@@ -291,7 +300,9 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         }
     }
 
-    /// <summary>L1 bitiş kartı: geçerliyse ref bağla; eksikse yeniden kur.</summary>
+    /// <summary>
+    /// Sahne hâlâ eski düz paneli tutuyor (yalnız Süper!); her Play'de L1 kartına zorla çevir.
+    /// </summary>
     void BitisPaneliniPariteKur(Transform canvasT)
     {
         GameObject panel = yonetici.bitisPaneli;
@@ -312,29 +323,17 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         pRt.anchorMax = Vector2.one;
         pRt.offsetMin = Vector2.zero;
         pRt.offsetMax = Vector2.zero;
+
         Image perde = panel.GetComponent<Image>();
         if (perde == null) perde = panel.AddComponent<Image>();
-        // Sprite yoksa bu Image çizilmez; Level 1 perdesi dolu bir kare kullanır
-        Sprite perdeSp = Resources.GetBuiltinResource<Sprite>("UI/Skin/Background.psd");
-        if (perdeSp == null)
-            perdeSp = Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd");
-        if (perdeSp != null)
-            perde.sprite = perdeSp;
+        // Sprite yoksa Unity Image hiç çizmez → boş/beyaz “yalnız Süper!” ekranı
+        perde.sprite = DoluBeyazSprite();
         perde.type = Image.Type.Simple;
-        perde.color = new Color(0.08f, 0.1f, 0.18f, 0.78f);
+        // Yumuşak dim — sahne tamamen kararmasın
+        perde.color = new Color(0.08f, 0.1f, 0.18f, 0.50f);
         perde.raycastTarget = true;
 
-        // Tam L1 kartı zaten varsa wipe etme — yalnız ref'leri bağla
-        if (BitisKartGecerliMi(panel) && BitisRefleriniBagla(panel))
-        {
-            panel.SetActive(false);
-            yonetici.bitisPaneli = panel;
-            yonetici.anaMenuSahneAdi = "LevelEkranı";
-            yonetici.sonrakiSahneAdi = "LevelEkranı";
-            return;
-        }
-
-        // Eski düz sahne / eksik çocuklar — L1 tarzı kart kur
+        // Eski çocukları sil (BitisTebrik düz panel, eksik butonlar vb.)
         for (int i = panel.transform.childCount - 1; i >= 0; i--)
             DestroyImmediate(panel.transform.GetChild(i).gameObject);
 
@@ -343,6 +342,20 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         yonetici.bitisPaneli = panel;
         yonetici.anaMenuSahneAdi = "LevelEkranı";
         yonetici.sonrakiSahneAdi = "LevelEkranı";
+    }
+
+    /// <summary>1×1 opak beyaz sprite (UI Image için).</summary>
+    static Sprite DoluBeyazSprite()
+    {
+        if (doluBeyazSprite != null)
+            return doluBeyazSprite;
+
+        Texture2D tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        tex.SetPixel(0, 0, Color.white);
+        tex.Apply(false, true);
+        doluBeyazSprite = Sprite.Create(tex, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
+        doluBeyazSprite.name = "DoluBeyazUI";
+        return doluBeyazSprite;
     }
 
     /// <summary>BitisKart + üç ikon + skor + 3 yıldız var mı?</summary>
@@ -445,13 +458,13 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         kRt.anchoredPosition = new Vector2(0f, 20f);
         kRt.sizeDelta = new Vector2(780f, 620f);
         Image kartImg = kart.GetComponent<Image>();
-        // Level 1 ile aynı yumuşak kart
+        // L1 ile aynı krem kutlama kartı
         kartImg.sprite = YumusakPariltiYardimcisi.ElipsSpriteAl();
         kartImg.type = Image.Type.Simple;
-        kartImg.color = new Color(1f, 1f, 1f, 0.92f);
+        kartImg.color = new Color(1f, 0.97f, 0.92f, 0.96f);
         kartImg.raycastTarget = false;
 
-        // Turuncu-altın tebrik (L1)
+        // Turuncu-altın tebrik (L1 ile aynı) — outline EN SONDA (NRE kartı yarıda bırakmasın)
         TextMeshProUGUI tebrik = UiTmp(kart.transform, "BitisTebrik", "Süper!", 78f, new Vector2(0f, 210f), new Vector2(700f, 110f));
         tebrik.fontStyle = FontStyles.Bold;
         tebrik.alignment = TextAlignmentOptions.Center;
@@ -463,8 +476,6 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
             new Color32(255, 120, 40, 255),
             new Color32(255, 90, 50, 255),
             new Color32(255, 160, 30, 255));
-        // Kontur font malzemesi yoksa tüm kart kurulumu burada kesiliyordu
-        KonturUygula(tebrik, 0.28f, new Color32(80, 30, 10, 255));
 
         // Yıldız grubu
         GameObject yildizGrup = new GameObject("Yildizlar", typeof(RectTransform));
@@ -496,45 +507,49 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         bitisSkor.fontStyle = FontStyles.Bold;
         bitisSkor.textWrappingMode = TextWrappingModes.NoWrap;
         bitisSkor.color = new Color(0.2f, 0.35f, 0.55f, 1f);
-        KonturUygula(bitisSkor, 0.15f, new Color32(255, 255, 255, 220));
 
-        // Buton satırı — Ana Menü | Yeniden Dene | Sonraki Level (L1 ile aynı hiza)
+        // Buton satırı — orta Yeniden Dene dominant (L1 ile aynı)
         GameObject btnSatir = new GameObject("ButonSatiri", typeof(RectTransform));
         btnSatir.transform.SetParent(kart.transform, false);
         RectTransform bsRt = btnSatir.GetComponent<RectTransform>();
         bsRt.anchorMin = bsRt.anchorMax = bsRt.pivot = new Vector2(0.5f, 0.5f);
         bsRt.anchoredPosition = new Vector2(0f, -180f);
-        bsRt.sizeDelta = new Vector2(700f, 130f);
+        bsRt.sizeDelta = new Vector2(700f, 150f);
 
-        Color turuncu = new Color(1f, 0.5f, 0.22f, 1f);
+        Color turuncuTok = new Color(1f, 0.5f, 0.22f, 1f);
+        Color turuncuSoft = new Color(1f, 0.62f, 0.38f, 1f);
 
         Button anaBtn = BitisIkonButonuKur(
             btnSatir.transform,
             "AnaMenu",
-            -180f,
-            turuncu,
+            -190f,
+            turuncuSoft,
             null,
             "⌂",
-            yonetici.AnaMenuyeDon);
+            yonetici.AnaMenuyeDon,
+            BitisIkonYanBoy);
 
         Button tekrarBtn = BitisIkonButonuKur(
             btnSatir.transform,
             "TekrarDene",
             0f,
-            turuncu,
+            turuncuTok,
             ArtSpriteYukle(TekrarDeneTuruncuYolu),
             null,
-            yonetici.TekrarOyna);
+            yonetici.TekrarOyna,
+            BitisIkonTekrarBoy);
 
         Button sonrakiBtn = BitisIkonButonuKur(
             btnSatir.transform,
             "SonrakiLevel",
-            180f,
-            turuncu,
+            190f,
+            turuncuSoft,
             ArtSpriteYukle(SonrakiIkonYolu),
             "›",
-            yonetici.SonrakiSeviyeyeGit);
+            yonetici.SonrakiSeviyeyeGit,
+            BitisIkonYanBoy);
 
+        // Ref'leri outline'dan ÖNCE yaz — NRE olsa bile Inspector dolu kalsın
         yonetici.bitisPaneli = panel;
         yonetici.bitisTebrikYazisi = tebrik;
         yonetici.bitisSkorYazisi = bitisSkor;
@@ -542,10 +557,14 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         yonetici.anaMenuButonu = anaBtn;
         yonetici.tekrarDeneButonu = tekrarBtn;
         yonetici.sonrakiLevelButonu = sonrakiBtn;
+        yonetici.anaMenuSahneAdi = "LevelEkranı";
         yonetici.sonrakiSahneAdi = "LevelEkranı";
+
+        KonturUygula(tebrik, 0.28f, new Color32(80, 30, 10, 255));
+        KonturUygula(bitisSkor, 0.15f, new Color32(255, 255, 255, 220));
     }
 
-    // Bitiş satırı için eşit daire ikon butonu (L1 ile aynı boyut)
+    // Bitiş satırı için daire ikon butonu (Tekrar büyük, yanlar soft — L1 ile aynı)
     Button BitisIkonButonuKur(
         Transform parent,
         string ad,
@@ -553,14 +572,15 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         Color daireRenk,
         Sprite ikonSprite,
         string glyphFallback,
-        UnityEngine.Events.UnityAction onClick)
+        UnityEngine.Events.UnityAction onClick,
+        float boy)
     {
         GameObject go = new GameObject(ad, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
         go.transform.SetParent(parent, false);
         RectTransform rt = go.GetComponent<RectTransform>();
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = new Vector2(x, 0f);
-        rt.sizeDelta = new Vector2(BitisIkonBoy, BitisIkonBoy);
+        rt.sizeDelta = new Vector2(boy, boy);
 
         Image img = go.GetComponent<Image>();
         Button btn = go.GetComponent<Button>();
@@ -826,13 +846,24 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         return go;
     }
 
-    /// <summary>Font malzemesi yoksa outlineWidth tüm kurulumu keser.</summary>
+    /// <summary>outlineWidth SetOutlineThickness NRE atabilir; asla kurulumu kesmesin.</summary>
     static void KonturUygula(TMP_Text tmp, float genislik, Color32 renk)
     {
-        if (tmp == null || tmp.font == null || tmp.font.material == null)
+        if (tmp == null)
             return;
-        tmp.outlineWidth = genislik;
-        tmp.outlineColor = renk;
+        try
+        {
+            if (tmp.font == null || tmp.font.material == null)
+                return;
+            if (tmp.fontSharedMaterial == null)
+                return;
+            tmp.outlineWidth = genislik;
+            tmp.outlineColor = renk;
+        }
+        catch (System.Exception)
+        {
+            // Kontursuz metin yeterli; kart/buton kurulumu devam etsin
+        }
     }
 
     // Editor'da AssetDatabase; build/Play'de Resources/UI fallback

@@ -80,8 +80,11 @@ public class HarfSecmeYoneticisi : MonoBehaviour
         Instance = this;
 
         // Sahne kurucu yoksa ekle (güneş / bitiş / feedback paritesi)
-        if (GetComponent<HarfSecmeSahneKurucu>() == null)
-            gameObject.AddComponent<HarfSecmeSahneKurucu>();
+        HarfSecmeSahneKurucu kurucu = GetComponent<HarfSecmeSahneKurucu>();
+        if (kurucu == null)
+            kurucu = gameObject.AddComponent<HarfSecmeSahneKurucu>();
+        // AddComponent Awake hemen çalışır; yonetici ref'i garanti olsun
+        kurucu.yonetici = this;
     }
 
     void OnDestroy()
@@ -817,9 +820,6 @@ public class HarfSecmeYoneticisi : MonoBehaviour
         StopAllCoroutines();
         SecenekleriTemizle();
 
-        if (OyunKarakteri.Instance != null)
-            OyunKarakteri.Instance.NormalPoz();
-
         if (gunesSayac != null)
             gunesSayac.Durdur();
 
@@ -846,9 +846,18 @@ public class HarfSecmeYoneticisi : MonoBehaviour
         // Seviye 2 en iyi yıldızını kalıcı kaydet
         SeviyeIlerleme.KaydetYildiz(2, yildiz);
 
+        // ≥2 yıldızda kutlama zıplaması; aksi halde nötr poz
+        if (OyunKarakteri.Instance != null)
+        {
+            if (yildiz >= 2)
+                OyunKarakteri.Instance.DogruTepki();
+            else
+                OyunKarakteri.Instance.NormalPoz();
+        }
+
         if (bitisTebrikYazisi != null)
         {
-            bitisTebrikYazisi.text = TebrikMetni(yildiz);
+            bitisTebrikYazisi.text = TebrikMetni(dogruSayisi, yildiz);
             bitisTebrikYazisi.gameObject.SetActive(true);
         }
 
@@ -904,8 +913,10 @@ public class HarfSecmeYoneticisi : MonoBehaviour
         sureYazisi.text = string.Format("{0:00}:{1:00}   Doğru: {2}", sn / 60, sn % 60, dogruSayisi);
     }
 
-    string TebrikMetni(int yildiz)
+    /// <summary>Skora göre kısa tebrik (0 doğru → teşvik; L1 ile aynı).</summary>
+    string TebrikMetni(int dogru, int yildiz)
     {
+        if (dogru <= 0) return "Tekrar dene!";
         if (yildiz >= 3) return "Süper!";
         if (yildiz == 2) return "Aferin!";
         return "Güzel!";
