@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(ls *)",
+      "Bash(grep *)",
+      "mcp__UnityMCP__read_console",
+      "mcp__UnityMCP__refresh_unity",
+      "mcp__UnityMCP__find_gameobjects",
+      "mcp__UnityMCP__validate_script"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git commit *)",
+      "Bash(rm *)"
+    ],
+    "deny": [
+      "Read(./Library/**)",
+      "Read(./Temp/**)",
+      "Read(./Logs/**)",
+      "Read(./obj/**)",
+      "Read(./Build/**)",
+      "Read(./build/**)",
+      "Read(./Builds/**)",
+      "Read(./UserSettings/**)",
+      "Read(./MemoryCaptures/**)",
+      "Read(./.git/**)",
+      "Read(**/*.png)",
+      "Read(**/*.jpg)",
+      "Read(**/*.jpeg)",
+      "Read(**/*.wav)",
+      "Read(**/*.mp3)",
+      "Read(**/*.ogg)",
+      "Read(**/*.fbx)",
+      "Read(**/*.psd)",
+      "Edit(./Library/**)",
+      "Edit(./Temp/**)",
+      "Edit(./UserSettings/**)",
+      "Edit(./ProjectSettings/**)",
+      "Edit(**/*.meta)",
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)"
+    ]
+  },
+  "enabledMcpjsonServers": ["UnityMCP"]
+}
