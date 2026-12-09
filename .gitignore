@@ -121,3 +121,4 @@ InitTestScene*.unity*
 /UnityPlayer.so
 /libdecor*.so*
 /*_BurstDebugInformation_DoNotShip/
+/*_BackUpThisFolder_ButDontShipItWithYourGame/
