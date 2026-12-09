@@ -34,4 +34,4 @@ Start from `AvatarOlusturmaEkrani`. Run the rows the change touches; run all of 
 - [ ] Sonraki Level opens `LevelEkranı`.
 
 ## 3. Player build (before a release)
-The Editor hides `Resources` / `AssetDatabase` gaps (see Known issues in `docs/ARCHITECTURE.md`: level card sprites and volume icons). Build for the target with `manage_build` or File → Build Profiles, then check that level select shows its card art and the volume icon.
+The Editor hides `Resources` / `AssetDatabase` gaps (see Known issues in `docs/ARCHITECTURE.md`: level card sprites and volume icons). Player settings live in two places: global Player Settings and the Android build profile's override (see `docs/ARCHITECTURE.md`). Build for the target with `manage_build` or File → Build Profiles into `Build/`, then check that level select shows its card art and the volume icon.

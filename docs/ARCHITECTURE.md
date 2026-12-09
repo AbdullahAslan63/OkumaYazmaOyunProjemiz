@@ -50,4 +50,9 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
 Runtime scripts load sprites by asset path (`"Assets/_Art/...png"`) through `GorselKatalogu.SpriteBul` / `TamSpriteBul`. In the Editor this uses `AssetDatabase`; in a player build it reads `Resources/GorselKatalogu.asset`, which `GorselKataloguGuncelleyici` refills before every build (or via menu `Oyun/Görsel Kataloğunu Güncelle`) from `_Art/Avatar`, `_Art/Bolum1`, `_Art/Bolum2`, `_Art/Leveller` and `Assets/volume-*.png`. Art in another folder needs that folder added to the updater.
 
 ## Known issues
-- Android player build not yet tested (Linux standalone build verified 2026-12-10).
+- Landscape-only orientation (2026-12-10) needs a device check: launch with the phone held upright; it must open and stay landscape.
+
+## Player settings
+- Orientation: Auto Rotation, Landscape Left/Right only (no portrait).
+- `Assets/Settings/Build Profiles/Android™.asset` carries its own Player Settings override: while that profile is active it replaces the global Player Settings, so change a player setting in both places.
+- Android and Linux standalone builds verified 2026-12-10 (art and audio).
