@@ -114,3 +114,10 @@ InitTestScene*.unity*
 
 # macOS Finder metadata
 .DS_Store
+
+# Build and Run çıktısı proje köküne yazılırsa (Linux player)
+/*.x86_64
+/*_Data/
+/UnityPlayer.so
+/libdecor*.so*
+/*_BurstDebugInformation_DoNotShip/
