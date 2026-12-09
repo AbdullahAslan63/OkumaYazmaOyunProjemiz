@@ -132,7 +132,7 @@ public class AvatarYoneticisi : MonoBehaviour
             return;
 
         // Sahnedeki tüm görünümleri bul (sıralama gerekmez)
-        AvatarGorunumu[] gorunumler = Object.FindObjectsByType<AvatarGorunumu>(FindObjectsSortMode.None);
+        AvatarGorunumu[] gorunumler = Object.FindObjectsByType<AvatarGorunumu>();
         for (int i = 0; i < gorunumler.Length; i++)
         {
             if (gorunumler[i] != null)

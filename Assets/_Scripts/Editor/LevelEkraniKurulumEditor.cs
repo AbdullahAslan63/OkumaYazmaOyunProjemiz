@@ -45,11 +45,11 @@ public static class LevelEkraniKurulumEditor
         Scene scene = EditorSceneManager.OpenScene(LevelSahne, OpenSceneMode.Single);
 
         // Eski canvas'ları temizle
-        Canvas[] canvases = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+        Canvas[] canvases = Object.FindObjectsByType<Canvas>();
         foreach (Canvas c in canvases)
             Object.DestroyImmediate(c.gameObject);
 
-        EventSystem[] eskiEs = Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None);
+        EventSystem[] eskiEs = Object.FindObjectsByType<EventSystem>();
         foreach (EventSystem es in eskiEs)
             Object.DestroyImmediate(es.gameObject);
 
@@ -81,7 +81,7 @@ public static class LevelEkraniKurulumEditor
         if (!File.Exists(AvatarSahne)) return;
 
         Scene avatarScene = EditorSceneManager.OpenScene(AvatarSahne, OpenSceneMode.Single);
-        AvatarSecimEkrani[] secimler = Object.FindObjectsByType<AvatarSecimEkrani>(FindObjectsSortMode.None);
+        AvatarSecimEkrani[] secimler = Object.FindObjectsByType<AvatarSecimEkrani>();
         foreach (AvatarSecimEkrani s in secimler)
             s.sonrakiSahneAdi = "LevelEkranı";
 

@@ -48,7 +48,7 @@ public class SecimVurgusu : MonoBehaviour
     /// <summary>Sahnedeki tüm seçim vurgularını yöneticiye göre günceller.</summary>
     public static void HepsiniYenile()
     {
-        SecimVurgusu[] list = Object.FindObjectsByType<SecimVurgusu>(FindObjectsSortMode.None);
+        SecimVurgusu[] list = Object.FindObjectsByType<SecimVurgusu>();
         for (int i = 0; i < list.Length; i++)
         {
             if (list[i] != null)

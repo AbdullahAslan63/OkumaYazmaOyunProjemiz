@@ -81,7 +81,7 @@ public class SahneGecisi : MonoBehaviour
     /// <summary>Geçiş perdesi olmayan oyun canvas'ı. Perdeye UI kurulursa alfa 0 olunca kaybolur.</summary>
     public static Canvas OyunCanvasiniBul()
     {
-        Canvas[] hepsi = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        Canvas[] hepsi = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude);
         for (int i = 0; i < hepsi.Length; i++)
         {
             Canvas c = hepsi[i];

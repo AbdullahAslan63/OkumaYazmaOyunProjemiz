@@ -325,9 +325,7 @@ public class ObjeSurukleme : MonoBehaviour
         // Önceki kareden kalan çarpmaları sil
         vuruslar.Clear();
         // Tüm katmanları kabul eden filtre
-        ContactFilter2D filtre = new ContactFilter2D();
-        // Filtreyi kapat, her collider gelsin
-        filtre.NoFilter();
+        ContactFilter2D filtre = ContactFilter2D.noFilter;
         // Noktaya değen collider'ları topla
         Physics2D.OverlapPoint(dunya, filtre, vuruslar);
 

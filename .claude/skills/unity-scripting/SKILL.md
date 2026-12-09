@@ -23,5 +23,5 @@ Architecture overview and the script table live in `docs/ARCHITECTURE.md`; folde
 - Editor-only code (`AssetDatabase`, `MenuItem`) goes in an `Editor/` folder or inside `#if UNITY_EDITOR`. Runtime loading uses `Resources`.
 
 ## Before finishing a script change
-1. Verify any Unity API you are unsure of with `unity_reflect` / `unity_docs` (Unity 6000.5; `FindObjectsSortMode`, `TMP_Text.enableWordWrapping`, `ContactFilter2D.NoFilter` are already flagged obsolete).
+1. Verify any Unity API you are unsure of with `unity_reflect` / `unity_docs` (Unity 6000.5: use `FindObjectsByType<T>()` without a sort mode, `textWrappingMode = TextWrappingModes.NoWrap`, `ContactFilter2D.noFilter`).
 2. `refresh_unity`, then `read_console` until there are no compile errors.

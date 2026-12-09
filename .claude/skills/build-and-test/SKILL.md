@@ -9,7 +9,7 @@ There are no automated tests. "Done" means: compiles clean, and the affected row
 
 ## 1. Compile
 1. MCP `refresh_unity`.
-2. `read_console` (Error, then Warning). Done when there are no errors and no new warnings. The three obsolete-API warnings in `docs/ARCHITECTURE.md` are known.
+2. `read_console` (Error, then Warning). Done when there are no errors and no warnings (the console is warning-free).
 3. With the editor closed only: `~/Unity/Hub/Editor/6000.5.3f1/Editor/Unity -batchmode -quit -projectPath . -logFile -`
 
 ## 2. Play checklist

@@ -240,7 +240,7 @@ public class SesYoneticisi : MonoBehaviour
     /// <summary>Sahnedeki Button'lara ButonTiklamaSesi ekler (yoksa).</summary>
     void MenüButonlarinaTiklamaEkle()
     {
-        Button[] butonlar = Object.FindObjectsByType<Button>(FindObjectsSortMode.None);
+        Button[] butonlar = Object.FindObjectsByType<Button>();
         for (int i = 0; i < butonlar.Length; i++)
         {
             if (butonlar[i] == null) continue;

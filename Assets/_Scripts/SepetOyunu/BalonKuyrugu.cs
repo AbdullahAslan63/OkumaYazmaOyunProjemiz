@@ -356,7 +356,7 @@ public class BalonKuyrugu : MonoBehaviour
         tmp.text = "";
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.fontStyle = FontStyles.Bold;
-        tmp.enableWordWrapping = false;
+        tmp.textWrappingMode = TextWrappingModes.NoWrap;
         tmp.overflowMode = TextOverflowModes.Overflow;
         tmp.extraPadding = true;
         tmp.color = Color.white;
@@ -463,7 +463,7 @@ public class BalonKuyrugu : MonoBehaviour
         tmp.text = harf.ToString();
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.fontStyle = FontStyles.Bold;
-        tmp.enableWordWrapping = false;
+        tmp.textWrappingMode = TextWrappingModes.NoWrap;
         tmp.overflowMode = TextOverflowModes.Overflow;
         tmp.extraPadding = true;
 
@@ -660,7 +660,7 @@ public class BalonKuyrugu : MonoBehaviour
         }
 
         // İsimle kalanlar
-        SpriteRenderer[] hepsi = Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None);
+        SpriteRenderer[] hepsi = Object.FindObjectsByType<SpriteRenderer>();
         for (int i = 0; i < hepsi.Length; i++)
         {
             string ad = hepsi[i].gameObject.name;
