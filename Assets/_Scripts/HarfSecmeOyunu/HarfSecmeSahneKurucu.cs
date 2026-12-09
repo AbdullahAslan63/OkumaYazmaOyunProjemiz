@@ -897,7 +897,12 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         if (resources != null && resources.Length > 0)
             return resources[0];
 
-        return Resources.Load<Sprite>("UI/" + dosyaAdi);
+        Sprite uiSp = Resources.Load<Sprite>("UI/" + dosyaAdi);
+        if (uiSp != null)
+            return uiSp;
+
+        // Resources/UI dışındaki görseller (Bolum1, Avatar) katalogdan
+        return GorselKatalogu.SpriteBul(assetYolu);
     }
 
     // JPEG siyah arka planı şeffaf yapar (UI sayaç için)

@@ -20,7 +20,7 @@ description: Scenes, prefabs, Resources data and asset handling. Use before edit
 - Letters: 8 `HarfObjeVerisi` assets (A E I İ O Ö U Ü). Runtime loads `Resources/Harfler`; `HarfSecmeOyunu.unity` references the copy in `_Data/Harfler`. Change both together.
 - Audio: object names in `_Audio/Objeler/<Harf>/` (clip name = sprite name without `_0`), SFX in `_Audio/SFX`, music in `Resources/Muzik`.
 - Art: `_Art/Bolum1` (Sepet), `_Art/Bolum2` (HarfSecme), `_Art/Avatar`, `_Art/Leveller`.
-- Runtime code loads through `Resources`; `AssetDatabase` paths work only in the Editor.
+- Runtime code loads art by path only through `GorselKatalogu.SpriteBul(yol)` (works in builds); a raw `AssetDatabase` or `Application.dataPath` load returns nothing in a player. New art outside `_Art/Avatar|Bolum1|Bolum2|Leveller`: add its folder to `GorselKataloguGuncelleyici.Klasorler`.
 - Tag `Balon` marks the drop target in Level 1.
 
 ## Changing assets

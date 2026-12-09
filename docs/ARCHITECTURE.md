@@ -46,7 +46,9 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
 - Audio: `_Audio/Objeler/<Harf>/` object names, `_Audio/SFX`, music in `Resources/Muzik`.
 - Art: `_Art/Bolum1` = Sepet (level 1), `_Art/Bolum2` = HarfSecme (level 2), `_Art/Avatar`, `_Art/Leveller`.
 
+## Loading art by path
+Runtime scripts load sprites by asset path (`"Assets/_Art/...png"`) through `GorselKatalogu.SpriteBul` / `TamSpriteBul`. In the Editor this uses `AssetDatabase`; in a player build it reads `Resources/GorselKatalogu.asset`, which `GorselKataloguGuncelleyici` refills before every build (or via menu `Oyun/Görsel Kataloğunu Güncelle`) from `_Art/Avatar`, `_Art/Bolum1`, `_Art/Bolum2`, `_Art/Leveller` and `Assets/volume-*.png`. Art in another folder needs that folder added to the updater.
+
 ## Known issues
-- `LevelEkraniKurucu` loads sprites via `AssetDatabase` (Editor) and falls back to `Resources/Leveller/` in builds, which does not exist; volume icons use hard-coded `Assets/volume-*.png` paths. Verify in a player build.
 - Duplicate `SesYoneticisi.prefab` (`Resources/` and `_Prefabs/Ortak/`).
 - Obsolete API warnings: `FindObjectsSortMode`, `TMP_Text.enableWordWrapping`, `ContactFilter2D.NoFilter`.

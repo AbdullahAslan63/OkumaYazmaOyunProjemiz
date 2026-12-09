@@ -344,7 +344,6 @@ public class OyunKarakteri : MonoBehaviour
             return;
         }
 
-#if UNITY_EDITOR
         HayvanGorseli[] hayvanlar = new HayvanGorseli[4];
         hayvanlar[0] = HayvanSpriteYukle("Kedi", "kedi");
         hayvanlar[1] = HayvanSpriteYukle("Tavşan", "tavsan");
@@ -352,10 +351,8 @@ public class OyunKarakteri : MonoBehaviour
         hayvanlar[3] = HayvanSpriteYukle("Rakun", "rakun");
         AvatarGorunumu.SablonHayvanlar = hayvanlar;
         AvatarGorunumu.SablonAksesuarlar = new AksesuarGorseli[0];
-#endif
     }
 
-#if UNITY_EDITOR
     private static HayvanGorseli HayvanSpriteYukle(string ad, string prefix)
     {
         string klasor = "Assets/_Art/Avatar/Karakterler";
@@ -372,22 +369,7 @@ public class OyunKarakteri : MonoBehaviour
 
     private static Sprite ArtSpriteYukle(string yol)
     {
-        Object[] hepsi = UnityEditor.AssetDatabase.LoadAllAssetsAtPath(yol);
-        if (hepsi == null)
-        {
-            return null;
-        }
-
-        for (int i = 0; i < hepsi.Length; i++)
-        {
-            Sprite s = hepsi[i] as Sprite;
-            if (s != null)
-            {
-                return s;
-            }
-        }
-
-        return UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(yol);
+        // Editor: AssetDatabase, build: Resources/GorselKatalogu
+        return GorselKatalogu.SpriteBul(yol);
     }
-#endif
 }

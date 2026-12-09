@@ -400,18 +400,8 @@ public class LevelEkraniKurucu : MonoBehaviour
 
     private static Sprite SpriteYukle(string path)
     {
-#if UNITY_EDITOR
-        Object[] all = AssetDatabase.LoadAllAssetsAtPath(path);
-        for (int i = 0; i < all.Length; i++)
-        {
-            if (all[i] is Sprite s) return s;
-        }
-        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
-#else
-        // Build'de Resources altına kopyalanmış olabilir
-        string ad = System.IO.Path.GetFileNameWithoutExtension(path);
-        return Resources.Load<Sprite>("Leveller/" + ad);
-#endif
+        // Editor: AssetDatabase, build: Resources/GorselKatalogu
+        return GorselKatalogu.SpriteBul(path);
     }
 
     /// <summary>
@@ -438,8 +428,8 @@ public class LevelEkraniKurucu : MonoBehaviour
             }
         }
 
-        // Yedek: Single import edilmiş AssetDatabase sprite
-        return SpriteYukle(assetYolu);
+        // Build: katalogdaki tam doku
+        return GorselKatalogu.TamSpriteBul(assetYolu);
     }
 
     /// <summary>kilit_sari.png dosyasını Application.dataPath üzerinden yükler.</summary>
@@ -462,8 +452,8 @@ public class LevelEkraniKurucu : MonoBehaviour
             }
         }
 
-        // Son çare: Unity import
-        return SpriteYukle(KilitYol);
+        // Build: katalogdaki tam doku
+        return GorselKatalogu.TamSpriteBul(KilitYol);
     }
 
     /// <summary>Seçili hayvanın Profiller/{kedi|tavsan|kus|rakun}.png kafası.</summary>
@@ -503,8 +493,8 @@ public class LevelEkraniKurucu : MonoBehaviour
             }
         }
 
-        // Yedek: Unity import yolu
-        return SpriteYukle(ProfilKlasor + "/" + dosyaAdi + ".png");
+        // Build: katalogdaki tam doku
+        return GorselKatalogu.TamSpriteBul(ProfilKlasor + "/" + dosyaAdi + ".png");
     }
 
     private static TMP_FontAsset FontYukle()

@@ -661,7 +661,8 @@ public class AvatarSahneKurucu : MonoBehaviour
 #endif
         string tam = Path.Combine(Application.dataPath, "_Art/Avatar/UI/ui_icon_sag_ok.png");
         if (!File.Exists(tam))
-            return null;
+            // Build: ham dosya yok, katalogdaki aynı dilim
+            return GorselKatalogu.SpriteBul("Assets/_Art/Avatar/UI/ui_icon_sag_ok.png", "ui_icon_sag_ok_0");
 
         byte[] bayt = File.ReadAllBytes(tam);
         Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);

@@ -1796,33 +1796,8 @@ public class SepetDemoKurucu : MonoBehaviour
     // Editor'de _Art yolundan ilk sprite'ı yükler
     private Sprite ArtSpriteYukle(string yol)
     {
-#if UNITY_EDITOR
-        // Yoldaki tüm alt varlıklar
-        Object[] hepsi = UnityEditor.AssetDatabase.LoadAllAssetsAtPath(yol);
-        // Liste boşsa çık
-        if (hepsi == null)
-        {
-            // Sprite yok
-            return null;
-        }
-
-        // İlk sprite'ı bul
-        for (int i = 0; i < hepsi.Length; i++)
-        {
-            // Sprite türü mü
-            Sprite sprite = hepsi[i] as Sprite;
-            if (sprite != null)
-            {
-                // Bunu kullan
-                return sprite;
-            }
-        }
-#else
-        // Oyuncu derlemesinde yol kullanılmaz
-        yol = null;
-#endif
-        // Bulunamadı
-        return null;
+        // Editor: AssetDatabase, build: Resources/GorselKatalogu
+        return GorselKatalogu.SpriteBul(yol);
     }
 }
 

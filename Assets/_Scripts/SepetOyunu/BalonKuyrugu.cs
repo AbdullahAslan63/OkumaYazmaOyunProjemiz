@@ -677,23 +677,8 @@ public class BalonKuyrugu : MonoBehaviour
 
     private Sprite ArtSpriteYukle(string yol)
     {
-#if UNITY_EDITOR
-        Object[] hepsi = UnityEditor.AssetDatabase.LoadAllAssetsAtPath(yol);
-        if (hepsi == null)
-        {
-            return null;
-        }
-
-        for (int i = 0; i < hepsi.Length; i++)
-        {
-            Sprite s = hepsi[i] as Sprite;
-            if (s != null)
-            {
-                return s;
-            }
-        }
-#endif
-        return null;
+        // Editor: AssetDatabase, build: Resources/GorselKatalogu
+        return GorselKatalogu.SpriteBul(yol);
     }
 
     // Tek balon verisi

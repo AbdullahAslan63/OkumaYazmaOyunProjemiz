@@ -1,0 +1,545 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a02a09ac9807aa15b8753745c6be3f40, type: 3}
+  m_Name: GorselKatalogu
+  m_EditorClassIdentifier: Assembly-CSharp::GorselKatalogu
+  kayitlar:
+  - yol: Assets/_Art/Avatar/Aksesuar/kedi/gozluk_kus.png
+    spritelar:
+    - {fileID: -4087078693685964238, guid: d2282e9df08efe545995f5d3718228ad, type: 3}
+    doku: {fileID: 2800000, guid: d2282e9df08efe545995f5d3718228ad, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kedi/kaplan_arkadan_takmali_sapka.png
+    spritelar:
+    - {fileID: -6109351216852782063, guid: 0ab2ef97608bc99479434f8797b776b1, type: 3}
+    doku: {fileID: 2800000, guid: 0ab2ef97608bc99479434f8797b776b1, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kedi/kaplan_gozluk.png
+    spritelar:
+    - {fileID: -4673009036664230227, guid: 50ab1b3958f4820419bc87f92ceafc38, type: 3}
+    doku: {fileID: 2800000, guid: 50ab1b3958f4820419bc87f92ceafc38, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kedi/kaplan_gunes_gozlugu.png
+    spritelar:
+    - {fileID: -3682277757021575373, guid: 7aecc80e338e7f54cb31f0f54237c532, type: 3}
+    doku: {fileID: 2800000, guid: 7aecc80e338e7f54cb31f0f54237c532, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kedi/kaplan_kova_sapka.png
+    spritelar:
+    - {fileID: 1335029031179132223, guid: b01d7940be6e1f34ca2ab665d3cd61f2, type: 3}
+    doku: {fileID: 2800000, guid: b01d7940be6e1f34ca2ab665d3cd61f2, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kedi/kaplan_kulakli_sapka.png
+    spritelar:
+    - {fileID: 1054923227597588379, guid: 6e22b0ca8163587419caa07951ba4448, type: 3}
+    doku: {fileID: 2800000, guid: 6e22b0ca8163587419caa07951ba4448, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kedi/kaplan_logolu_sapka.png
+    spritelar:
+    - {fileID: -125000080083521763, guid: 3aeaa73d7c6c7384fb99ab3e932d305c, type: 3}
+    doku: {fileID: 2800000, guid: 3aeaa73d7c6c7384fb99ab3e932d305c, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kedi/kaplan_sapka.png
+    spritelar:
+    - {fileID: -5080346849993317054, guid: 3241fc70d16a3f94f8862ebb4441654d, type: 3}
+    doku: {fileID: 2800000, guid: 3241fc70d16a3f94f8862ebb4441654d, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kedi/kaplan_yuvarlak_gozluk.png
+    spritelar:
+    - {fileID: -7403813857685693185, guid: f3e70e5abd8aecc46869e91a3ec590c9, type: 3}
+    doku: {fileID: 2800000, guid: f3e70e5abd8aecc46869e91a3ec590c9, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kedi/kulaklik_maymun.png
+    spritelar:
+    - {fileID: -896889166650529269, guid: 2fd760d26ef8d3c4aa81f29825c2e160, type: 3}
+    doku: {fileID: 2800000, guid: 2fd760d26ef8d3c4aa81f29825c2e160, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kedi/sapka_kus.png
+    spritelar:
+    - {fileID: 5730719319016494177, guid: 2043f0a63161bc044bfaef038395711e, type: 3}
+    doku: {fileID: 2800000, guid: 2043f0a63161bc044bfaef038395711e, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kus/gozluk_kus.png
+    spritelar:
+    - {fileID: -4087078693685964238, guid: c2b0d1a1fce9823479f3a7909dadf863, type: 3}
+    doku: {fileID: 2800000, guid: c2b0d1a1fce9823479f3a7909dadf863, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kus/kaplan_arkadan_takmali_sapka.png
+    spritelar:
+    - {fileID: -6109351216852782063, guid: 0c4723c3a2b3cf94f84a89d97920f7a0, type: 3}
+    doku: {fileID: 2800000, guid: 0c4723c3a2b3cf94f84a89d97920f7a0, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kus/kaplan_gozluk.png
+    spritelar:
+    - {fileID: -4673009036664230227, guid: 1149ee98f2b6fc341b8d3494c1156e19, type: 3}
+    doku: {fileID: 2800000, guid: 1149ee98f2b6fc341b8d3494c1156e19, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kus/kaplan_gunes_gozlugu.png
+    spritelar:
+    - {fileID: -3682277757021575373, guid: 376d1f2cff0b4684196226f252ffdb6b, type: 3}
+    doku: {fileID: 2800000, guid: 376d1f2cff0b4684196226f252ffdb6b, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kus/kaplan_kova_sapka.png
+    spritelar:
+    - {fileID: 1335029031179132223, guid: 7ce6f613db3fdf742a4adb75e19d75ee, type: 3}
+    doku: {fileID: 2800000, guid: 7ce6f613db3fdf742a4adb75e19d75ee, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kus/kaplan_kulakli_sapka.png
+    spritelar:
+    - {fileID: 1054923227597588379, guid: 7b045aaf263368e48ba85307eb881d56, type: 3}
+    doku: {fileID: 2800000, guid: 7b045aaf263368e48ba85307eb881d56, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kus/kaplan_logolu_sapka.png
+    spritelar:
+    - {fileID: -125000080083521763, guid: 02115e9d4025f694bab3fe78f5316bb2, type: 3}
+    doku: {fileID: 2800000, guid: 02115e9d4025f694bab3fe78f5316bb2, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kus/kaplan_sapka.png
+    spritelar:
+    - {fileID: -5080346849993317054, guid: d29ca2f758a63fb46a71b8736eb912d5, type: 3}
+    doku: {fileID: 2800000, guid: d29ca2f758a63fb46a71b8736eb912d5, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kus/kaplan_yuvarlak_gozluk.png
+    spritelar:
+    - {fileID: -7403813857685693185, guid: 07ca55718d071614ba9dd64d5a7e28ed, type: 3}
+    doku: {fileID: 2800000, guid: 07ca55718d071614ba9dd64d5a7e28ed, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kus/kulaklik_maymun.png
+    spritelar:
+    - {fileID: -896889166650529269, guid: af8cdb372b3248046a38465400c6967b, type: 3}
+    doku: {fileID: 2800000, guid: af8cdb372b3248046a38465400c6967b, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/kus/sapka_kus.png
+    spritelar:
+    - {fileID: 5730719319016494177, guid: b698fcf0e8603574185a05588487c1d2, type: 3}
+    doku: {fileID: 2800000, guid: b698fcf0e8603574185a05588487c1d2, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/rakun/gozluk_kus.png
+    spritelar:
+    - {fileID: -4087078693685964238, guid: ba2bedacaf281304fb390c9ba63517fc, type: 3}
+    doku: {fileID: 2800000, guid: ba2bedacaf281304fb390c9ba63517fc, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/rakun/kaplan_arkadan_takmali_sapka.png
+    spritelar:
+    - {fileID: -6109351216852782063, guid: 63f75157b2fe9ba42927b19e21d63c02, type: 3}
+    doku: {fileID: 2800000, guid: 63f75157b2fe9ba42927b19e21d63c02, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/rakun/kaplan_gozluk.png
+    spritelar:
+    - {fileID: -4673009036664230227, guid: a3eae82501a76fd4497d6e5fcf76625d, type: 3}
+    doku: {fileID: 2800000, guid: a3eae82501a76fd4497d6e5fcf76625d, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/rakun/kaplan_gunes_gozlugu.png
+    spritelar:
+    - {fileID: -3682277757021575373, guid: 2b28990ce7d8ec74689821b6e634556b, type: 3}
+    doku: {fileID: 2800000, guid: 2b28990ce7d8ec74689821b6e634556b, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/rakun/kaplan_kova_sapka.png
+    spritelar:
+    - {fileID: 1335029031179132223, guid: 9e346993896ff7045a5cdadfc0b84497, type: 3}
+    doku: {fileID: 2800000, guid: 9e346993896ff7045a5cdadfc0b84497, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/rakun/kaplan_kulakli_sapka.png
+    spritelar:
+    - {fileID: 1054923227597588379, guid: aa5bdbbcb003c4e42a558a63298d207c, type: 3}
+    doku: {fileID: 2800000, guid: aa5bdbbcb003c4e42a558a63298d207c, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/rakun/kaplan_logolu_sapka.png
+    spritelar:
+    - {fileID: -125000080083521763, guid: 59e8847ddf01d5f469d8062a55dff905, type: 3}
+    doku: {fileID: 2800000, guid: 59e8847ddf01d5f469d8062a55dff905, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/rakun/kaplan_sapka.png
+    spritelar:
+    - {fileID: -5080346849993317054, guid: 3225d0f3acf7e7340a7ea288e21c5b02, type: 3}
+    doku: {fileID: 2800000, guid: 3225d0f3acf7e7340a7ea288e21c5b02, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/rakun/kaplan_yuvarlak_gozluk.png
+    spritelar:
+    - {fileID: -7403813857685693185, guid: 61ea9c57b30a5894481fa2b259e27844, type: 3}
+    doku: {fileID: 2800000, guid: 61ea9c57b30a5894481fa2b259e27844, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/rakun/kulaklik_maymun.png
+    spritelar:
+    - {fileID: -896889166650529269, guid: 482d5725f5bdcf0439afb487eb4b251f, type: 3}
+    doku: {fileID: 2800000, guid: 482d5725f5bdcf0439afb487eb4b251f, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/rakun/sapka_kus.png
+    spritelar:
+    - {fileID: 5730719319016494177, guid: f46853d4a719ad040a123e2637361f16, type: 3}
+    doku: {fileID: 2800000, guid: f46853d4a719ad040a123e2637361f16, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/tavsan/gozluk_kus.png
+    spritelar:
+    - {fileID: -4087078693685964238, guid: 28c31080853b7734cbd58a31de462c2d, type: 3}
+    doku: {fileID: 2800000, guid: 28c31080853b7734cbd58a31de462c2d, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/tavsan/kaplan_arkadan_takmali_sapka.png
+    spritelar:
+    - {fileID: -6109351216852782063, guid: b753e6b5c407bdb47ab2860909516003, type: 3}
+    doku: {fileID: 2800000, guid: b753e6b5c407bdb47ab2860909516003, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/tavsan/kaplan_gozluk.png
+    spritelar:
+    - {fileID: -4673009036664230227, guid: 00b8010499ad6c545bd6d1da1221e25b, type: 3}
+    doku: {fileID: 2800000, guid: 00b8010499ad6c545bd6d1da1221e25b, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/tavsan/kaplan_gunes_gozlugu.png
+    spritelar:
+    - {fileID: -3682277757021575373, guid: 51501cddf2039f9479e75695a3f335cf, type: 3}
+    doku: {fileID: 2800000, guid: 51501cddf2039f9479e75695a3f335cf, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/tavsan/kaplan_kova_sapka.png
+    spritelar:
+    - {fileID: 1335029031179132223, guid: d84707ece6878584fa89e46c58041ea7, type: 3}
+    doku: {fileID: 2800000, guid: d84707ece6878584fa89e46c58041ea7, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/tavsan/kaplan_kulakli_sapka.png
+    spritelar:
+    - {fileID: 1054923227597588379, guid: a8b9a380850ceef4a82c7da5149e563a, type: 3}
+    doku: {fileID: 2800000, guid: a8b9a380850ceef4a82c7da5149e563a, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/tavsan/kaplan_logolu_sapka.png
+    spritelar:
+    - {fileID: -125000080083521763, guid: 2dc002e3f2707d748aae0f6db747c90d, type: 3}
+    doku: {fileID: 2800000, guid: 2dc002e3f2707d748aae0f6db747c90d, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/tavsan/kaplan_sapka.png
+    spritelar:
+    - {fileID: -5080346849993317054, guid: cdabbc75269c9b14c971a0a57d165ae3, type: 3}
+    doku: {fileID: 2800000, guid: cdabbc75269c9b14c971a0a57d165ae3, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/tavsan/kaplan_yuvarlak_gozluk.png
+    spritelar:
+    - {fileID: -7403813857685693185, guid: 1fb8bda069239d94fbbf152512754eff, type: 3}
+    doku: {fileID: 2800000, guid: 1fb8bda069239d94fbbf152512754eff, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/tavsan/kulaklik_maymun.png
+    spritelar:
+    - {fileID: -896889166650529269, guid: 5fa04ee1c1f42b447bc0d6d3e6086e44, type: 3}
+    doku: {fileID: 2800000, guid: 5fa04ee1c1f42b447bc0d6d3e6086e44, type: 3}
+  - yol: Assets/_Art/Avatar/Aksesuar/tavsan/sapka_kus.png
+    spritelar:
+    - {fileID: 5730719319016494177, guid: 8e7dff4e05214524c82979ed99ab39e1, type: 3}
+    doku: {fileID: 2800000, guid: 8e7dff4e05214524c82979ed99ab39e1, type: 3}
+  - yol: Assets/_Art/Avatar/Karakterler/kedi_mutlu.png
+    spritelar:
+    - {fileID: -661529905683360949, guid: 4bf42d106dcce438d88e4caa68f2f221, type: 3}
+    doku: {fileID: 2800000, guid: 4bf42d106dcce438d88e4caa68f2f221, type: 3}
+  - yol: Assets/_Art/Avatar/Karakterler/kedi_normal.png
+    spritelar:
+    - {fileID: 4383145210153637834, guid: 098d3e03ef2cb8a06aa503774d1226a1, type: 3}
+    doku: {fileID: 2800000, guid: 098d3e03ef2cb8a06aa503774d1226a1, type: 3}
+  - yol: Assets/_Art/Avatar/Karakterler/kedi_uzgun.png
+    spritelar:
+    - {fileID: 1946391630538052084, guid: 8eb5489f8bb0d4a8eb8b1f28350a3627, type: 3}
+    doku: {fileID: 2800000, guid: 8eb5489f8bb0d4a8eb8b1f28350a3627, type: 3}
+  - yol: Assets/_Art/Avatar/Karakterler/kus_mutlu.png
+    spritelar:
+    - {fileID: 3850390660085421179, guid: e637309e6de3e4bac82444064370a0eb, type: 3}
+    doku: {fileID: 2800000, guid: e637309e6de3e4bac82444064370a0eb, type: 3}
+  - yol: Assets/_Art/Avatar/Karakterler/kus_normal.png
+    spritelar:
+    - {fileID: 8378548140099857260, guid: ada661af0a6e2410d9261d1198bea2df, type: 3}
+    doku: {fileID: 2800000, guid: ada661af0a6e2410d9261d1198bea2df, type: 3}
+  - yol: Assets/_Art/Avatar/Karakterler/kus_uzgun.png
+    spritelar:
+    - {fileID: -6525783450138826507, guid: 4b82523522f364b3b8cd0bda20e028bf, type: 3}
+    doku: {fileID: 2800000, guid: 4b82523522f364b3b8cd0bda20e028bf, type: 3}
+  - yol: Assets/_Art/Avatar/Karakterler/rakun_mutlu.png
+    spritelar:
+    - {fileID: -5200758030901369874, guid: 658063bfe4565453bac86e6c906bee7a, type: 3}
+    doku: {fileID: 2800000, guid: 658063bfe4565453bac86e6c906bee7a, type: 3}
+  - yol: Assets/_Art/Avatar/Karakterler/rakun_normal.png
+    spritelar:
+    - {fileID: -3121074332411749344, guid: 65e5e906a460491e18ca943eb816ad4c, type: 3}
+    doku: {fileID: 2800000, guid: 65e5e906a460491e18ca943eb816ad4c, type: 3}
+  - yol: Assets/_Art/Avatar/Karakterler/rakun_uzgun.png
+    spritelar:
+    - {fileID: 7581705636811689891, guid: 033781ec27b7b4faab7508d0d6559122, type: 3}
+    doku: {fileID: 2800000, guid: 033781ec27b7b4faab7508d0d6559122, type: 3}
+  - yol: Assets/_Art/Avatar/Karakterler/tavsan_mutlu.png
+    spritelar:
+    - {fileID: 5869272504414987646, guid: 8e3b3a03a6a5c4c4e8cfc3ff5462ec96, type: 3}
+    doku: {fileID: 2800000, guid: 8e3b3a03a6a5c4c4e8cfc3ff5462ec96, type: 3}
+  - yol: Assets/_Art/Avatar/Karakterler/tavsan_normal.png
+    spritelar:
+    - {fileID: 1153188567824183562, guid: 4332f0fd42178c0d4baa06d532d45d8c, type: 3}
+    doku: {fileID: 2800000, guid: 4332f0fd42178c0d4baa06d532d45d8c, type: 3}
+  - yol: Assets/_Art/Avatar/Karakterler/tavsan_uzgun.png
+    spritelar:
+    - {fileID: 2601688128221183828, guid: 568c69a52bf554935811e4c5a670f78b, type: 3}
+    doku: {fileID: 2800000, guid: 568c69a52bf554935811e4c5a670f78b, type: 3}
+  - yol: Assets/_Art/Avatar/Profiller/kedi.png
+    spritelar: []
+    doku: {fileID: 2800000, guid: abff63068beb4387d8f008fb99eac44b, type: 3}
+  - yol: Assets/_Art/Avatar/Profiller/kus.png
+    spritelar: []
+    doku: {fileID: 2800000, guid: 58c5053692fec4eba836f0104dd36e0d, type: 3}
+  - yol: Assets/_Art/Avatar/Profiller/rakun.png
+    spritelar:
+    - {fileID: -5096502370143619379, guid: 937e3b131837f58e3ba42329cbdcbd37, type: 3}
+    doku: {fileID: 2800000, guid: 937e3b131837f58e3ba42329cbdcbd37, type: 3}
+  - yol: Assets/_Art/Avatar/Profiller/tavsan.png
+    spritelar: []
+    doku: {fileID: 2800000, guid: 1d66ffdd495cf2ec0b9684ec86be3536, type: 3}
+  - yol: Assets/_Art/Avatar/Resources/dolap_arkaplan.png
+    spritelar:
+    - {fileID: -3488220048544719986, guid: d5628e3a1d7e54074a58af21b51ed6ec, type: 3}
+    doku: {fileID: 2800000, guid: d5628e3a1d7e54074a58af21b51ed6ec, type: 3}
+  - yol: Assets/_Art/Avatar/UI/ui_buton_devam_et.png
+    spritelar:
+    - {fileID: 3887122945467333745, guid: 2253638ff512c49d6b409c7f8966b1d5, type: 3}
+    doku: {fileID: 2800000, guid: 2253638ff512c49d6b409c7f8966b1d5, type: 3}
+  - yol: Assets/_Art/Avatar/UI/ui_buton_renk_secili.png
+    spritelar:
+    - {fileID: -5141136813878696100, guid: f4fc74c77418149bf9db164d753ff743, type: 3}
+    - {fileID: -6706892630594303703, guid: f4fc74c77418149bf9db164d753ff743, type: 3}
+    doku: {fileID: 2800000, guid: f4fc74c77418149bf9db164d753ff743, type: 3}
+  - yol: Assets/_Art/Avatar/UI/ui_icon_sag_ok.png
+    spritelar:
+    - {fileID: 1169632270957481363, guid: caebd69af63774b09a0f9417d07de99b, type: 3}
+    - {fileID: -3418934673746653063, guid: caebd69af63774b09a0f9417d07de99b, type: 3}
+    - {fileID: -582971659421357347, guid: caebd69af63774b09a0f9417d07de99b, type: 3}
+    - {fileID: 6179521954899420979, guid: caebd69af63774b09a0f9417d07de99b, type: 3}
+    - {fileID: 6156454919010579832, guid: caebd69af63774b09a0f9417d07de99b, type: 3}
+    doku: {fileID: 2800000, guid: caebd69af63774b09a0f9417d07de99b, type: 3}
+  - yol: Assets/_Art/Bolum1/Arkaplan/arkaplan_adiyaman.png
+    spritelar:
+    - {fileID: -8203295136182864660, guid: 8d7c0b84ddcf34dceb022625a874ddd4, type: 3}
+    doku: {fileID: 2800000, guid: 8d7c0b84ddcf34dceb022625a874ddd4, type: 3}
+  - yol: Assets/_Art/Bolum1/Balon/Balon_01.png
+    spritelar:
+    - {fileID: 8597454883120446198, guid: dbb7d5d8474dc41fd9a9a78d05d77f99, type: 3}
+    doku: {fileID: 2800000, guid: dbb7d5d8474dc41fd9a9a78d05d77f99, type: 3}
+  - yol: Assets/_Art/Bolum1/Balon/Balon_02.png
+    spritelar:
+    - {fileID: 2565589814477878529, guid: 1104b9bb4de1d487db3a0836135c9117, type: 3}
+    doku: {fileID: 2800000, guid: 1104b9bb4de1d487db3a0836135c9117, type: 3}
+  - yol: Assets/_Art/Bolum1/Balon/Balon_03.png
+    spritelar:
+    - {fileID: 4701055706950028659, guid: 4520e7916a1494b03b3c518c2fd56833, type: 3}
+    doku: {fileID: 2800000, guid: 4520e7916a1494b03b3c518c2fd56833, type: 3}
+  - yol: Assets/_Art/Bolum1/Balon/Balon_04.png
+    spritelar:
+    - {fileID: -4620002000691796515, guid: 769fd0492489a45c2bf030db1f23119d, type: 3}
+    doku: {fileID: 2800000, guid: 769fd0492489a45c2bf030db1f23119d, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/A/anahtar.png
+    spritelar:
+    - {fileID: -6638488141710936092, guid: 9ccfbbacbc4f04c0589a1bfe82cba36d, type: 3}
+    doku: {fileID: 2800000, guid: 9ccfbbacbc4f04c0589a1bfe82cba36d, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/A/araba.png
+    spritelar:
+    - {fileID: -4804390382366282928, guid: 6ca41ec9d5ccd4bf68bbb42cea7b9864, type: 3}
+    doku: {fileID: 2800000, guid: 6ca41ec9d5ccd4bf68bbb42cea7b9864, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/A/armut.png
+    spritelar:
+    - {fileID: 1965178011936887777, guid: 796d3fa96df914121809e26e31187c49, type: 3}
+    doku: {fileID: 2800000, guid: 796d3fa96df914121809e26e31187c49, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/A/ayakkabi.png
+    spritelar:
+    - {fileID: -8506123792528754063, guid: b66c3e32e808d46d991b2425be9480b5, type: 3}
+    doku: {fileID: 2800000, guid: b66c3e32e808d46d991b2425be9480b5, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/A/ayna.png
+    spritelar:
+    - {fileID: -3334101272550467879, guid: d92cc43e43f32458db1f01e5a936cc42, type: 3}
+    doku: {fileID: 2800000, guid: d92cc43e43f32458db1f01e5a936cc42, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/E/ekmek.png
+    spritelar:
+    - {fileID: 1389616806366437017, guid: 8524ab1b5fdb14807ad51a80cf54e508, type: 3}
+    doku: {fileID: 2800000, guid: 8524ab1b5fdb14807ad51a80cf54e508, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/E/eldiven.png
+    spritelar:
+    - {fileID: -2170067520210258797, guid: dfa95b540c3204831ae0799cac3c32cc, type: 3}
+    doku: {fileID: 2800000, guid: dfa95b540c3204831ae0799cac3c32cc, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/E/elma.png
+    spritelar:
+    - {fileID: -3659329884117570177, guid: f1031e7adbb9d4f08a63dab8bb623c8e, type: 3}
+    doku: {fileID: 2800000, guid: f1031e7adbb9d4f08a63dab8bb623c8e, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/E/erik.png
+    spritelar:
+    - {fileID: -887096420404043993, guid: 647a74c39339b4a38af7947fb31f7a33, type: 3}
+    doku: {fileID: 2800000, guid: 647a74c39339b4a38af7947fb31f7a33, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/E/ev.png
+    spritelar:
+    - {fileID: -6548676402394200069, guid: 42424b718d8434ac9a91a89be0e75ed6, type: 3}
+    doku: {fileID: 2800000, guid: 42424b718d8434ac9a91a89be0e75ed6, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/I/ihlamur.png
+    spritelar:
+    - {fileID: -71054137782703823, guid: 86e3a1d707bd8446b8dcece8357cd98b, type: 3}
+    doku: {fileID: 2800000, guid: 86e3a1d707bd8446b8dcece8357cd98b, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/I/isik,.png
+    spritelar:
+    - {fileID: 4677977719197682355, guid: 98a36f7d5911046fb91898e2736eb0b5, type: 3}
+    doku: {fileID: 2800000, guid: 98a36f7d5911046fb91898e2736eb0b5, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/I/isitici.png
+    spritelar:
+    - {fileID: 1859656379952452130, guid: 7a1b56f9692b44ec38df7d11cdae1109, type: 3}
+    doku: {fileID: 2800000, guid: 7a1b56f9692b44ec38df7d11cdae1109, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/I/ispanak.png
+    spritelar:
+    - {fileID: -4367482579208348860, guid: e06041f05acfb4988ab65933a516fff7, type: 3}
+    doku: {fileID: 2800000, guid: e06041f05acfb4988ab65933a516fff7, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/I/izgara.png
+    spritelar:
+    - {fileID: -5501325579296700104, guid: 2b2043503300842cc9fd8efa9bf03dae, type: 3}
+    doku: {fileID: 2800000, guid: 2b2043503300842cc9fd8efa9bf03dae, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/O/ocak.png
+    spritelar:
+    - {fileID: 7427661447610565002, guid: c55501639be824983bd64bf5d02fa90a, type: 3}
+    doku: {fileID: 2800000, guid: c55501639be824983bd64bf5d02fa90a, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/O/oje.png
+    spritelar:
+    - {fileID: 4951879215474433187, guid: ff37448cfbd1b431db67f444a5097a56, type: 3}
+    doku: {fileID: 2800000, guid: ff37448cfbd1b431db67f444a5097a56, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/O/ok.png
+    spritelar:
+    - {fileID: 8851489139641355192, guid: 8a4d093e3ae574b1ba7d3f9ced796a81, type: 3}
+    doku: {fileID: 2800000, guid: 8a4d093e3ae574b1ba7d3f9ced796a81, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/O/oklava.png
+    spritelar:
+    - {fileID: 3167303978721706932, guid: 2c705d3363c624c3f9c3f15e658fd5ba, type: 3}
+    doku: {fileID: 2800000, guid: 2c705d3363c624c3f9c3f15e658fd5ba, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/O/otobus.png
+    spritelar:
+    - {fileID: 1905245836222786049, guid: 0f0f8d423e9784ddca2f92dd4a08604b, type: 3}
+    doku: {fileID: 2800000, guid: 0f0f8d423e9784ddca2f92dd4a08604b, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/U/ucak.png
+    spritelar:
+    - {fileID: -7984667525316780672, guid: 1450c0fca42224eddacbacc1c6cd4498, type: 3}
+    doku: {fileID: 2800000, guid: 1450c0fca42224eddacbacc1c6cd4498, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/U/ugurbocegi.png
+    spritelar:
+    - {fileID: 2470642579521183894, guid: 4beefc29eaeda4cb5b3959f3353a5ed6, type: 3}
+    doku: {fileID: 2800000, guid: 4beefc29eaeda4cb5b3959f3353a5ed6, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/U/un.png
+    spritelar:
+    - {fileID: -5203543084191782919, guid: 15559bb21903d4826b4d8db11fac6461, type: 3}
+    doku: {fileID: 2800000, guid: 15559bb21903d4826b4d8db11fac6461, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/U/usta.png
+    spritelar:
+    - {fileID: 6867123750219764492, guid: 487a92079a7fa4db6bc28b8c634b5dbd, type: 3}
+    doku: {fileID: 2800000, guid: 487a92079a7fa4db6bc28b8c634b5dbd, type: 3}
+  - yol: Assets/_Art/Bolum1/Objeler/U/uydu.png
+    spritelar:
+    - {fileID: -1874731306720865587, guid: eb1580ceffbc8447b860524eaee288bc, type: 3}
+    doku: {fileID: 2800000, guid: eb1580ceffbc8447b860524eaee288bc, type: 3}
+  - yol: "Assets/_Art/Bolum1/Objeler/\xD6/odul.png"
+    spritelar:
+    - {fileID: -3304988431117831831, guid: 4e582d0408b1044929ae0089258d3b88, type: 3}
+    doku: {fileID: 2800000, guid: 4e582d0408b1044929ae0089258d3b88, type: 3}
+  - yol: "Assets/_Art/Bolum1/Objeler/\xD6/onluk.png"
+    spritelar:
+    - {fileID: -2804550762047496546, guid: f78e42ceb5a1b410fb856a148fa81b37, type: 3}
+    doku: {fileID: 2800000, guid: f78e42ceb5a1b410fb856a148fa81b37, type: 3}
+  - yol: "Assets/_Art/Bolum1/Objeler/\xD6/ordek.png"
+    spritelar:
+    - {fileID: -78893689703869342, guid: 7e9b0a03c6395473a8d0fd041ccfad43, type: 3}
+    doku: {fileID: 2800000, guid: 7e9b0a03c6395473a8d0fd041ccfad43, type: 3}
+  - yol: "Assets/_Art/Bolum1/Objeler/\xD6/orgu.png"
+    spritelar:
+    - {fileID: 1616431914061193465, guid: 2eedeaca62bc643039868f5db0578723, type: 3}
+    doku: {fileID: 2800000, guid: 2eedeaca62bc643039868f5db0578723, type: 3}
+  - yol: "Assets/_Art/Bolum1/Objeler/\xD6/ortu.png"
+    spritelar:
+    - {fileID: -6498580275622882654, guid: 334e24bff46ee40ee81919f0b57a2381, type: 3}
+    doku: {fileID: 2800000, guid: 334e24bff46ee40ee81919f0b57a2381, type: 3}
+  - yol: "Assets/_Art/Bolum1/Objeler/\xDC/ucgen.png"
+    spritelar:
+    - {fileID: 5786632288760782436, guid: be69789037d5b4155afd40bde5a99917, type: 3}
+    doku: {fileID: 2800000, guid: be69789037d5b4155afd40bde5a99917, type: 3}
+  - yol: "Assets/_Art/Bolum1/Objeler/\xDC/uflemek.png"
+    spritelar:
+    - {fileID: -5781775943304680572, guid: 41c97677f21664b519099c0dc698caf3, type: 3}
+    doku: {fileID: 2800000, guid: 41c97677f21664b519099c0dc698caf3, type: 3}
+  - yol: "Assets/_Art/Bolum1/Objeler/\xDC/uniforma.png"
+    spritelar:
+    - {fileID: 1123942039862494855, guid: 4bebb733d80ea4c0fb8856c4e15ce407, type: 3}
+    doku: {fileID: 2800000, guid: 4bebb733d80ea4c0fb8856c4e15ce407, type: 3}
+  - yol: "Assets/_Art/Bolum1/Objeler/\xDC/utu.png"
+    spritelar:
+    - {fileID: 4419561818298504555, guid: c07188a55cb504c60952478d5ed03904, type: 3}
+    - {fileID: -4354062054665217284, guid: c07188a55cb504c60952478d5ed03904, type: 3}
+    doku: {fileID: 2800000, guid: c07188a55cb504c60952478d5ed03904, type: 3}
+  - yol: "Assets/_Art/Bolum1/Objeler/\xDC/uzum.png"
+    spritelar:
+    - {fileID: -8189856589858543388, guid: 958df43764a18431eb9eda7d8a4f76c6, type: 3}
+    - {fileID: 5586241952694899968, guid: 958df43764a18431eb9eda7d8a4f76c6, type: 3}
+    doku: {fileID: 2800000, guid: 958df43764a18431eb9eda7d8a4f76c6, type: 3}
+  - yol: "Assets/_Art/Bolum1/Objeler/\u0130/icecek.png"
+    spritelar:
+    - {fileID: -6702952856030507407, guid: bb01546d10a814e5598b2e34cfda733a, type: 3}
+    doku: {fileID: 2800000, guid: bb01546d10a814e5598b2e34cfda733a, type: 3}
+  - yol: "Assets/_Art/Bolum1/Objeler/\u0130/igne.png"
+    spritelar:
+    - {fileID: -5303637218336142030, guid: d9eed24d27adf49d59bfe8031a70afa6, type: 3}
+    doku: {fileID: 2800000, guid: d9eed24d27adf49d59bfe8031a70afa6, type: 3}
+  - yol: "Assets/_Art/Bolum1/Objeler/\u0130/ilac.png"
+    spritelar:
+    - {fileID: 2695879796904887792, guid: f3d7459fad4d0455a8aacebf48aac305, type: 3}
+    doku: {fileID: 2800000, guid: f3d7459fad4d0455a8aacebf48aac305, type: 3}
+  - yol: "Assets/_Art/Bolum1/Objeler/\u0130/incir.png"
+    spritelar:
+    - {fileID: 6249710394759629945, guid: 7c1e88da8152d422b9fbd73e6bb09b37, type: 3}
+    doku: {fileID: 2800000, guid: 7c1e88da8152d422b9fbd73e6bb09b37, type: 3}
+  - yol: "Assets/_Art/Bolum1/Objeler/\u0130/iplik.png"
+    spritelar:
+    - {fileID: 3791701007687177788, guid: b2d3b0e2b951c42eca5800035d5d1d33, type: 3}
+    doku: {fileID: 2800000, guid: b2d3b0e2b951c42eca5800035d5d1d33, type: 3}
+  - yol: Assets/_Art/Bolum1/UI/Tekrar_Dene_Turuncu.png
+    spritelar:
+    - {fileID: -5466068035208573302, guid: 4bbb54725935c304980119bc7385dfc8, type: 3}
+    doku: {fileID: 2800000, guid: 4bbb54725935c304980119bc7385dfc8, type: 3}
+  - yol: Assets/_Art/Bolum1/UI/correct_check.png
+    spritelar:
+    - {fileID: 3016361551276168929, guid: 3604e7840854ce54abdaf6040e05aea1, type: 3}
+    doku: {fileID: 2800000, guid: 3604e7840854ce54abdaf6040e05aea1, type: 3}
+  - yol: "Assets/_Art/Bolum1/UI/g\xFCne\u015F.jpeg"
+    spritelar:
+    - {fileID: -6123507495776105727, guid: 2ef42df07e6c0ff4d86f7ad386b5bd92, type: 3}
+    doku: {fileID: 2800000, guid: 2ef42df07e6c0ff4d86f7ad386b5bd92, type: 3}
+  - yol: Assets/_Art/Bolum1/UI/wrong_x.png
+    spritelar:
+    - {fileID: 8062161485797733255, guid: b160759b64f81df478236d8e3234b38e, type: 3}
+    doku: {fileID: 2800000, guid: b160759b64f81df478236d8e3234b38e, type: 3}
+  - yol: "Assets/_Art/Bolum1/UI/y\u0131ld\u0131z.jpeg"
+    spritelar:
+    - {fileID: -6005994162767072860, guid: a322270257fd9de449f75c3cd57750ae, type: 3}
+    doku: {fileID: 2800000, guid: a322270257fd9de449f75c3cd57750ae, type: 3}
+  - yol: "Assets/_Art/Bolum1/UI/\u0131\u015F\u0131n.jpeg"
+    spritelar:
+    - {fileID: 6390825999226288963, guid: 8a3a33e79462dd64e9e46e7ba1210ccb, type: 3}
+    doku: {fileID: 2800000, guid: 8a3a33e79462dd64e9e46e7ba1210ccb, type: 3}
+  - yol: Assets/_Art/Bolum2/Arkaplan/arkaplan_canakkale.png
+    spritelar:
+    - {fileID: 2208015844851115849, guid: e6875dfd2dce54380a86a8c0dfe65d8e, type: 3}
+    doku: {fileID: 2800000, guid: e6875dfd2dce54380a86a8c0dfe65d8e, type: 3}
+  - yol: Assets/_Art/Bolum2/Balon/Balon_05.png
+    spritelar:
+    - {fileID: -1862990354730317038, guid: 0c93de80f485147c2891befdc79e82af, type: 3}
+    doku: {fileID: 2800000, guid: 0c93de80f485147c2891befdc79e82af, type: 3}
+  - yol: Assets/_Art/Bolum2/Balon/Balon_06.png
+    spritelar:
+    - {fileID: -847585340825647489, guid: 9d97f07c21cfd4ceda8834169c638d15, type: 3}
+    doku: {fileID: 2800000, guid: 9d97f07c21cfd4ceda8834169c638d15, type: 3}
+  - yol: Assets/_Art/Bolum2/Balon/Balon_07.png
+    spritelar:
+    - {fileID: -3018338227007956415, guid: 4ff0b3f77ac714183be753804655318a, type: 3}
+    doku: {fileID: 2800000, guid: 4ff0b3f77ac714183be753804655318a, type: 3}
+  - yol: Assets/_Art/Bolum2/Balon/Balon_08.png
+    spritelar:
+    - {fileID: -3285284782050892942, guid: 4d0118d39913e4928b8de331f5a419c3, type: 3}
+    doku: {fileID: 2800000, guid: 4d0118d39913e4928b8de331f5a419c3, type: 3}
+  - yol: Assets/_Art/Bolum2/UI/Dogru_Yildiz.png
+    spritelar:
+    - {fileID: 9035570617930092311, guid: 22f3cab123d07465490666d9c2332ba8, type: 3}
+    doku: {fileID: 2800000, guid: 22f3cab123d07465490666d9c2332ba8, type: 3}
+  - yol: Assets/_Art/Bolum2/UI/Tekrar_Dene_Mavi.png
+    spritelar:
+    - {fileID: 5570653550340498163, guid: e465fd5869ee74aff99562968fd0345f, type: 3}
+    doku: {fileID: 2800000, guid: e465fd5869ee74aff99562968fd0345f, type: 3}
+  - yol: Assets/_Art/Bolum2/UI/Tekrar_Dene_Turuncu.png
+    spritelar:
+    - {fileID: -5466068035208573302, guid: 701ce4f2f6faf40bf8d2c816fd8fb406, type: 3}
+    doku: {fileID: 2800000, guid: 701ce4f2f6faf40bf8d2c816fd8fb406, type: 3}
+  - yol: Assets/_Art/Bolum2/UI/correct_check.png
+    spritelar:
+    - {fileID: 21300000, guid: 6285580d4af30be4aba13c7abdd56171, type: 3}
+    doku: {fileID: 2800000, guid: 6285580d4af30be4aba13c7abdd56171, type: 3}
+  - yol: Assets/_Art/Bolum2/UI/wrong_x.png
+    spritelar:
+    - {fileID: 21300000, guid: 79bea9a3173a71340b5aef813f2d3fb0, type: 3}
+    doku: {fileID: 2800000, guid: 79bea9a3173a71340b5aef813f2d3fb0, type: 3}
+  - yol: Assets/_Art/Leveller/kilit_sari.png
+    spritelar:
+    - {fileID: 2230477595224255118, guid: a7c3e91f4b2d48e0a1f6c8d9e0b2a345, type: 3}
+    doku: {fileID: 2800000, guid: a7c3e91f4b2d48e0a1f6c8d9e0b2a345, type: 3}
+  - yol: Assets/_Art/Leveller/kilit_sari2.png
+    spritelar:
+    - {fileID: -9182350676676819712, guid: d5f9b6bcf562b924185282c8d5d5238f, type: 3}
+    doku: {fileID: 2800000, guid: d5f9b6bcf562b924185282c8d5d5238f, type: 3}
+  - yol: Assets/_Art/Leveller/seviye1_kapak.png
+    spritelar:
+    - {fileID: 1980934702764516700, guid: c5b0c7b404f3111448fd48d768aacbd4, type: 3}
+    doku: {fileID: 2800000, guid: c5b0c7b404f3111448fd48d768aacbd4, type: 3}
+  - yol: Assets/_Art/Leveller/seviye2_kapak.png
+    spritelar:
+    - {fileID: 4710970199619006341, guid: 8292d4a1135d08a4a925503348d22209, type: 3}
+    doku: {fileID: 2800000, guid: 8292d4a1135d08a4a925503348d22209, type: 3}
+  - yol: Assets/volume-off.png
+    spritelar:
+    - {fileID: -2190642343907042097, guid: 0c8a3c2cfd8290145932b8afb758ee7b, type: 3}
+    doku: {fileID: 2800000, guid: 0c8a3c2cfd8290145932b8afb758ee7b, type: 3}
+  - yol: Assets/volume-on.png
+    spritelar:
+    - {fileID: 8515400757812254682, guid: 11dcebe7e027b504bb668235f7e8fc47, type: 3}
+    - {fileID: -5401097275147654540, guid: 11dcebe7e027b504bb668235f7e8fc47, type: 3}
+    - {fileID: 8068799062450651201, guid: 11dcebe7e027b504bb668235f7e8fc47, type: 3}
+    doku: {fileID: 2800000, guid: 11dcebe7e027b504bb668235f7e8fc47, type: 3}
