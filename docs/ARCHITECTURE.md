@@ -50,5 +50,4 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
 Runtime scripts load sprites by asset path (`"Assets/_Art/...png"`) through `GorselKatalogu.SpriteBul` / `TamSpriteBul`. In the Editor this uses `AssetDatabase`; in a player build it reads `Resources/GorselKatalogu.asset`, which `GorselKataloguGuncelleyici` refills before every build (or via menu `Oyun/Görsel Kataloğunu Güncelle`) from `_Art/Avatar`, `_Art/Bolum1`, `_Art/Bolum2`, `_Art/Leveller` and `Assets/volume-*.png`. Art in another folder needs that folder added to the updater.
 
 ## Known issues
-- Duplicate `SesYoneticisi.prefab` (`Resources/` and `_Prefabs/Ortak/`).
 - Obsolete API warnings: `FindObjectsSortMode`, `TMP_Text.enableWordWrapping`, `ContactFilter2D.NoFilter`.

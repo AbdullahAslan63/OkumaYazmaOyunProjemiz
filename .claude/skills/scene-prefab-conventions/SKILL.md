@@ -13,7 +13,7 @@ description: Scenes, prefabs, Resources data and asset handling. Use before edit
 - Much of each scene is created at Play by its `*Kurucu`; an empty-looking scene in Edit mode is normal.
 
 ## Prefabs
-- `Resources/SesYoneticisi.prefab` is the one loaded at runtime by `SesYoneticisi.GarantiEt`. `_Prefabs/Ortak/SesYoneticisi.prefab` is a duplicate: change the `Resources` one.
+- `Resources/SesYoneticisi.prefab` is the only audio prefab: the main menu scene holds an instance of it, and `SesYoneticisi.GarantiEt` loads it when a scene starts without one. Menu `Oyun/Ses ve Efektleri Bagla (Faz 9)` rewrites it.
 - `_Prefabs/HarfSecmeOyunu/SecenekBalonu.prefab`: Level 2 option balloon.
 
 ## Data and assets

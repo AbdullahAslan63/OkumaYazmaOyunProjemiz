@@ -90,15 +90,8 @@ public class SesYoneticisi : MonoBehaviour
             return sahnede;
         }
 
-        // Clip'li prefab: Resources veya Editor yolu
+        // Clip'li prefab (Assets/Resources/SesYoneticisi.prefab)
         GameObject prefab = Resources.Load<GameObject>("SesYoneticisi");
-#if UNITY_EDITOR
-        if (prefab == null)
-        {
-            prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/_Prefabs/Ortak/SesYoneticisi.prefab");
-        }
-#endif
         if (prefab != null)
         {
             GameObject ornek = Object.Instantiate(prefab);

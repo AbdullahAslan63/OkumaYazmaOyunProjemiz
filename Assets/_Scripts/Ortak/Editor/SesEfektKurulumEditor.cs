@@ -16,8 +16,8 @@ using UnityEngine.UI;
 /// </summary>
 public static class SesEfektKurulumEditor
 {
-    private const string PrefabKlasor = "Assets/_Prefabs/Ortak";
-    private const string PrefabYol = PrefabKlasor + "/SesYoneticisi.prefab";
+    // Tek prefab: sahneler bunu kullanır, runtime GarantiEt Resources.Load("SesYoneticisi") ile yükler
+    private const string PrefabYol = "Assets/Resources/SesYoneticisi.prefab";
     private const string AvatarSahne = "Assets/Scenes/AvatarOlusturmaEkrani.unity";
     private const string HarfSahne = "Assets/Scenes/HarfSecmeOyunu.unity";
     private const string SepetSahne = "Assets/Scenes/SepetOyunu.unity";
@@ -97,10 +97,6 @@ public static class SesEfektKurulumEditor
         GameObject prefabKok = PrefabiOlusturVeyaGuncelle();
         ClippleriDoldur(prefabKok.GetComponent<SesYoneticisi>());
         PrefabUtility.SaveAsPrefabAsset(prefabKok, PrefabYol);
-        // Runtime GarantiEt: Resources.Load("SesYoneticisi")
-        if (!AssetDatabase.IsValidFolder("Assets/Resources"))
-            AssetDatabase.CreateFolder("Assets", "Resources");
-        PrefabUtility.SaveAsPrefabAsset(prefabKok, "Assets/Resources/SesYoneticisi.prefab");
         UnityEngine.Object.DestroyImmediate(prefabKok);
 
         AvatarSahnesineYerlestir();
@@ -126,10 +122,8 @@ public static class SesEfektKurulumEditor
 
     private static void KlasorleriGarantiEt()
     {
-        if (!AssetDatabase.IsValidFolder("Assets/_Prefabs"))
-            AssetDatabase.CreateFolder("Assets", "_Prefabs");
-        if (!AssetDatabase.IsValidFolder(PrefabKlasor))
-            AssetDatabase.CreateFolder("Assets/_Prefabs", "Ortak");
+        if (!AssetDatabase.IsValidFolder("Assets/Resources"))
+            AssetDatabase.CreateFolder("Assets", "Resources");
     }
 
     /// <summary>SesYoneticisi prefab'ını oluşturur veya yükleyip düzenlenebilir kopya döner.</summary>
