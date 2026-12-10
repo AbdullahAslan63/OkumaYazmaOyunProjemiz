@@ -25,9 +25,6 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
     private const string DogruIkonYolu = "Assets/_Art/Bolum2/UI/correct_check.png";
     private const string YanlisIkonYolu = "Assets/_Art/Bolum2/UI/wrong_x.png";
     private const string YildizYolu = "Assets/_Art/Bolum2/UI/Dogru_Yildiz.png";
-    // Bitiş satırı: Yan ikonlar soft, Yeniden Dene dominant (L1 ile aynı)
-    private const float BitisIkonYanBoy = 110f;
-    private const float BitisIkonTekrarBoy = 140f;
 
     // UI Image sprite'sız çizilmez; 1×1 beyaz kare önbelleği
     static Sprite doluBeyazSprite;
@@ -508,46 +505,17 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         bitisSkor.textWrappingMode = TextWrappingModes.NoWrap;
         bitisSkor.color = new Color(0.2f, 0.35f, 0.55f, 1f);
 
-        // Buton satırı — orta Yeniden Dene dominant (L1 ile aynı)
-        GameObject btnSatir = new GameObject("ButonSatiri", typeof(RectTransform));
-        btnSatir.transform.SetParent(kart.transform, false);
-        RectTransform bsRt = btnSatir.GetComponent<RectTransform>();
-        bsRt.anchorMin = bsRt.anchorMax = bsRt.pivot = new Vector2(0.5f, 0.5f);
-        bsRt.anchoredPosition = new Vector2(0f, -180f);
-        bsRt.sizeDelta = new Vector2(700f, 150f);
-
-        Color turuncuTok = new Color(1f, 0.5f, 0.22f, 1f);
-        Color turuncuSoft = new Color(1f, 0.62f, 0.38f, 1f);
-
-        Button anaBtn = BitisIkonButonuKur(
-            btnSatir.transform,
-            "AnaMenu",
-            -190f,
-            turuncuSoft,
-            null,
-            "⌂",
-            yonetici.AnaMenuyeDon,
-            BitisIkonYanBoy);
-
-        Button tekrarBtn = BitisIkonButonuKur(
-            btnSatir.transform,
-            "TekrarDene",
-            0f,
-            turuncuTok,
+        // Buton satırı: Ana Menü | Yeniden Başla | Sonraki Seviye (ortak bileşen)
+        SonucButonSatiri.Dugmeler dugmeler = SonucButonSatiri.Kur(
+            kart.transform,
             ArtSpriteYukle(TekrarDeneTuruncuYolu),
-            null,
-            yonetici.TekrarOyna,
-            BitisIkonTekrarBoy);
-
-        Button sonrakiBtn = BitisIkonButonuKur(
-            btnSatir.transform,
-            "SonrakiLevel",
-            190f,
-            turuncuSoft,
             ArtSpriteYukle(SonrakiIkonYolu),
-            "›",
-            yonetici.SonrakiSeviyeyeGit,
-            BitisIkonYanBoy);
+            yonetici.AnaMenuyeDon,
+            yonetici.TekrarOyna,
+            yonetici.SonrakiSeviyeyeGit);
+        Button anaBtn = dugmeler.anaMenu;
+        Button tekrarBtn = dugmeler.tekrar;
+        Button sonrakiBtn = dugmeler.sonraki;
 
         // Ref'leri outline'dan ÖNCE yaz — NRE olsa bile Inspector dolu kalsın
         yonetici.bitisPaneli = panel;
@@ -562,78 +530,6 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
 
         KonturUygula(tebrik, 0.28f, new Color32(80, 30, 10, 255));
         KonturUygula(bitisSkor, 0.15f, new Color32(255, 255, 255, 220));
-    }
-
-    // Bitiş satırı için daire ikon butonu (Tekrar büyük, yanlar soft — L1 ile aynı)
-    Button BitisIkonButonuKur(
-        Transform parent,
-        string ad,
-        float x,
-        Color daireRenk,
-        Sprite ikonSprite,
-        string glyphFallback,
-        UnityEngine.Events.UnityAction onClick,
-        float boy)
-    {
-        GameObject go = new GameObject(ad, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-        go.transform.SetParent(parent, false);
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(x, 0f);
-        rt.sizeDelta = new Vector2(boy, boy);
-
-        Image img = go.GetComponent<Image>();
-        Button btn = go.GetComponent<Button>();
-        btn.targetGraphic = img;
-
-        if (ikonSprite != null && ad == "TekrarDene")
-        {
-            img.sprite = ikonSprite;
-            img.preserveAspect = true;
-            img.color = Color.white;
-        }
-        else
-        {
-            img.sprite = YumusakPariltiYardimcisi.ElipsSpriteAl();
-            img.type = Image.Type.Simple;
-            img.color = daireRenk;
-
-            if (ikonSprite != null)
-            {
-                GameObject ikonGo = new GameObject("Ikon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-                ikonGo.transform.SetParent(go.transform, false);
-                RectTransform iRt = ikonGo.GetComponent<RectTransform>();
-                iRt.anchorMin = iRt.anchorMax = iRt.pivot = new Vector2(0.5f, 0.5f);
-                iRt.anchoredPosition = Vector2.zero;
-                iRt.sizeDelta = new Vector2(64f, 64f);
-                Image iImg = ikonGo.GetComponent<Image>();
-                iImg.sprite = ikonSprite;
-                iImg.preserveAspect = true;
-                iImg.color = Color.white;
-                iImg.raycastTarget = false;
-            }
-            else if (!string.IsNullOrEmpty(glyphFallback))
-            {
-                TextMeshProUGUI yazi = UiTmp(
-                    go.transform,
-                    "Yazi",
-                    glyphFallback,
-                    56f,
-                    Vector2.zero,
-                    new Vector2(100f, 100f));
-                yazi.fontStyle = FontStyles.Bold;
-                yazi.color = Color.white;
-                KonturUygula(yazi, 0.2f, new Color32(90, 30, 10, 255));
-                yazi.raycastTarget = false;
-            }
-        }
-
-        if (go.GetComponent<ButonTiklamaSesi>() == null)
-            go.AddComponent<ButonTiklamaSesi>();
-        btn.onClick.RemoveAllListeners();
-        if (onClick != null)
-            btn.onClick.AddListener(onClick);
-        return btn;
     }
 
     // Mevcut FB Image'a sprite zorla ata; yoksa oluştur

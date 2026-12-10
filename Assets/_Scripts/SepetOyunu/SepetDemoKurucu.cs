@@ -41,11 +41,6 @@ public class SepetDemoKurucu : MonoBehaviour
     // Yıldız (Bolum1'de yok; Bolum2'deki kullanılır)
     private const string YildizYolu = "Assets/_Art/Bolum2/UI/Dogru_Yildiz.png";
 
-    // Bitiş ikon buton boyutu
-    // Bitiş satırı: Yan ikonlar soft, Yeniden Dene dominant
-    private const float BitisIkonYanBoy = 110f;
-    private const float BitisIkonTekrarBoy = 140f;
-
     // Bir turda kaç obje
     private const int ObjeSayisi = 4;
 
@@ -566,46 +561,17 @@ public class SepetDemoKurucu : MonoBehaviour
         bitisSkor.color = new Color(0.2f, 0.35f, 0.55f, 1f);
         OyunFontu.Kontur(bitisSkor, 0.15f, new Color32(255, 255, 255, 220));
 
-        // Buton satırı — orta Yeniden Dene dominant, yanlar soft
-        GameObject btnSatir = new GameObject("ButonSatiri", typeof(RectTransform));
-        btnSatir.transform.SetParent(kart.transform, false);
-        RectTransform bsRt = btnSatir.GetComponent<RectTransform>();
-        bsRt.anchorMin = bsRt.anchorMax = bsRt.pivot = new Vector2(0.5f, 0.5f);
-        bsRt.anchoredPosition = new Vector2(0f, -180f);
-        bsRt.sizeDelta = new Vector2(700f, 150f);
-
-        Color turuncuTok = new Color(1f, 0.5f, 0.22f, 1f);
-        Color turuncuSoft = new Color(1f, 0.62f, 0.38f, 1f);
-
-        // Sol: Ana Menü (daire + home glyph)
-        Button anaBtn = BitisIkonButonuKur(
-            btnSatir.transform,
-            "AnaMenu",
-            -190f,
-            turuncuSoft,
-            null,
-            "⌂",
-            BitisIkonYanBoy);
-
-        // Orta: Yeniden Dene (turuncu art sprite; yoksa turuncu daire)
-        Button tekrarBtn = BitisIkonButonuKur(
-            btnSatir.transform,
-            "TekrarDene",
-            0f,
-            turuncuTok,
+        // Buton satırı: Ana Menü | Yeniden Başla | Sonraki Seviye (ortak bileşen)
+        SonucButonSatiri.Dugmeler dugmeler = SonucButonSatiri.Kur(
+            kart.transform,
             ArtSpriteYukle(TekrarDeneYolu),
-            null,
-            BitisIkonTekrarBoy);
-
-        // Sağ: Sonraki Level (ok ikonu)
-        Button sonrakiBtn = BitisIkonButonuKur(
-            btnSatir.transform,
-            "SonrakiLevel",
-            190f,
-            turuncuSoft,
             ArtSpriteYukle(SonrakiIkonYolu),
-            "›",
-            BitisIkonYanBoy);
+            null,
+            null,
+            null);
+        Button anaBtn = dugmeler.anaMenu;
+        Button tekrarBtn = dugmeler.tekrar;
+        Button sonrakiBtn = dugmeler.sonraki;
 
         panel.SetActive(false);
         yonetici.bitisPaneli = panel;
@@ -617,79 +583,6 @@ public class SepetDemoKurucu : MonoBehaviour
         yonetici.sonrakiLevelButonu = sonrakiBtn;
         yonetici.anaMenuSahneAdi = "LevelEkranı";
         yonetici.sonrakiSahneAdi = "HarfSecmeOyunu";
-    }
-
-    // Bitiş satırı için daire ikon butonu (boy: Tekrar büyük, yanlar soft)
-    private Button BitisIkonButonuKur(
-        Transform parent,
-        string ad,
-        float x,
-        Color daireRenk,
-        Sprite ikonSprite,
-        string glyphFallback,
-        float boy)
-    {
-        GameObject go = new GameObject(ad, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-        go.transform.SetParent(parent, false);
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(x, 0f);
-        rt.sizeDelta = new Vector2(boy, boy);
-
-        Image img = go.GetComponent<Image>();
-        Button btn = go.GetComponent<Button>();
-        btn.targetGraphic = img;
-
-        // Tekrar gibi tam daire PNG varsa doğrudan kullan
-        if (ikonSprite != null && ad == "TekrarDene")
-        {
-            img.sprite = ikonSprite;
-            img.preserveAspect = true;
-            img.color = Color.white;
-        }
-        else
-        {
-            // Renkli daire zemin
-            img.sprite = YumusakPariltiYardimcisi.ElipsSpriteAl();
-            img.type = Image.Type.Simple;
-            img.color = daireRenk;
-
-            if (ikonSprite != null)
-            {
-                // İkon çocuğu (ok vb.)
-                GameObject ikonGo = new GameObject("Ikon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-                ikonGo.transform.SetParent(go.transform, false);
-                RectTransform iRt = ikonGo.GetComponent<RectTransform>();
-                iRt.anchorMin = iRt.anchorMax = iRt.pivot = new Vector2(0.5f, 0.5f);
-                iRt.anchoredPosition = Vector2.zero;
-                iRt.sizeDelta = new Vector2(64f, 64f);
-                Image iImg = ikonGo.GetComponent<Image>();
-                iImg.sprite = ikonSprite;
-                iImg.preserveAspect = true;
-                iImg.color = Color.white;
-                iImg.raycastTarget = false;
-            }
-            else if (!string.IsNullOrEmpty(glyphFallback))
-            {
-                // Home / ok yedek glyph
-                TextMeshProUGUI yazi = UiTmp(
-                    go.transform,
-                    "Yazi",
-                    glyphFallback,
-                    56f,
-                    Vector2.zero,
-                    new Vector2(100f, 100f));
-                yazi.fontStyle = FontStyles.Bold;
-                yazi.color = Color.white;
-                OyunFontu.Kontur(yazi, 0.2f, new Color32(90, 30, 10, 255));
-                yazi.raycastTarget = false;
-            }
-        }
-
-        if (go.GetComponent<ButonTiklamaSesi>() == null)
-            go.AddComponent<ButonTiklamaSesi>();
-
-        return btn;
     }
 
     // UI Image geri bildirim ikonu

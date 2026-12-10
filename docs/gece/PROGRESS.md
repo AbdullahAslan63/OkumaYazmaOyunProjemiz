@@ -11,6 +11,7 @@
 - T3: Tek font = OyunFontu. Kodla kurulan metinler `OyunFontu.Al()/Uygula()` (Ortak/OyunFontu.cs); TMP Settings varsayılan fontu da OyunFontu (atanmamış metinler buna düşer). Sahnelerde Liberation/SoruFontu GUID'leri OyunFontu'ya çevrildi (malzeme dahil); `SoruFontu.asset` silinmedi (kural: asset silme), kullanılmıyor; `TmpSoruFontKurulum` menüsü kaldı. `_Recovery/0.unity` (Unity otomatik yedeği) bilerek dokunulmadı, test dışı. Eski `UnityEngine.UI.Text` yedekleri (SecimVurgusu ✓, TextEkle) TMP değil; dokunulmadı.
 - T3: Dış çizgi, malzemede OUTLINE_ON açık değilse çizilmiyordu (OyunFontu ile fark edildi). Tüm kontur atamaları `OyunFontu.Kontur()`; testte doğrudan `.outlineWidth =` yasak (Editor hariç). Ana menü başlığında `childControlWidth=true` (harf aralığı) + koyu kahve kontur.
 - T3: Unity, `OyunFontu.asset` (dinamik atlas) dosyasını her çalışmada glif eklenmiş haliyle yeniden yazar (1.5 MB diff). Commit'e EKLENMEDİ; çalışma ağacında kirli kalabilir, `git restore` ile atılabilir.
+- T4: Sıra her panelde Ana Menü | Yeniden Başla | Devam/Sonraki. Bitiş kartı zaten bu sıradaydı; duraklatma menüsü ters (Devam solda) idi, düzeltildi. İki kurucudaki kopya `BitisIkonButonuKur` silinip tek bileşene (`Ortak/SonucButonSatiri`, `Kur` + `Diz`) taşındı; nesne adları (AnaMenu/TekrarDene/SonrakiLevel/ButonSatiri) korundu. Ana Menü `⌂` glifi Nunito'da yok (T3 sonrası boş görünürdü) → kodla çizilen ev sprite'ı (`EvSpriteAl`). Sonuç/duraklat renk ve ikon farkları (mavi/turuncu tekrar ikonu vb.) T11'e bırakıldı, `ikon_envanteri.md`.
 
 ## Bilinen sorunlar
 - Bitiş panelindeki tebrik/skor metinlerinin kontrastı otomatik test edilmiyor (arka plan rengi koda gömülü değil); sabah gözle bak.
@@ -19,6 +20,7 @@
 - T1 koruma testleri: 5 EditMode testi (build sahne listesi, ToplamSeviye=10, oynanabilir=2, baseline dışı yeni sahne yok, build sahneleri dosyada var). `unity-run.sh all` geçti. Bilinçli değişiklikte `python3 tools/gece/baseline.py` ile baseline yenilenmeli.
 - T2 yıldız/ilerleme: Hesapla(0)=0; 0 yıldız kayıt yazmaz, sonraki seviye açılmaz; Seviye 2 kartı Seviye 1 tamamlanınca açılır; bitiş panelinde 0 yıldızda Sonraki yok. `IlerlemeTesti.cs` 13 test (0/N, 1/N, tümü doğru, zaman aşımı L1+L2, kilit). `unity-run.sh all`: 19 geçti, 1 atlandı (Explicit ekran görüntüsü).
 - T3 tek font: `FontTesti.cs` 10 test (Türkçe glifler, TMP varsayılanı, sahne+prefab taraması: font/italik/min punto 24/harf aralığı, kaynak taraması, WCAG kontrast ≥4.5 Seviye ekranı + Avatar menüsü). `unity-run.sh all`: 29 geçti, 1 atlandı. Yakalamalar: docs/gece/capture/t3_{level,harf,sepet,menu}.png (sabah gözle bak).
+- T4 buton düzeni: `ButonDuzeniTesti.cs` 6 test (bitiş ve duraklat X sırası, eylem bağlama/adlar, ev ikonu sprite, kopya builder yok). `unity-run.sh all`: 35 geçti, 1 atlandı. İkon envanteri: docs/gece/ikon_envanteri.md (kontak sayfası docs/gece/capture/t4_ikonlar.png, gitignore'da).
 
 ## Notlar
 - Tam Unity logları: docs/gece/logs/unity-*.log. Özet için `tools/gece/unity-run.sh [compile|edit|all]`.

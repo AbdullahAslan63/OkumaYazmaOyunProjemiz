@@ -13,7 +13,7 @@ YAPILMAYACAK: yeni seviye, soru içeriği, ses/müzik dosyaları, oyun akışı 
   Tüm TMP metinleri Assets/Resources/Fonts/OyunFontu.asset'e geçsin (Kurucu scriptler + sahneler + prefab'lar; SoruFontu dahil). Okunabilirlik: kontrast >= 4.5:1 (karmaşık arka planda dış çizgi/gölge), minimum punto, harf aralığı, italik/dar font yok.
   Kabul: sahne ve prefab'ları tarayan EditMode testi (yanlış font = hata), Türkçe glif testi (ı İ ş Ş ğ Ğ ç Ç ö Ö ü Ü).
 
-- [ ] T4 [model: sonnet] Buton düzeni + ikon denetimi
+- [x] T4 [model: sonnet] Buton düzeni + ikon denetimi
   Sonuç/duraklat/seviye sonu panellerinde soldan sağa: Ana Menü | Yeniden Başla | Devam/Sonraki Seviye; tek paylaşılan bileşen. Mevcut ikon setini listele, tutarsızlıkları (stil, çizgi, boyut, renk) docs/gece/ikon_envanteri.md'ye yaz.
   Kabul: layout testi (X sırası) ve ikon envanteri.
 

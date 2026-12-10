@@ -4,7 +4,8 @@ using UnityEngine.Events;
 using UnityEngine.UI;
 
 /// <summary>
-/// Level içi duraklatma butonu ve ikon menüsü (Devam, Tekrar, Ana Menü).
+/// Level içi duraklatma butonu ve ikon menüsü. Soldan sağa: Ana Menü | Yeniden Başla | Devam
+/// (sıra <see cref="SonucButonSatiri"/> ile bitiş paneliyle ortak).
 /// </summary>
 public class DuraklatmaMenusu : MonoBehaviour
 {
@@ -230,8 +231,8 @@ public class DuraklatmaMenusu : MonoBehaviour
         kimg.color = new Color(0.05f, 0.08f, 0.16f, 0.62f);
         kimg.raycastTarget = true;
 
-        GameObject devam = DaireButon("Devam", kok.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-240f, 0f), 160f, renk);
-        OyunIkonu(devam.transform, UcgenSpriteAl(), new Vector2(78f, 78f));
+        GameObject devam = DaireButon("Devam", kok.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 160f, renk);
+        OyunIkonu(devam.transform, UcgenSpriteAl(), new Vector2(78f, 78f), new Vector2(6f, 0f));
         devam.GetComponent<Button>().onClick.AddListener(DevamEt);
 
         GameObject tekrar = DaireButon("Tekrar", kok.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 160f, renk);
@@ -244,9 +245,12 @@ public class DuraklatmaMenusu : MonoBehaviour
         }
         tekrar.GetComponent<Button>().onClick.AddListener(TekraraBasildi);
 
-        GameObject ana = DaireButon("AnaMenu", kok.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(240f, 0f), 160f, renk);
-        Glif(ana.transform, "⌂", 72f);
+        GameObject ana = DaireButon("AnaMenu", kok.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 160f, renk);
+        OyunIkonu(ana.transform, SonucButonSatiri.EvSpriteAl(), new Vector2(84f, 84f), Vector2.zero);
         ana.GetComponent<Button>().onClick.AddListener(AnaMenuyeBasildi);
+
+        // Sıra: Ana Menü | Yeniden Başla | Devam (bitiş paneliyle aynı)
+        SonucButonSatiri.Diz(ana.transform, tekrar.transform, devam.transform, SonucButonSatiri.DuraklatAralik);
         return kok;
     }
 
@@ -296,37 +300,19 @@ public class DuraklatmaMenusu : MonoBehaviour
         img.raycastTarget = false;
     }
 
-    static void OyunIkonu(Transform parent, Sprite sprite, Vector2 boy)
+    static void OyunIkonu(Transform parent, Sprite sprite, Vector2 boy, Vector2 kayma)
     {
         GameObject go = new GameObject("Ikon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         go.transform.SetParent(parent, false);
         RectTransform rt = go.GetComponent<RectTransform>();
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(6f, 0f);
+        rt.anchoredPosition = kayma;
         rt.sizeDelta = boy;
         Image img = go.GetComponent<Image>();
         img.sprite = sprite;
         img.color = Color.white;
         img.preserveAspect = true;
         img.raycastTarget = false;
-    }
-
-    static void Glif(Transform parent, string metin, float punto)
-    {
-        GameObject go = new GameObject("Glif", typeof(RectTransform));
-        go.transform.SetParent(parent, false);
-        TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
-        RectTransform rt = tmp.rectTransform;
-        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = Vector2.zero;
-        rt.sizeDelta = new Vector2(140f, 140f);
-        tmp.text = metin;
-        tmp.fontSize = punto;
-        tmp.alignment = TextAlignmentOptions.Center;
-        tmp.color = Color.white;
-        tmp.fontStyle = FontStyles.Bold;
-        tmp.raycastTarget = false;
-        OyunFontu.Uygula(tmp);
     }
 
     static Sprite DaireSpriteAl()
