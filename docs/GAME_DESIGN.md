@@ -23,8 +23,8 @@ Chapter 1 teaches vowel first letters: A E I İ O Ö U Ü.
 | Correct | +1 point (`dogruPuan = 1`), tick, `ObjeSesiCal` (clip matched by sprite name, e.g. `elma_0` → `elma`), corner animal happy and jumping, particle burst. |
 | Wrong | Cross, `YanlisSesiCal`, corner animal sad. |
 | During feedback | The timer pauses (`Duraklat` / `DevamEt`). |
-| Stars | `YildizHesaplayici`: 0–1 correct = 1 star, 2–4 = 2 stars, 5 or more = 3 stars. The best result per level is saved in `SeviyeIlerleme`. |
-| End screen | Celebration card, 1–3 stars, `Doğru: N`, and three icons: Ana Menü, Tekrar, Sonraki Level. |
+| Stars | `YildizHesaplayici`: 0 correct = 0 stars (level not completed), 1 = 1 star, 2–4 = 2 stars, 5 or more = 3 stars. The best result per level is saved in `SeviyeIlerleme`; a level unlocks once the previous one has at least 1 star (`SeviyeIlerleme.SeviyeAcikMi`). |
+| End screen | Celebration card, 0–3 stars, `Doğru: N`, and three icons: Ana Menü, Tekrar, Sonraki Level. With 0 stars Sonraki is hidden and Tekrar is enlarged (`SonucButonlari`). |
 | Pause | An in-level pause menu with Devam, Tekrar and Ana Menü (`DuraklatmaMenusu`). |
 | Button SFX | `ButonTiklamaSesi` → `TiklamaSesiCal`. |
 

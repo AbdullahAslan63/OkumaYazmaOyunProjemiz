@@ -881,12 +881,11 @@ public class HarfSecmeYoneticisi : MonoBehaviour
         }
 
         // Butonlar görünür kalsın (sahne/kurucu pasif bıraktıysa)
-        if (tekrarDeneButonu != null)
-            tekrarDeneButonu.gameObject.SetActive(true);
         if (anaMenuButonu != null)
             anaMenuButonu.gameObject.SetActive(true);
-        if (sonrakiLevelButonu != null)
-            sonrakiLevelButonu.gameObject.SetActive(true);
+        // 0 yıldız: Sonraki gizli, Tekrar öne çıkar
+        SonucButonlari.Ayarla(tekrarDeneButonu, sonrakiLevelButonu,
+            YildizHesaplayici.SeviyeGecildiMi(yildiz));
     }
 
     void SecenekleriTemizle()

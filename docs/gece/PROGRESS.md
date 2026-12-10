@@ -7,11 +7,14 @@
 - Faz 0: `ProjectSettings/UnityConnectSettings.asset` editör kaynaklı kirli değişikliği `git stash` içine alındı ("gece-oncesi UnityConnectSettings"); geri gelmesi gerekmez.
 - T1: `KorumaTesti.cs` baseline.json'u JsonUtility ile okur. Oynanabilir seviye sayısı, kodda sabit olmadığı için LevelEkraniKurucu.cs içindeki `hedef = "..."` atamalarından regex ile sayılır (en tutucu, oyun kodunu değiştirmez). ToplamSeviye private const olduğundan reflection (GetRawConstantValue) ile okunur.
 
+- T2: GAME_DESIGN "0–1 doğru = 1 yıldız" diyordu; görev bunu açıkça kök hata olarak tanımladığı için görev kuralı uygulandı (0 doğru = 0 yıldız) ve GAME_DESIGN güncellendi. Seviye 2 artık Seviye 1'de ≥1 yıldız yoksa kilitli (`SeviyeIlerleme.SeviyeAcikMi`). Mevcut kayıtlar silinmedi/değiştirilmedi (eski hatalı 1 yıldızlar ayırt edilemez, olduğu gibi kalır). 0 yıldızda Sonraki gizlenir, Tekrar 1.15x büyür (`SonucButonlari`; T4 ortak panel bunu devralmalı).
+
 ## Bilinen sorunlar
 - (yok)
 
 ## Tamamlanan görevler
 - T1 koruma testleri: 5 EditMode testi (build sahne listesi, ToplamSeviye=10, oynanabilir=2, baseline dışı yeni sahne yok, build sahneleri dosyada var). `unity-run.sh all` geçti. Bilinçli değişiklikte `python3 tools/gece/baseline.py` ile baseline yenilenmeli.
+- T2 yıldız/ilerleme: Hesapla(0)=0; 0 yıldız kayıt yazmaz, sonraki seviye açılmaz; Seviye 2 kartı Seviye 1 tamamlanınca açılır; bitiş panelinde 0 yıldızda Sonraki yok. `IlerlemeTesti.cs` 13 test (0/N, 1/N, tümü doğru, zaman aşımı L1+L2, kilit). `unity-run.sh all`: 19 geçti, 1 atlandı (Explicit ekran görüntüsü).
 
 ## Notlar
 - Tam Unity logları: docs/gece/logs/unity-*.log. Özet için `tools/gece/unity-run.sh [compile|edit|all]`.

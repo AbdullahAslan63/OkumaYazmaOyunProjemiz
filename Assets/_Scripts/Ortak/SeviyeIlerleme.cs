@@ -31,4 +31,18 @@ public static class SeviyeIlerleme
         PlayerPrefs.SetInt(PrefOnEk + seviyeNo, yeni);
         PlayerPrefs.Save();
     }
+
+    /// <summary>Seviye en az 1 yıldızla tamamlandı mı?</summary>
+    public static bool TamamlandiMi(int seviyeNo)
+    {
+        return YildizHesaplayici.SeviyeGecildiMi(YildizOku(seviyeNo));
+    }
+
+    /// <summary>Seviye 1 hep açık; diğerleri bir önceki tamamlanınca açılır.</summary>
+    public static bool SeviyeAcikMi(int seviyeNo)
+    {
+        if (seviyeNo < 1) return false;
+        if (seviyeNo == 1) return true;
+        return TamamlandiMi(seviyeNo - 1);
+    }
 }

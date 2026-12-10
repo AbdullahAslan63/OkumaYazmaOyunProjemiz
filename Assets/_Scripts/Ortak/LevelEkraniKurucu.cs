@@ -192,11 +192,11 @@ public class LevelEkraniKurucu : MonoBehaviour
         scroll.viewport = viewRt;
         scroll.content = satirRt;
 
-        // Seviye 1–2 açık; 3–10 Seviye 3 gibi kilitli
+        // Seviye 1 açık; 2 ancak 1 tamamlanınca (≥1 yıldız) açılır; 3–10 placeholder kilitli
         for (int s = 1; s <= ToplamSeviye; s++)
         {
             float x = (s - 1) * KartAralik;
-            bool kilitli = s >= 3;
+            bool kilitli = KartKilitliMi(s);
             bool secili = s == 2;
             Vector2 boyut = secili ? new Vector2(420f, 560f) : new Vector2(380f, 520f);
             float y = secili ? 10f : 0f;
@@ -396,6 +396,13 @@ public class LevelEkraniKurucu : MonoBehaviour
             yi.color = i < yildizSayisi ? Color.white : YildizGri;
             yi.raycastTarget = false;
         }
+    }
+
+    /// <summary>Kart kilitli mi: 3+ henüz yok; 2 ise Seviye 1 tamamlanmadıysa kilitli.</summary>
+    public static bool KartKilitliMi(int seviyeNo)
+    {
+        if (seviyeNo >= 3) return true;
+        return !SeviyeIlerleme.SeviyeAcikMi(seviyeNo);
     }
 
     private static Sprite SpriteYukle(string path)

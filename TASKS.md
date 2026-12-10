@@ -5,7 +5,7 @@ YAPILMAYACAK: yeni seviye, soru içeriği, ses/müzik dosyaları, oyun akışı 
 - [x] T1 [model: sonnet] Koruma testleri
   Kabul: EditMode testi docs/gece/baseline.json ile karşılaştırır: build sahne listesi, LevelEkraniKurucu.ToplamSeviye (10), oynanabilir seviye sayısı (2), Build'de olmayan yeni sahne yok. Tüm sonraki commit'lerde `unity-run.sh all` geçmeli.
 
-- [ ] T2 [model: opus] Yıldız/ilerleme hatası
+- [x] T2 [model: opus] Yıldız/ilerleme hatası
   Kök neden: YildizHesaplayici.Hesapla(0) = 1 yıldız dönüyor (zaman aşımı, atlanan, yanlış sorular dahil). Kural (docs/GAME_DESIGN.md'de farklısı yoksa): 0 doğru = 0 yıldız, seviye tamamlanmış sayılmaz, sonraki seviye açılmaz; sonuç ekranında "Sonraki" yok/pasif, "Yeniden başla" öne çıkar. Mevcut kayıtları silme. Seviye kilit/ilerleme mantığındaki benzer hataları tara ve düzelt (SepetOyunYoneticisi, HarfSecmeYoneticisi, SeviyeIlerleme, LevelEkraniKurucu).
   Kabul: regresyon testleri (0/N, 1/N, tüm doğru, zaman aşımı, kilit açılma).
 

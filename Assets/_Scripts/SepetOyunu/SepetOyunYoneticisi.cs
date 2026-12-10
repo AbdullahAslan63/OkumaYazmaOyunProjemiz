@@ -815,11 +815,15 @@ public class SepetOyunYoneticisi : MonoBehaviour
             bitisSkorYazisi.gameObject.SetActive(true);
         }
 
-        // Ortak yıldız tablosu (0–1→1, 2–4→2, ≥5→3)
+        // Ortak yıldız tablosu (0→0, 1→1, 2–4→2, ≥5→3)
         int sariYildiz = YildizHesaplayici.Hesapla(puan);
 
-        // Seviye 1 (Sepet) en iyi yıldızını kalıcı kaydet
+        // Seviye 1 (Sepet) en iyi yıldızını kalıcı kaydet (0 yıldız kayıt değiştirmez)
         SeviyeIlerleme.KaydetYildiz(1, sariYildiz);
+
+        // 0 yıldız: Sonraki gizli, Tekrar öne çıkar
+        SonucButonlari.Ayarla(tekrarDeneButonu, sonrakiLevelButonu,
+            YildizHesaplayici.SeviyeGecildiMi(sariYildiz));
 
         // ≥2 yıldızda kutlama zıplaması; aksi halde nötr poz
         if (OyunKarakteri.Instance != null)
