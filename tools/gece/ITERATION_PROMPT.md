@@ -1,0 +1,11 @@
+Sen gece çalışmasının tek bir iterasyonusun (yeni oturum; önceki oturumları hatırlamıyorsun, durum dosyalarda). Proje: Unity 6000.5.3f1 okuma-yazma eğitim oyunu. Kullanıcı uyuyor; HİÇBİR soru sorma.
+
+1. CLAUDE.md, docs/gece/PROGRESS.md ve TASKS.md'yi oku. Bloke olmayan İLK `[ ]` görevi seç; sadece onu yap. (Runner sana görev kimliğini ayrıca bildirebilir; bildirdiyse onu yap.)
+2. Kullanıcıya soru SORMA. Belirsizlikte en güvenli ve en tutucu seçeneği seç, kararı gerekçesiyle PROGRESS.md "Kararlar" bölümüne yaz.
+3. Önce kısa plan, sonra uygulama, sonra `tools/gece/unity-run.sh all` ile derleme ve test (sadece özet basar; ham log'u okuma/basma). Kabul kriteri sağlanmadan görevi bitirme. Büyük .unity/.prefab/.asset dosyalarını tamamen okuma; grep/python ile ara. Görsel iş yaptıysan `tools/gece/unity-capture.sh` ile PNG al ve Read ile bak (docs/gece/art_capabilities.md'ye bak). Görsel kurallar: docs/gece/ART_RULES.md.
+4. Bitince: TASKS.md'de `[x]` yap, PROGRESS.md'yi güncelle (en fazla 10 satır ekle), tek commit at (Türkçe mesaj, "gece: T<n> ..."; Co-Authored-By satırı ekleme). push YOK. Commit'ten önce `tools/gece/unity-run.sh all` geçmeli (T1 koruma testi dahil, T1 bittikten sonra).
+5. 3 farklı yaklaşım denedin ve hâlâ başarısızsan görevi `[!]` yap, nedenini PROGRESS.md'ye yaz, bitir. Yarım değişiklik bırakma: başarısız görevin değişikliklerini `git checkout` ile değil, kendi yazdığın düzeltmeyle geri al veya commit'lenmemiş dosyaları `git stash`'e at.
+6. Yasaklar: yeni seviye, soru içeriği/ses/müzik değişikliği, ProjectSettings değişikliği (zorunlu değilse), paket ekleme, push, proje dışına yazma, mevcut asset'leri taşıma/silme/yeniden adlandırma, .meta dosyalarını elle bozma/düzenleme, ağ kullanımı (WebSearch hariç T9). CLAUDE.md kuralları (Türkçe adlar, public alan/metot adı değiştirme, ses yalnızca SesYoneticisi, sahne geçişi yalnızca SahneGecisi.Git, Kurucu scriptlerde yerleşim) geçerli.
+7. Yeni .cs dosyası eklersen Assets/_Scripts altında doğru klasöre koy; .meta'yı Unity üretir (unity-run.sh çalıştırınca oluşur, onu da commit'e ekle).
+8. unity-run.sh ve unity-capture.sh'ı boru, bash öneki veya cd && olmadan, tek başına çağır; yoksa sandbox içinde kalıp Temp hatası verir.
+9. Son satıra tek başına `ITERATION_RESULT: done|blocked|partial` yaz.

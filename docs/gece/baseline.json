@@ -1,0 +1,252 @@
+{
+  "uretim": "tools/gece/baseline.py",
+  "kart_sayisi_ToplamSeviye": 10,
+  "oynanabilir_seviye_sayisi": 2,
+  "oynanabilir_seviyeler": {
+    "1": "SepetOyunu",
+    "2": "HarfSecmeOyunu"
+  },
+  "build_sahneleri": [
+    "Assets/Scenes/AvatarOlusturmaEkrani.unity",
+    "Assets/Scenes/LevelEkranı.unity",
+    "Assets/Scenes/HarfSecmeOyunu.unity",
+    "Assets/Scenes/SepetOyunu.unity"
+  ],
+  "sahne_dosyalari": [
+    "Assets/Scenes/AvatarOlusturmaEkrani.unity",
+    "Assets/Scenes/HarfSecmeOyunu.unity",
+    "Assets/Scenes/LevelEkranı.unity",
+    "Assets/Scenes/SepetOyunu.unity",
+    "Assets/Settings/Scenes/URP2DSceneTemplate.unity",
+    "Assets/_Recovery/0.unity"
+  ],
+  "karakterler": {
+    "Assets/_Art/Avatar/Karakterler/kedi_mutlu.png": [
+      450,
+      512
+    ],
+    "Assets/_Art/Avatar/Karakterler/kedi_normal.png": [
+      450,
+      512
+    ],
+    "Assets/_Art/Avatar/Karakterler/kedi_uzgun.png": [
+      450,
+      512
+    ],
+    "Assets/_Art/Avatar/Karakterler/kus_mutlu.png": [
+      385,
+      512
+    ],
+    "Assets/_Art/Avatar/Karakterler/kus_normal.png": [
+      385,
+      512
+    ],
+    "Assets/_Art/Avatar/Karakterler/kus_uzgun.png": [
+      385,
+      512
+    ],
+    "Assets/_Art/Avatar/Karakterler/rakun_mutlu.png": [
+      620,
+      512
+    ],
+    "Assets/_Art/Avatar/Karakterler/rakun_normal.png": [
+      620,
+      512
+    ],
+    "Assets/_Art/Avatar/Karakterler/rakun_uzgun.png": [
+      620,
+      512
+    ],
+    "Assets/_Art/Avatar/Karakterler/tavsan_mutlu.png": [
+      295,
+      512
+    ],
+    "Assets/_Art/Avatar/Karakterler/tavsan_normal.png": [
+      295,
+      512
+    ],
+    "Assets/_Art/Avatar/Karakterler/tavsan_uzgun.png": [
+      295,
+      512
+    ]
+  },
+  "profiller": {
+    "Assets/_Art/Avatar/Profiller/kedi.png": [
+      301,
+      284
+    ],
+    "Assets/_Art/Avatar/Profiller/kus.png": [
+      299,
+      263
+    ],
+    "Assets/_Art/Avatar/Profiller/rakun.png": [
+      318,
+      272
+    ],
+    "Assets/_Art/Avatar/Profiller/tavsan.png": [
+      287,
+      350
+    ]
+  },
+  "aksesuar_sayisi": 44,
+  "arka_planlar": {
+    "Assets/_Art/Bolum1/Arkaplan/arkaplan_adiyaman.png": [
+      1920,
+      1080
+    ],
+    "Assets/_Art/Bolum2/Arkaplan/arkaplan_canakkale.png": [
+      1920,
+      1080
+    ],
+    "Assets/_Art/Avatar/Resources/dolap_arkaplan.png": [
+      515,
+      512
+    ]
+  },
+  "seviye_kapaklari": {
+    "Assets/_Art/Leveller/kilit_sari.png": [
+      492,
+      512
+    ],
+    "Assets/_Art/Leveller/kilit_sari2.png": [
+      1024,
+      1024
+    ],
+    "Assets/_Art/Leveller/seviye1_kapak.png": [
+      1920,
+      1080
+    ],
+    "Assets/_Art/Leveller/seviye2_kapak.png": [
+      1920,
+      1080
+    ]
+  },
+  "ui_ikon_sprite": {
+    "Assets/Resources/UI/Dogru_Yildiz.png": [
+      512,
+      512
+    ],
+    "Assets/Resources/UI/Tekrar_Dene_Mavi.png": [
+      512,
+      512
+    ],
+    "Assets/Resources/UI/correct_check.png": [
+      512,
+      512
+    ],
+    "Assets/Resources/UI/wrong_x.png": [
+      512,
+      512
+    ],
+    "Assets/_Art/Avatar/UI/ui_buton_devam_et.png": [
+      512,
+      512
+    ],
+    "Assets/_Art/Avatar/UI/ui_buton_renk_secili.png": [
+      512,
+      512
+    ],
+    "Assets/_Art/Avatar/UI/ui_icon_sag_ok.png": [
+      512,
+      512
+    ],
+    "Assets/_Art/Bolum1/UI/Tekrar_Dene_Turuncu.png": [
+      512,
+      512
+    ],
+    "Assets/_Art/Bolum1/UI/correct_check.png": [
+      512,
+      512
+    ],
+    "Assets/_Art/Bolum1/UI/wrong_x.png": [
+      512,
+      512
+    ],
+    "Assets/_Art/Bolum2/UI/Dogru_Yildiz.png": [
+      512,
+      512
+    ],
+    "Assets/_Art/Bolum2/UI/Tekrar_Dene_Mavi.png": [
+      512,
+      512
+    ],
+    "Assets/_Art/Bolum2/UI/Tekrar_Dene_Turuncu.png": [
+      512,
+      512
+    ],
+    "Assets/_Art/Bolum2/UI/correct_check.png": [
+      512,
+      512
+    ],
+    "Assets/_Art/Bolum2/UI/wrong_x.png": [
+      512,
+      512
+    ],
+    "Assets/volume-off.png": [
+      192,
+      192
+    ],
+    "Assets/volume-on.png": [
+      192,
+      192
+    ],
+    "Assets/geri.png": [
+      24,
+      24
+    ],
+    "Assets/karakter-sec.png": [
+      192,
+      192
+    ]
+  },
+  "prefablar": [
+    "Assets/Resources/SesYoneticisi.prefab",
+    "Assets/_Prefabs/HarfSecmeOyunu/SecenekBalonu.prefab"
+  ],
+  "font_dosyalari": [
+    "Assets/_Art/Fonts/07NikumaruFont.ttf",
+    "Assets/_Art/Fonts/Andika-Bold.ttf",
+    "Assets/_Art/Fonts/Andika-BoldItalic.ttf",
+    "Assets/_Art/Fonts/Andika-Italic.ttf",
+    "Assets/_Art/Fonts/Andika-Regular.ttf",
+    "Assets/_Art/Fonts/BubblegumSans-Regular.ttf",
+    "Assets/_Art/Fonts/Chewy-Regular.ttf",
+    "Assets/_Art/Fonts/ComicNeue-Bold.ttf",
+    "Assets/_Art/Fonts/ComicNeue-BoldItalic.ttf",
+    "Assets/_Art/Fonts/ComicNeue-Italic.ttf",
+    "Assets/_Art/Fonts/ComicNeue-Light.ttf",
+    "Assets/_Art/Fonts/ComicNeue-LightItalic.ttf",
+    "Assets/_Art/Fonts/ComicNeue-Regular.ttf",
+    "Assets/_Art/Fonts/Dosis-VariableFont_wght.ttf",
+    "Assets/_Art/Fonts/LilitaOne-Regular.ttf",
+    "Assets/_Art/Fonts/MPLUSRounded1c-Black.ttf",
+    "Assets/_Art/Fonts/MPLUSRounded1c-Bold.ttf",
+    "Assets/_Art/Fonts/MPLUSRounded1c-ExtraBold.ttf",
+    "Assets/_Art/Fonts/MPLUSRounded1c-Light.ttf",
+    "Assets/_Art/Fonts/MPLUSRounded1c-Medium.ttf",
+    "Assets/_Art/Fonts/MPLUSRounded1c-Regular.ttf",
+    "Assets/_Art/Fonts/MPLUSRounded1c-Thin.ttf",
+    "Assets/_Art/Fonts/PatrickHand-Regular.ttf",
+    "Assets/_Art/Fonts/Schoolbell-Regular.ttf",
+    "Assets/_Art/Fonts/Sniglet-ExtraBold.ttf",
+    "Assets/_Art/Fonts/Sniglet-Regular.ttf",
+    "Assets/_Art/Fonts/VarelaRound-Regular.ttf",
+    "Assets/_Art/Fonts/07NikumaruFont.otf"
+  ],
+  "tmp_font_assetleri": [
+    "Assets/Resources/Fonts/SoruFontu.asset",
+    "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset",
+    "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+  ],
+  "kod_yerleri": {
+    "yildiz_hesabi": "Assets/_Scripts/Ortak/YildizHesaplayici.cs",
+    "ilerleme_kayit": "Assets/_Scripts/Ortak/SeviyeIlerleme.cs (PlayerPrefs Yildiz_Seviye_N)",
+    "skor": "Assets/_Scripts/Ortak/SkorYoneticisi.cs",
+    "seviye_ekrani": "Assets/_Scripts/Ortak/LevelEkraniKurucu.cs, SeviyeSecimEkrani.cs",
+    "sonuc_ekranlari": "SepetOyunYoneticisi.cs, HarfSecmeYoneticisi.cs",
+    "duraklatma": "Assets/_Scripts/Ortak/DuraklatmaMenusu.cs",
+    "muzik_butonu": "Assets/_Scripts/Ortak/SesAcKapaButonu.cs (LevelEkraniKurucu.cs:290)",
+    "avatar_kayit": "Assets/_Scripts/Avatar/AvatarYoneticisi.cs (PlayerPrefs Avatar_*)"
+  },
+  "renklendirme": "Avatar gövdesi: SpriteRenderer.color = AvatarYoneticisi.seciliRenk (AvatarGorunumu.cs:216); gölge ayrı renderer (alfa .32). Kaynak sprite'lar gri tonlu değilse çarpımsal tint beyaz-dışı renkleri bozar. Sprite'lar GorselKatalogu üzerinden yol ile yüklenir."
+}
