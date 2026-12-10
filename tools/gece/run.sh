@@ -57,7 +57,7 @@ finish() {
   exit 0
 }
 
-iter=0; trans=0
+iter=0; trans=0; unp=0
 log "BAŞLADI deadline=$(date -d @$DL_EPOCH '+%F %T') max_iter=$MAX_ITER"
 while :; do
   [ -e "$G/DURDUR" ] && finish "DURDUR dosyası"
@@ -73,6 +73,8 @@ while :; do
 
 Bu iterasyonun görevi: $TID (TASKS.md'deki ilk bloke olmayan [ ] görev). Yalnızca onu yap."
   [ -n "${GECE_DRY:-}" ] && PROMPT="$GECE_DRY_PROMPT"
+  # görev başına bir kez: çalışma ağacı anlık görüntüsü (başarısız görevde yalnızca YENİ kirlenen yollar stash'lenir)
+  [ -e "$STATE/pre_$TID" ] || python3 -I "$ROOT/tools/gece/durum.py" snap > "$STATE/pre_$TID" 2>/dev/null
   timeout 5400 "$CLAUDE" -p "$PROMPT" --model "$MODEL" --output-format json --permission-mode dontAsk \
     --max-turns 250 --strict-mcp-config --mcp-config '{"mcpServers":{}}' > "$OUT" 2> "$ERR"
   RC=$?
@@ -88,7 +90,8 @@ Bu iterasyonun görevi: $TID (TASKS.md'deki ilk bloke olmayan [ ] görev). Yaln�
       limit)    log "LİMİT: ${WAIT}s beklenecek"; sleep_log "$WAIT" "limit reset"
                 if [ -e "$G/DURDUR" ]; then continue; fi
                 iter=$((iter-1)); continue ;;           # AYNI görevi tekrar dene
-      unparsed) log "LİMİT (saat okunamadı): 30 dk"; sleep_log 1800 "limit ayrıştırılamadı"; iter=$((iter-1)); continue ;;
+      unparsed) unp=$((unp+1)); [ "$unp" -gt 6 ] && finish "tanınmayan limit mesajı 6 kez üst üste (3 saat)"
+                log "LİMİT (saat okunamadı, $unp/6): 30 dk"; sleep_log 1800 "limit ayrıştırılamadı"; iter=$((iter-1)); continue ;;
       weekly)   finish "HAFTALIK limit — bekleme yok" ;;
       toolong)  finish "limit beklemesi 6 saatten uzun" ;;
     esac
@@ -98,7 +101,7 @@ Bu iterasyonun görevi: $TID (TASKS.md'deki ilk bloke olmayan [ ] görev). Yaln�
       iter=$((iter-1)); continue
     fi
   fi
-  trans=0
+  trans=0; unp=0
 
   # --- görev sonucu ---
   S=$(task_state "$TID")
@@ -108,13 +111,16 @@ Bu iterasyonun görevi: $TID (TASKS.md'deki ilk bloke olmayan [ ] görev). Yaln�
     f=$(( $(fails "$TID") + 1 )); echo "$f" > "$STATE/fail_$TID"
     log "BAŞARISIZ $TID ($f/3) rc=$RC"
     if [ "$f" -ge 3 ]; then
-      task_mark "$TID" '!'
-      if [ -n "$(git status --porcelain -- . ':!docs/gece/logs' ':!docs/gece/state')" ]; then
-        git stash push -u -m "gece-$TID-basarisiz" -- . ':!docs/gece/logs' ':!docs/gece/state' >/dev/null 2>&1 || true
-        task_mark "$TID" '!'
+      # yalnızca bu görev sırasında kirlenen yolları stash'le; önceden kirli olanlara dokunma
+      python3 -I "$ROOT/tools/gece/durum.py" snap > "$STATE/post_$TID" 2>/dev/null
+      python3 -I "$ROOT/tools/gece/durum.py" yeni "$STATE/pre_$TID" "$STATE/post_$TID" > "$STATE/yeni_$TID" 2>>"$RLOG"
+      if [ -s "$STATE/yeni_$TID" ]; then
+        GIT_LITERAL_PATHSPECS=1 git stash push -u -m "gece-$TID-basarisiz" --pathspec-from-file="$STATE/yeni_$TID" --pathspec-file-nul >/dev/null 2>&1 \
+          && log "STASH: $(tr -cd '\0' < "$STATE/yeni_$TID" | wc -c) yol (gece-$TID-basarisiz)" || log "UYARI: stash başarısız, değişiklikler yerinde kaldı"
       fi
+      task_mark "$TID" '!'
       echo "- $TID: 3 iterasyon başarısız, [!] yapıldı (değişiklikler stash: gece-$TID-basarisiz). Log: docs/gece/logs/iter-$N.json" >> "$G/PROGRESS.md"
-      git add TASKS.md docs/gece/PROGRESS.md >/dev/null 2>&1; git commit -qm "gece: $TID bloke (3 başarısız iterasyon)" >/dev/null 2>&1 || true
+      git add TASKS.md docs/gece/PROGRESS.md >/dev/null 2>&1; git commit -qm "gece: $TID bloke (3 başarısız iterasyon)" -- TASKS.md docs/gece/PROGRESS.md >/dev/null 2>&1 || true
       log "$TID BLOKE edildi"
     fi
   fi

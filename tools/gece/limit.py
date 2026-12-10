@@ -12,13 +12,17 @@ MAX_WAIT = 6 * 3600
 LIMIT_RE = re.compile(r"limit reached|usage limit|rate limit|hit your limit|you've hit your|out of extra usage", re.I)
 RESET_RE = re.compile(r"resets?\s+(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*([ap]m)?(?:\s*\(([^)]+)\))?", re.I)
 EPOCH_RE = re.compile(r"limit reached\|(\d{10})", re.I)
+GENERIC_RE = re.compile(r"\blimits?\b", re.I)          # tanınmayan ama "limit" içeren mesaj -> unparsed (30 dk)
+_WK = r"(?:weekly|7[- ]day|per week|week)"
+_LM = r"(?:limit|usage|quota|cap)"
+WEEKLY_RE = re.compile(rf"{_WK}\W+(?:\w+\W+){{0,6}}?{_LM}|{_LM}\W+(?:\w+\W+){{0,6}}?{_WK}", re.I)  # "limit" yakınında weekly/week
 
 
 def analyze(text, now=None):
     now = now or datetime.now(TZ)
-    if not LIMIT_RE.search(text) and not EPOCH_RE.search(text):
+    if not (LIMIT_RE.search(text) or EPOCH_RE.search(text) or GENERIC_RE.search(text) or WEEKLY_RE.search(text)):
         return {"kind": "none", "wait": None}
-    if re.search(r"weekly|7-day|week", text, re.I):
+    if WEEKLY_RE.search(text):
         return {"kind": "weekly", "wait": None}
     m = EPOCH_RE.search(text)
     if m:

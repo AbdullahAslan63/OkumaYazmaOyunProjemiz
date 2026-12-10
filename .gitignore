@@ -122,3 +122,8 @@ InitTestScene*.unity*
 /libdecor*.so*
 /*_BurstDebugInformation_DoNotShip/
 /*_BackUpThisFolder_ButDontShipItWithYourGame/
+
+# Gece çalışması: üretilen/geçici dosyalar
+__pycache__/
+docs/gece/capture/
+docs/gece/state/
