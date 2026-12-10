@@ -7,6 +7,8 @@ Kullanim (proje kokunden):
   tools/gece/.venv/bin/python tools/gece/art-install.py --apply         # hatasiz dosyalari Assets'e yaz
   ... --ay-yildiz kedi_normal.png:225,60,38   # dogru geometriyle ay-yildiz ekle (merkez X,Y px, genislik px)
 
+Arka planlar (dosya/klasor adinda "arkaplan"): alfa/seffaf kose ARANMAZ, --zemin uygulanmaz; 16:9 (1920x1080 onerilir) ve
+opak olmasi beklenir, orijinalin orani onemsizdir (oyun kamerayi kaplayacak sekilde olceklenir).
 Kurallar: .meta'ya dokunulmaz; dosya adi orijinalle birebir ayni olmali; orijinal ilk halde
 docs/gece/orijinaller/ altina kopyalanir (var olan kopya ezilmez). Kontak sayfasi: onceki | yeni.
 """
@@ -157,8 +159,43 @@ def ppu_oner(meta: dict, eski, yeni):
     return metin
 
 
+ARKAPLAN_ORAN = 16 / 9
+ARKAPLAN_BOYUT = (1920, 1080)
+ARKAPLAN_MAKS_GENISLIK = 2048  # mobil bellek: bunun ustu uyari
+
+
+def arkaplan_mi(hedef: Path) -> bool:
+    """Hedef bir arka plan mi? Dosya veya ust klasor adinda 'arkaplan' gecer (arkaplan_*.png, Arkaplan/, dolap_arkaplan.png)."""
+    return "arkaplan" in (hedef.parent.name + "/" + hedef.name).lower()
+
+
+def arkaplan_incele(yeni: Image.Image, hedef: Path, oran_esik: float = 0.01):
+    """Arka plan kurallari: 16:9 (oyun kamerayi kaplar), opak; alfa/seffaf kose ARANMAZ, orijinalin orani onemsiz."""
+    hatalar, uyarilar = [], []
+    w, h = yeni.size
+    if abs((w / h) - ARKAPLAN_ORAN) / ARKAPLAN_ORAN > oran_esik:
+        hatalar.append(f"arka plan 16:9 olmali (1920x1080 onerilir); gelen {w}x{h} (oran {w / h:.3f})")
+    elif (w, h) != ARKAPLAN_BOYUT:
+        uyarilar.append(f"onerilen boyut 1920x1080; gelen {w}x{h}" + (
+            f" (mobil bellek icin {ARKAPLAN_MAKS_GENISLIK} px genislik ustu onerilmez)" if w > ARKAPLAN_MAKS_GENISLIK else ""))
+    if yeni.mode == "RGBA" and yeni.getchannel("A").getextrema()[0] < 255:
+        uyarilar.append("yari saydam/seffaf piksel var; arka plan opak olmali (kamera rengi gorunur)")
+    with Image.open(hedef) as eski:
+        eski_boyut = eski.size
+    if (w, h) != eski_boyut:
+        meta = sanat_envanteri.meta_oku(hedef)
+        if meta.get("meta_var") and meta.get("spriteMode") == 2:
+            uyarilar.append(f"DIKKAT: {hedef.name} 'Sprite Mode Multiple' ve dilim eski boyutta ({eski_boyut[0]}x{eski_boyut[1]}); "
+                            "Unity'de Sprite Editor > Slice ile yeniden dilimleyin (veya Sprite Mode Single yapin), "
+                            "yoksa gorselin yalnizca sol-alt parcasi gorunur")
+        uyarilar.append("oyun arka plani kamerayi kaplayacak sekilde olcekler (PPU onemsiz)")
+    return hatalar, uyarilar
+
+
 def incele(yeni: Image.Image, hedef: Path, oran_esik: float = 0.01, oran_hata: bool = True):
     """(hatalar, uyarilar) listeleri."""
+    if arkaplan_mi(hedef):
+        return arkaplan_incele(yeni, hedef, oran_esik)
     hatalar, uyarilar = [], []
     with Image.open(hedef) as eski:
         eski_boyut = eski.size
@@ -272,7 +309,7 @@ def calistir(gelen: Path, assets: Path, uygula: bool, zemin, tolerans, kontak: P
             hata_sayisi += 1
             continue
         notlar = []
-        if zemin and not kose_seffaf(yeni):
+        if zemin and not arkaplan_mi(hedef) and not kose_seffaf(yeni):
             yeni = zemin_anahtarla(yeni, zemin, tolerans)
             notlar.append(f"{zemin} zemin seffafa cevrildi")
         for ad, (x, y, gw) in ay_yildiz.items():

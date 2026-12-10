@@ -33,7 +33,7 @@ YAPILMAYACAK: yeni seviye, soru içeriği, ses/müzik dosyaları, oyun akışı 
   b) tools/gece/art-install.py: docs/gece/art/gelen/ altındaki PNG'leri (orijinalle AYNI ad) doğrula: alfa var mı (yoksa beyaz/yeşil zemin anahtarlama seçeneği), boyut/en-boy uyumu. `--apply` ile Assets'teki aynı dosyanın üzerine yaz (.meta'ya dokunma; boyut farklıysa uyarı + import ayarı önerisi), önce/sonra kontak sayfası docs/gece/RAPOR/karakterler.png üret. Ayrıca doğru geometriyle ay-yıldız PNG'si üretip koordinata yerleştiren fonksiyon (hilal sağa açık, yıldız sağda).
   c) Aracı sahte test görselleriyle test et.
 
-- [ ] T9 [model: sonnet] Arka plan brief'leri
+- [x] T9 [model: sonnet] Arka plan brief'leri
   Ana menü sınıfı (Türk bayrağı detaylı, gerçek sınıf havası), Seviye 1 Dörtyol narenciye bahçesi, Seviye 2 İlk Kurşun Müzesi (WebSearch ile doğrulanabilir mimari özellikleri topla, uydurma; kaynak linkleri brief'e). Her biri için: oran/çözünürlük (mevcut arka planlardan), UI güvenli alan haritası, mevcut arka planı stil referansı olarak kullanma talimatı, İngilizce hazır prompt. Yerleştirme aracı arka planları da desteklesin. Seviye kapaklarını şablonla (ekran görüntüsü + koyu mor-gri panel "SEVİYE N" + konu) yeniden üretecek script yaz (arka planlar gelince tek komut).
 
 - [ ] T10 [model: sonnet] Logo

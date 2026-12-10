@@ -216,6 +216,60 @@ class T(unittest.TestCase):
         self.assertGreater(sayfa.width, 200)
         self.assertGreater(sayfa.height, 300)
 
+    # ---- arka plan modu
+    def manzara(self, boyut=(1920, 1080), alfa=False):
+        im = Image.new("RGB", boyut, (200, 120, 60))
+        ImageDraw.Draw(im).rectangle([0, 0, boyut[0] // 2, boyut[1] // 2], fill=(20, 90, 200))
+        return im.convert("RGBA") if alfa else im
+
+    def test_arkaplan_opak_16_9_kabul_ve_apply(self):
+        hedef = self.o.asset("arkaplan_x.png", self.manzara((192, 108), alfa=True), alt="Bolum1/Arkaplan")
+        meta_once = sha(str(hedef) + ".meta")
+        self.manzara((1920, 1080)).save(self.o.gelen / "arkaplan_x.png")  # RGB, alfa yok: arka planda sorun degil
+        self.assertEqual(self.o.calistir(uygula=True, zemin="beyaz"), 0, self.o.metin())
+        self.assertEqual(Image.open(hedef).size, (1920, 1080))
+        self.assertEqual(sha(str(hedef) + ".meta"), meta_once)
+        self.assertNotIn("alfa kanali yok", self.o.metin())
+        self.assertTrue((self.o.orijinal / "Bolum1" / "Arkaplan" / "arkaplan_x.png").exists())
+
+    def test_arkaplan_zemin_anahtarlanmaz(self):
+        hedef = self.o.asset("arkaplan_x.png", self.manzara((192, 108)), alt="Bolum1/Arkaplan")
+        beyaz = Image.new("RGB", (1920, 1080), (255, 255, 255))
+        beyaz.save(self.o.gelen / "arkaplan_x.png")
+        self.assertEqual(self.o.calistir(uygula=True, zemin="beyaz"), 0, self.o.metin())
+        self.assertEqual(Image.open(hedef).convert("RGBA").getpixel((0, 0)), (255, 255, 255, 255))
+
+    def test_arkaplan_16_9_degilse_hata(self):
+        hedef = self.o.asset("arkaplan_x.png", self.manzara((192, 108)), alt="Bolum1/Arkaplan")
+        once = sha(hedef)
+        self.manzara((1000, 1000)).save(self.o.gelen / "arkaplan_x.png")
+        self.assertEqual(self.o.calistir(uygula=True), 1)
+        self.assertIn("16:9 olmali", self.o.metin())
+        self.assertEqual(sha(hedef), once)
+
+    def test_arkaplan_orijinal_oran_farkli_olsa_da_16_9_kabul(self):
+        # dolap_arkaplan.png gibi: orijinal ~1:1, yeni 16:9; ayrica Multiple dilim uyarisi
+        hedef = self.o.asset("dolap_arkaplan.png", self.manzara((515, 512)), alt="Avatar/Resources")
+        Path(str(hedef) + ".meta").write_text(META.replace("spriteMode: 1", "spriteMode: 2"))
+        self.manzara((1920, 1080)).save(self.o.gelen / "dolap_arkaplan.png")
+        self.assertEqual(self.o.calistir(uygula=True), 0, self.o.metin())
+        self.assertIn("Sprite Editor", self.o.metin())
+        self.assertEqual(Image.open(hedef).size, (1920, 1080))
+
+    def test_arkaplan_boyut_ve_saydamlik_uyarisi(self):
+        self.o.asset("arkaplan_x.png", self.manzara((192, 108)), alt="Bolum1/Arkaplan")
+        im = self.manzara((3840, 2160), alfa=True)
+        im.putpixel((5, 5), (0, 0, 0, 0))
+        im.save(self.o.gelen / "arkaplan_x.png")
+        self.assertEqual(self.o.calistir(), 0, self.o.metin())
+        self.assertIn("onerilen boyut 1920x1080", self.o.metin())
+        self.assertIn("opak olmali", self.o.metin())
+
+    def test_karakter_dosyasi_arkaplan_sayilmaz(self):
+        self.assertFalse(ai.arkaplan_mi(Path("/x/Avatar/Karakterler/kedi_normal.png")))
+        self.assertTrue(ai.arkaplan_mi(Path("/x/Bolum2/Arkaplan/arkaplan_canakkale.png")))
+        self.assertTrue(ai.arkaplan_mi(Path("/x/Avatar/Resources/dolap_arkaplan.png")))
+
 
 if __name__ == "__main__":
     unittest.main()
