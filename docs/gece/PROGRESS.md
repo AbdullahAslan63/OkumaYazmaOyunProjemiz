@@ -12,6 +12,7 @@
 - T3: Dış çizgi, malzemede OUTLINE_ON açık değilse çizilmiyordu (OyunFontu ile fark edildi). Tüm kontur atamaları `OyunFontu.Kontur()`; testte doğrudan `.outlineWidth =` yasak (Editor hariç). Ana menü başlığında `childControlWidth=true` (harf aralığı) + koyu kahve kontur.
 - T3: Unity, `OyunFontu.asset` (dinamik atlas) dosyasını her çalışmada glif eklenmiş haliyle yeniden yazar (1.5 MB diff). Commit'e EKLENMEDİ; çalışma ağacında kirli kalabilir, `git restore` ile atılabilir.
 - T4: Sıra her panelde Ana Menü | Yeniden Başla | Devam/Sonraki. Bitiş kartı zaten bu sıradaydı; duraklatma menüsü ters (Devam solda) idi, düzeltildi. İki kurucudaki kopya `BitisIkonButonuKur` silinip tek bileşene (`Ortak/SonucButonSatiri`, `Kur` + `Diz`) taşındı; nesne adları (AnaMenu/TekrarDene/SonrakiLevel/ButonSatiri) korundu. Ana Menü `⌂` glifi Nunito'da yok (T3 sonrası boş görünürdü) → kodla çizilen ev sprite'ı (`EvSpriteAl`). Sonuç/duraklat renk ve ikon farkları (mavi/turuncu tekrar ikonu vb.) T11'e bırakıldı, `ikon_envanteri.md`.
+- T5: Ayarlar tek bileşen `Ortak/AyarlarMenusu` (dişli + müzik paneli); durum eskisi gibi `SesYoneticisi` → PlayerPrefs `SesKapali` (yeni anahtar yok). Avatarın UI olarak göründüğü yerler: Seviye ekranı (profil kafasının sağı, (230,-90)) ve ana menü (sol üst; avatar büyük sahne karakteri). Oyun sahnelerinde avatar dünya-uzayı karakteri, sol üst güneş sayacı/sağ üst duraklat dolu olduğundan dişli EKLENMEDİ (tek satır: `AyarlarMenusu.Kur(canvas, konum)`). Eski `SesAcKapaButonu.cs` silinmedi (asset silme yasağı), panel içindeki müzik düğmesi olarak yeniden kullanılıyor; `SesButonunuKur` kodu silindi.
 
 ## Bilinen sorunlar
 - Bitiş panelindeki tebrik/skor metinlerinin kontrastı otomatik test edilmiyor (arka plan rengi koda gömülü değil); sabah gözle bak.
@@ -21,6 +22,7 @@
 - T2 yıldız/ilerleme: Hesapla(0)=0; 0 yıldız kayıt yazmaz, sonraki seviye açılmaz; Seviye 2 kartı Seviye 1 tamamlanınca açılır; bitiş panelinde 0 yıldızda Sonraki yok. `IlerlemeTesti.cs` 13 test (0/N, 1/N, tümü doğru, zaman aşımı L1+L2, kilit). `unity-run.sh all`: 19 geçti, 1 atlandı (Explicit ekran görüntüsü).
 - T3 tek font: `FontTesti.cs` 10 test (Türkçe glifler, TMP varsayılanı, sahne+prefab taraması: font/italik/min punto 24/harf aralığı, kaynak taraması, WCAG kontrast ≥4.5 Seviye ekranı + Avatar menüsü). `unity-run.sh all`: 29 geçti, 1 atlandı. Yakalamalar: docs/gece/capture/t3_{level,harf,sepet,menu}.png (sabah gözle bak).
 - T4 buton düzeni: `ButonDuzeniTesti.cs` 6 test (bitiş ve duraklat X sırası, eylem bağlama/adlar, ev ikonu sprite, kopya builder yok). `unity-run.sh all`: 35 geçti, 1 atlandı. İkon envanteri: docs/gece/ikon_envanteri.md (kontak sayfası docs/gece/capture/t4_ikonlar.png, gitignore'da).
+- T5 ayarlar: `AyarlarTesti.cs` 3 test (kalıcılık/yeniden başlatma, eski buton yok + dişli avatarın sağında, kaynak taraması). `unity-run.sh all`: 39 geçti, 1 atlandı. Yakalama: docs/gece/capture/t5_{level,menu}.png (panel AÇIK hali yakalanmadı; sabah dişliye dokunup bak).
 
 ## Notlar
 - Tam Unity logları: docs/gece/logs/unity-*.log. Özet için `tools/gece/unity-run.sh [compile|edit|all]`.

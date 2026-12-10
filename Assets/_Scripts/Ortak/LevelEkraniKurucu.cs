@@ -135,9 +135,6 @@ public class LevelEkraniKurucu : MonoBehaviour
         geri.onClick.AddListener(secim.GeriDon);
         TiklamaSesiEkle(geri.gameObject);
 
-        // Sol alt: yalnızca fon müziğini aç/kapa
-        SesButonunuKur(canvasRoot);
-
         // Banner
         Image banner = ImageOlustur(canvasRoot, "BaslikBanner", new Vector2(0f, -90f), new Vector2(420f, 88f));
         RectTransform bannerRt = banner.rectTransform;
@@ -253,45 +250,9 @@ public class LevelEkraniKurucu : MonoBehaviour
             nokta.color = i == 0 ? SariSecili : new Color(0.75f, 0.75f, 0.75f, 1f);
             nokta.raycastTarget = false;
         }
-    }
 
-    /// <summary>Sol alt sarı buton — yalnızca fon müziğini aç/kapa (volume-on/off ikon).</summary>
-    private static void SesButonunuKur(Transform canvasRoot)
-    {
-        Button ses = ButonOlustur(canvasRoot, "SesButon", new Vector2(100f, 90f), new Vector2(110f, 110f));
-        RectTransform sesRt = ses.GetComponent<RectTransform>();
-        sesRt.anchorMin = new Vector2(0f, 0f);
-        sesRt.anchorMax = new Vector2(0f, 0f);
-        sesRt.pivot = new Vector2(0.5f, 0.5f);
-        sesRt.anchoredPosition = new Vector2(100f, 90f);
-        ses.GetComponent<Image>().color = SariSecili;
-
-        // Dosyadan tam kare (Multiple dilim volume-on'u yarım gösterirdi)
-        Sprite acikSp = VolumeSpriteYukle(VolumeAcikYol, "volume-on.png");
-        Sprite kapaliSp = VolumeSpriteYukle(VolumeKapaliYol, "volume-off.png");
-
-        // İkon: butonu doldur, ortala, aspect koru
-        Image ikon = ImageOlustur(ses.transform, "SesIkon", Vector2.zero, new Vector2(88f, 88f));
-        RectTransform ikonRt = ikon.rectTransform;
-        ikonRt.anchorMin = new Vector2(0.5f, 0.5f);
-        ikonRt.anchorMax = new Vector2(0.5f, 0.5f);
-        ikonRt.pivot = new Vector2(0.5f, 0.5f);
-        ikonRt.anchoredPosition = Vector2.zero;
-        ikonRt.sizeDelta = new Vector2(88f, 88f);
-        ikon.raycastTarget = false;
-        ikon.type = Image.Type.Simple;
-        ikon.preserveAspect = true;
-        if (acikSp != null)
-        {
-            ikon.sprite = acikSp;
-            ikon.color = Color.white;
-        }
-
-        SesAcKapaButonu acKapa = ses.gameObject.AddComponent<SesAcKapaButonu>();
-        acKapa.ikonGorseli = ikon;
-        acKapa.volumeAcik = acikSp;
-        acKapa.volumeKapali = kapaliSp;
-        acKapa.GorunumuGuncelle();
+        // Avatar kafasının sağında ayarlar (müzik aç/kapa)
+        AyarlarMenusu.Kur(canvasRoot, new Vector2(230f, -90f));
     }
 
     private static void KartOlustur(
@@ -409,34 +370,6 @@ public class LevelEkraniKurucu : MonoBehaviour
     {
         // Editor: AssetDatabase, build: Resources/GorselKatalogu
         return GorselKatalogu.SpriteBul(path);
-    }
-
-    /// <summary>
-    /// volume-on/off tam kare sprite.
-    /// Multiple dilimde AssetDatabase ilk parçayı (yalnız hoparlör) verdiği için
-    /// önce dosyadan tüm texture ile Sprite oluşturulur.
-    /// </summary>
-    private static Sprite VolumeSpriteYukle(string assetYolu, string dosyaAdi)
-    {
-        string fullPath = System.IO.Path.Combine(Application.dataPath, dosyaAdi);
-        if (System.IO.File.Exists(fullPath))
-        {
-            byte[] bytes = System.IO.File.ReadAllBytes(fullPath);
-            Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            if (tex.LoadImage(bytes))
-            {
-                tex.filterMode = FilterMode.Bilinear;
-                tex.wrapMode = TextureWrapMode.Clamp;
-                return Sprite.Create(
-                    tex,
-                    new Rect(0f, 0f, tex.width, tex.height),
-                    new Vector2(0.5f, 0.5f),
-                    100f);
-            }
-        }
-
-        // Build: katalogdaki tam doku
-        return GorselKatalogu.TamSpriteBul(assetYolu);
     }
 
     /// <summary>kilit_sari.png dosyasını Application.dataPath üzerinden yükler.</summary>

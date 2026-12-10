@@ -17,7 +17,7 @@ YAPILMAYACAK: yeni seviye, soru içeriği, ses/müzik dosyaları, oyun akışı 
   Sonuç/duraklat/seviye sonu panellerinde soldan sağa: Ana Menü | Yeniden Başla | Devam/Sonraki Seviye; tek paylaşılan bileşen. Mevcut ikon setini listele, tutarsızlıkları (stil, çizgi, boyut, renk) docs/gece/ikon_envanteri.md'ye yaz.
   Kabul: layout testi (X sırası) ve ikon envanteri.
 
-- [ ] T5 [model: sonnet] Ayarlar
+- [x] T5 [model: sonnet] Ayarlar
   Sol alttaki müzik butonu kaldırılsın; avatarın sağında ayarlar ikonu, tıklayınca açılan menüde müzik aç/kapa (kalıcı, PlayerPrefs). Avatarın göründüğü her ekranda tutarlı. Sadece müzik; yeni özellik yok.
   Kabul: durum kalıcılığı testi, eski buton kalmadı.
 

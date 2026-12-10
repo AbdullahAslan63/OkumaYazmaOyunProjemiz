@@ -294,6 +294,8 @@ public class AvatarSahneKurucu : MonoBehaviour
         BaslikKur(canvas);
         MenuButonlariniKur(canvas, secim);
         OklariKur(canvas, secim);
+        // Sol üst: ayarlar (müzik aç/kapa); seviye ekranıyla aynı bileşen
+        AyarlarMenusu.Kur(canvas, new Vector2(100f, -90f));
     }
 
     /// <summary>Üst ortada her harfi ayrı renkli başlık.</summary>
