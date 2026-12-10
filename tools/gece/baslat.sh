@@ -38,8 +38,8 @@ echo "== c) gerçek claude smoke testi =="
 if [ "$KONTROL_ONLY" = 1 ]; then echo "  - atlandı (--kontrol-only)"; else
   J=$(timeout 180 claude -p "Sadece OK yaz" --model sonnet --output-format json --permission-mode dontAsk \
         --strict-mcp-config --mcp-config '{"mcpServers":{}}' 2>"$LOGS/smoke.err") ; RC=$?
-  R=$(jq -r '.result // empty' <<<"$J" 2>/dev/null); E=$(jq -r '.is_error // true' <<<"$J" 2>/dev/null)
-  K=$(printf '%s %s' "$R" "$(cat "$LOGS/smoke.err")" | python3 -I tools/gece/limit.py /dev/stdin | jq -r .kind)
+  R=$(jq -r '.result // empty' <<<"$J" 2>/dev/null); E=$(jq -r 'if .is_error == false then "false" else "true" end' <<<"$J" 2>/dev/null)
+  K=$(printf '%s' "${R:-$(cat "$LOGS/smoke.err")}" | python3 -I tools/gece/limit.py /dev/stdin | jq -r .kind)
   [ "$K" = "none" ] || dur "claude smoke testinde limit mesajı ($K): ${R:0:120}"
   [ "$RC" = 0 ] && [ "$E" = "false" ] && printf '%s' "$R" | grep -q 'OK' || dur "claude smoke testi başarısız (rc=$RC, is_error=$E): ${R:0:120} $(head -c 200 "$LOGS/smoke.err")"
   tamam "claude yanıt verdi: ${R:0:40}"
