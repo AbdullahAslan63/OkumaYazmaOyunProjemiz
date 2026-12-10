@@ -195,7 +195,7 @@ public class HarfSecmeYoneticisi : MonoBehaviour
                 }
             }
 
-            // Skor satırı — güneşin sağında, sol yarıda "Doğru: N" (SoruFontu Türkçe bozar)
+            // Skor satırı — güneşin sağında, sol yarıda "Doğru: N"
             if (sureYazisi != null)
             {
                 RectTransform srt = sureYazisi.rectTransform;
@@ -207,9 +207,8 @@ public class HarfSecmeYoneticisi : MonoBehaviour
                 sureYazisi.color = Color.white;
                 sureYazisi.alignment = TextAlignmentOptions.Left;
                 sureYazisi.textWrappingMode = TextWrappingModes.NoWrap;
-                sureYazisi.outlineWidth = 0.2f;
-                sureYazisi.outlineColor = new Color32(20, 30, 60, 255);
-                sureYazisi.font = TMP_Settings.defaultFontAsset;
+                OyunFontu.Uygula(sureYazisi);
+                OyunFontu.Kontur(sureYazisi, 0.2f, new Color32(20, 30, 60, 255));
             }
 
             if (soruBaslikYazisi != null)
@@ -222,13 +221,11 @@ public class HarfSecmeYoneticisi : MonoBehaviour
                 soruBaslikYazisi.alignment = TextAlignmentOptions.Center;
                 soruBaslikYazisi.fontSize = 52f;
                 soruBaslikYazisi.fontStyle = FontStyles.Bold;
-                // SoruFontu Türkçe glifleri bozuyor — varsayılan TMP
-                soruBaslikYazisi.font = TMP_Settings.defaultFontAsset;
+                OyunFontu.Uygula(soruBaslikYazisi);
                 soruBaslikYazisi.enableVertexGradient = false;
                 // Açık krem bant üstünde koyu yazı = net okunur
                 soruBaslikYazisi.color = new Color(0.12f, 0.18f, 0.38f, 1f);
-                soruBaslikYazisi.outlineWidth = 0.12f;
-                soruBaslikYazisi.outlineColor = new Color32(255, 255, 255, 180);
+                OyunFontu.Kontur(soruBaslikYazisi, 0.12f, new Color32(255, 255, 255, 180));
                 SoruBaslikBandiniGarantiEt();
                 soruBaslikYazisi.transform.SetAsLastSibling();
             }
@@ -242,9 +239,8 @@ public class HarfSecmeYoneticisi : MonoBehaviour
                 buyukHarf.alignment = TextAlignmentOptions.Center;
                 buyukHarf.fontStyle = FontStyles.Bold;
                 buyukHarf.color = Color.white;
-                buyukHarf.outlineWidth = 0.30f;
-                buyukHarf.outlineColor = new Color32(15, 25, 70, 255);
                 FontuUygula(buyukHarf);
+                OyunFontu.Kontur(buyukHarf, 0.30f, new Color32(15, 25, 70, 255));
                 BuyukHarfPariltisiniGarantiEt();
                 buyukHarf.transform.SetAsLastSibling();
             }
@@ -357,11 +353,11 @@ public class HarfSecmeYoneticisi : MonoBehaviour
     void SoruFontunuGuvenliYukle()
     {
         if (soruFontu == null)
-            soruFontu = Resources.Load<TMP_FontAsset>("Fonts/SoruFontu");
+            soruFontu = OyunFontu.Al();
 
         if (soruFontu != null && !FontAtlasGecerliMi(soruFontu))
         {
-            Debug.LogWarning("SoruFontu geçersiz — varsayılan TMP font kullanılacak.");
+            Debug.LogWarning("OyunFontu geçersiz — varsayılan TMP font kullanılacak.");
             soruFontu = null;
         }
     }
@@ -386,6 +382,9 @@ public class HarfSecmeYoneticisi : MonoBehaviour
     {
         if (yazi == null) return;
         if (soruFontu == null || !FontAtlasGecerliMi(soruFontu)) return;
+
+        // Zaten OyunFontu ise dokunma: malzeme örneği sıfırlanırsa dış çizgi kaybolur
+        if (yazi.font == soruFontu) return;
 
         try
         {
@@ -540,10 +539,9 @@ public class HarfSecmeYoneticisi : MonoBehaviour
             buyukHarf.fontSize = 168f;
             buyukHarf.fontStyle = FontStyles.Bold;
             buyukHarf.enableAutoSizing = false;
-            buyukHarf.outlineWidth = 0.30f;
-            buyukHarf.outlineColor = new Color32(15, 25, 70, 255);
             buyukHarf.alignment = TextAlignmentOptions.Center;
             FontuUygula(buyukHarf);
+            OyunFontu.Kontur(buyukHarf, 0.30f, new Color32(15, 25, 70, 255));
             BuyukHarfPariltisiniGarantiEt();
         }
 

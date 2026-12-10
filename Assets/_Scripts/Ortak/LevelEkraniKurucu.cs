@@ -21,7 +21,7 @@ public class LevelEkraniKurucu : MonoBehaviour
     public const string ProfilKlasor = "Assets/_Art/Avatar/Profiller";
     // 0=Kedi, 1=Tavşan, 2=Kuş, 3=Rakun (AvatarYoneticisi ile aynı)
     public static readonly string[] ProfilDosyaAdlari = { "kedi", "tavsan", "kus", "rakun" };
-    public const string FontYol = "Assets/Resources/Fonts/SoruFontu.asset";
+    public const string FontYol = "Assets/Resources/Fonts/OyunFontu.asset";
     public const string VolumeAcikYol = "Assets/volume-on.png";
     public const string VolumeKapaliYol = "Assets/volume-off.png";
 
@@ -506,11 +506,7 @@ public class LevelEkraniKurucu : MonoBehaviour
 
     private static TMP_FontAsset FontYukle()
     {
-#if UNITY_EDITOR
-        return AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontYol);
-#else
-        return Resources.Load<TMP_FontAsset>("Fonts/SoruFontu");
-#endif
+        return OyunFontu.Al();
     }
 
     private static Image ImageOlustur(Transform parent, string ad, Vector2 pos, Vector2 size)
@@ -540,6 +536,7 @@ public class LevelEkraniKurucu : MonoBehaviour
         GameObject go = new GameObject(ad);
         go.transform.SetParent(parent, false);
         TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
+        OyunFontu.Uygula(tmp);
         tmp.text = metin;
         tmp.fontSize = size;
         tmp.alignment = TextAlignmentOptions.Center;

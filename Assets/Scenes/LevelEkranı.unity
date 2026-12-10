@@ -722,8 +722,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Seviye 1
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a05a32b4215264319b0dc35474300216, type: 2}
-  m_sharedMaterial: {fileID: 391090407751625448, guid: a05a32b4215264319b0dc35474300216, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0c6daa8bcc7ab27a883596a281c65a0a, type: 2}
+  m_sharedMaterial: {fileID: 1955921413790924248, guid: 0c6daa8bcc7ab27a883596a281c65a0a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -859,8 +859,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Seviye 3
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a05a32b4215264319b0dc35474300216, type: 2}
-  m_sharedMaterial: {fileID: 391090407751625448, guid: a05a32b4215264319b0dc35474300216, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0c6daa8bcc7ab27a883596a281c65a0a, type: 2}
+  m_sharedMaterial: {fileID: 1955921413790924248, guid: 0c6daa8bcc7ab27a883596a281c65a0a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1073,8 +1073,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Seviye 2
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a05a32b4215264319b0dc35474300216, type: 2}
-  m_sharedMaterial: {fileID: 391090407751625448, guid: a05a32b4215264319b0dc35474300216, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0c6daa8bcc7ab27a883596a281c65a0a, type: 2}
+  m_sharedMaterial: {fileID: 1955921413790924248, guid: 0c6daa8bcc7ab27a883596a281c65a0a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1550,8 +1550,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "Seviye Se\xE7"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a05a32b4215264319b0dc35474300216, type: 2}
-  m_sharedMaterial: {fileID: 391090407751625448, guid: a05a32b4215264319b0dc35474300216, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0c6daa8bcc7ab27a883596a281c65a0a, type: 2}
+  m_sharedMaterial: {fileID: 1955921413790924248, guid: 0c6daa8bcc7ab27a883596a281c65a0a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2950,8 +2950,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Kilit
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a05a32b4215264319b0dc35474300216, type: 2}
-  m_sharedMaterial: {fileID: 391090407751625448, guid: a05a32b4215264319b0dc35474300216, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 0c6daa8bcc7ab27a883596a281c65a0a, type: 2}
+  m_sharedMaterial: {fileID: 1955921413790924248, guid: 0c6daa8bcc7ab27a883596a281c65a0a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

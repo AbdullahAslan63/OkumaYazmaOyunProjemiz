@@ -522,8 +522,7 @@ public class SepetDemoKurucu : MonoBehaviour
             new Color32(255, 120, 40, 255),
             new Color32(255, 90, 50, 255),
             new Color32(255, 160, 30, 255));
-        tebrik.outlineWidth = 0.28f;
-        tebrik.outlineColor = new Color32(80, 30, 10, 255);
+        OyunFontu.Kontur(tebrik, 0.28f, new Color32(80, 30, 10, 255));
         // Eski EgimliYazi varsa kaldır (kart yeniden kurulunca yok)
         EgimliYazi eskiEgim = tebrik.GetComponent<EgimliYazi>();
         if (eskiEgim != null)
@@ -565,8 +564,7 @@ public class SepetDemoKurucu : MonoBehaviour
             new Vector2(420f, 70f));
         bitisSkor.fontStyle = FontStyles.Bold;
         bitisSkor.color = new Color(0.2f, 0.35f, 0.55f, 1f);
-        bitisSkor.outlineWidth = 0.15f;
-        bitisSkor.outlineColor = new Color32(255, 255, 255, 220);
+        OyunFontu.Kontur(bitisSkor, 0.15f, new Color32(255, 255, 255, 220));
 
         // Buton satırı — orta Yeniden Dene dominant, yanlar soft
         GameObject btnSatir = new GameObject("ButonSatiri", typeof(RectTransform));
@@ -683,8 +681,7 @@ public class SepetDemoKurucu : MonoBehaviour
                     new Vector2(100f, 100f));
                 yazi.fontStyle = FontStyles.Bold;
                 yazi.color = Color.white;
-                yazi.outlineWidth = 0.2f;
-                yazi.outlineColor = new Color32(90, 30, 10, 255);
+                OyunFontu.Kontur(yazi, 0.2f, new Color32(90, 30, 10, 255));
                 yazi.raycastTarget = false;
             }
         }
@@ -728,6 +725,7 @@ public class SepetDemoKurucu : MonoBehaviour
         GameObject go = new GameObject(ad);
         go.transform.SetParent(parent, false);
         TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
+        OyunFontu.Uygula(tmp);
         tmp.text = metin;
         tmp.fontSize = size;
         tmp.alignment = TextAlignmentOptions.Center;
@@ -1380,14 +1378,8 @@ public class SepetDemoKurucu : MonoBehaviour
             tmp = yazi.AddComponent<TextMeshPro>();
         }
 
-        // Varsayılan TMP fontu
-        TMP_FontAsset font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
-        // Font bulunduysa ata
-        if (font != null)
-        {
-            // Yazı fontu
-            tmp.font = font;
-        }
+        // Oyunun tek fontu
+        OyunFontu.Uygula(tmp);
 
         // Seçilen sesli harf
         tmp.text = harf.ToString();
@@ -1416,9 +1408,7 @@ public class SepetDemoKurucu : MonoBehaviour
         // Harf çizgisini şişir, gövde daha kalın görünsün
         tmp.fontMaterial.SetFloat(ShaderUtilities.ID_FaceDilate, 0.42f);
         // Kalın koyu kontur, çizgilerin üstünde harfi ayırır
-        tmp.outlineWidth = 0.55f;
-        // Kontur rengi
-        tmp.outlineColor = new Color(0.08f, 0.05f, 0.12f, 1f);
+        OyunFontu.Kontur(tmp, 0.55f, new Color(0.08f, 0.05f, 0.12f, 1f));
         // Yazı kutusu
         tmp.rectTransform.sizeDelta = new Vector2(6f, 6f);
 

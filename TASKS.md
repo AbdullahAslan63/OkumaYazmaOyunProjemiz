@@ -9,7 +9,7 @@ YAPILMAYACAK: yeni seviye, soru içeriği, ses/müzik dosyaları, oyun akışı 
   Kök neden: YildizHesaplayici.Hesapla(0) = 1 yıldız dönüyor (zaman aşımı, atlanan, yanlış sorular dahil). Kural (docs/GAME_DESIGN.md'de farklısı yoksa): 0 doğru = 0 yıldız, seviye tamamlanmış sayılmaz, sonraki seviye açılmaz; sonuç ekranında "Sonraki" yok/pasif, "Yeniden başla" öne çıkar. Mevcut kayıtları silme. Seviye kilit/ilerleme mantığındaki benzer hataları tara ve düzelt (SepetOyunYoneticisi, HarfSecmeYoneticisi, SeviyeIlerleme, LevelEkraniKurucu).
   Kabul: regresyon testleri (0/N, 1/N, tüm doğru, zaman aşımı, kilit açılma).
 
-- [ ] T3 [model: sonnet] Tek font ailesi
+- [x] T3 [model: sonnet] Tek font ailesi
   Tüm TMP metinleri Assets/Resources/Fonts/OyunFontu.asset'e geçsin (Kurucu scriptler + sahneler + prefab'lar; SoruFontu dahil). Okunabilirlik: kontrast >= 4.5:1 (karmaşık arka planda dış çizgi/gölge), minimum punto, harf aralığı, italik/dar font yok.
   Kabul: sahne ve prefab'ları tarayan EditMode testi (yanlış font = hata), Türkçe glif testi (ı İ ş Ş ğ Ğ ç Ç ö Ö ü Ü).
 

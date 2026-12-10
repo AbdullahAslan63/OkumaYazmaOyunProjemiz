@@ -367,11 +367,7 @@ public class BalonKuyrugu : MonoBehaviour
             new Color32(20, 170, 75, 255),
             new Color32(145, 45, 210, 255));
         tmp.fontSize = 8f;
-        TMP_FontAsset font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
-        if (font != null)
-        {
-            tmp.font = font;
-        }
+        OyunFontu.Uygula(tmp);
 
         yazi.SetActive(false);
         // Sallanma
@@ -477,8 +473,7 @@ public class BalonKuyrugu : MonoBehaviour
             tmp.fontMaterial.SetFloat(ShaderUtilities.ID_FaceDilate, 0.28f);
         }
 
-        tmp.outlineWidth = 0.38f;
-        tmp.outlineColor = new Color(0.05f, 0.04f, 0.12f, 1f);
+        OyunFontu.Kontur(tmp, 0.38f, new Color(0.05f, 0.04f, 0.12f, 1f));
         tmp.rectTransform.sizeDelta = new Vector2(10f, 10f);
 
         // Ebeveyn ölçeğini nötrle

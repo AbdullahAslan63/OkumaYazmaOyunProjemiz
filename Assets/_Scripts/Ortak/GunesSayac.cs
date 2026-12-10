@@ -207,17 +207,8 @@ public class GunesSayac : MonoBehaviour
         float kutu = kenar * 0.75f;
         yaziRt.sizeDelta = new Vector2(kutu, kutu);
 
-        // Rakamlar için varsayılan TMP fontu
-        TMP_FontAsset font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
-        if (font == null)
-        {
-            font = TMP_Settings.defaultFontAsset;
-        }
-
-        if (font != null)
-        {
-            sureYazisi.font = font;
-        }
+        // Oyunun tek fontu
+        OyunFontu.Uygula(sureYazisi);
 
         // Sarı zeminde okunan koyu, kalın sayı
         sureYazisi.fontStyle = FontStyles.Bold;

@@ -191,7 +191,7 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         yonetici.buyukHarf = buyuk;
         yonetici.soruBaslikYazisi = baslik;
         yonetici.sureYazisi = sure;
-        yonetici.soruFontu = Resources.Load<TMP_FontAsset>("Fonts/SoruFontu");
+        yonetici.soruFontu = OyunFontu.Al();
         yonetici.bitisPaneli = bitis;
         yonetici.anaMenuSahneAdi = "LevelEkranı";
         yonetici.sonrakiSahneAdi = "LevelEkranı";
@@ -246,7 +246,7 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         // Bitiş paneli ÖNCE kurulsun — outline NRE sonrası hiç çalışmıyordu
         BitisPaneliniPariteKur(canvasT);
 
-        // Doğru sayacı güneşin sağında, sol yarıda (mm:ss yok; SoruFontu Türkçe bozar)
+        // Doğru sayacı güneşin sağında, sol yarıda (mm:ss yok)
         if (yonetici.sureYazisi != null && yonetici.gunesSayac != null)
         {
             yonetici.sureYazisi.text = "Doğru: 0";
@@ -259,7 +259,7 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
             yonetici.sureYazisi.color = Color.white;
             yonetici.sureYazisi.alignment = TextAlignmentOptions.Left;
             yonetici.sureYazisi.textWrappingMode = TextWrappingModes.NoWrap;
-            yonetici.sureYazisi.font = TMP_Settings.defaultFontAsset;
+            OyunFontu.Uygula(yonetici.sureYazisi);
             // outlineWidth NRE verebilir — güvenli yol
             KonturUygula(yonetici.sureYazisi, 0.2f, new Color32(20, 30, 60, 255));
             if (yonetici.geriBildirim != null)
@@ -820,12 +820,8 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         tmp.fontSize = size;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.color = Color.white;
-        // Kontur, malzemesi olan bir font ister; yoksa kartın geri kalanı kurulmaz
-        TMP_FontAsset font = TMP_Settings.defaultFontAsset;
-        if (font == null || font.material == null)
-            font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
-        if (font != null)
-            tmp.font = font;
+        // Oyunun tek fontu (kontur malzemesi olan font ister)
+        OyunFontu.Uygula(tmp);
         RectTransform rt = tmp.rectTransform;
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.pivot = new Vector2(0.5f, 0.5f);
@@ -857,8 +853,7 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
                 return;
             if (tmp.fontSharedMaterial == null)
                 return;
-            tmp.outlineWidth = genislik;
-            tmp.outlineColor = renk;
+            OyunFontu.Kontur(tmp, genislik, renk);
         }
         catch (System.Exception)
         {

@@ -326,10 +326,7 @@ public class DuraklatmaMenusu : MonoBehaviour
         tmp.color = Color.white;
         tmp.fontStyle = FontStyles.Bold;
         tmp.raycastTarget = false;
-        if (TMP_Settings.defaultFontAsset != null)
-        {
-            tmp.font = TMP_Settings.defaultFontAsset;
-        }
+        OyunFontu.Uygula(tmp);
     }
 
     static Sprite DaireSpriteAl()

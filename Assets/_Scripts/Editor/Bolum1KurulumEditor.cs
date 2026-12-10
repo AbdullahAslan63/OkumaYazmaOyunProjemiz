@@ -726,10 +726,10 @@ public static class Bolum1KurulumEditor
         hy.buyukHarf = buyuk;
         hy.soruBaslikYazisi = baslik;
         hy.sureYazisi = sure;
-        hy.soruFontu = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Resources/Fonts/SoruFontu.asset");
+        hy.soruFontu = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(TmpOyunFontuKurulum.CiktiAsset);
         if (hy.soruFontu == null)
-            TmpSoruFontKurulum.FontuOlustur();
-        hy.soruFontu = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Resources/Fonts/SoruFontu.asset");
+            TmpOyunFontuKurulum.FontuOlustur();
+        hy.soruFontu = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(TmpOyunFontuKurulum.CiktiAsset);
         hy.bitisPaneli = bitis;
         hy.bitisTebrikYazisi = tebrik;
         hy.bitisSkorYazisi = bitisSkor;

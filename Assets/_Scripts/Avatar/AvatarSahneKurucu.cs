@@ -311,7 +311,8 @@ public class AvatarSahneKurucu : MonoBehaviour
         HorizontalLayoutGroup lay = kok.AddComponent<HorizontalLayoutGroup>();
         lay.childAlignment = TextAnchor.MiddleCenter;
         lay.spacing = 2f;
-        lay.childControlWidth = false;
+        // Harf genişliklerini LayoutElement belirlesin (false iken her harf 100 px kalıp aralık çok açılıyordu)
+        lay.childControlWidth = true;
         lay.childControlHeight = true;
         lay.childForceExpandWidth = false;
         lay.childForceExpandHeight = true;
@@ -372,6 +373,8 @@ public class AvatarSahneKurucu : MonoBehaviour
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.overflowMode = TextOverflowModes.Overflow;
         tmp.raycastTarget = false;
+        // Karmaşık arka planda (açık renk harfler) okunabilirlik için koyu kahve dış çizgi
+        OyunFontu.Kontur(tmp, 0.22f, new Color32(80, 45, 20, 255));
         HarfGolgeli(go);
     }
 
@@ -637,11 +640,8 @@ public class AvatarSahneKurucu : MonoBehaviour
 
     static TMP_FontAsset SoruFontuYukle()
     {
-#if UNITY_EDITOR
-        return AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Resources/Fonts/SoruFontu.asset");
-#else
-        return Resources.Load<TMP_FontAsset>("Fonts/SoruFontu");
-#endif
+        // Oyunun tek fontu (eski ad korundu; asset artık OyunFontu)
+        return OyunFontu.Al();
     }
 
     /// <summary>Okun ana gövdesi. Editörde dilim, build'de dosyadaki aynı dikdörtgen.</summary>
