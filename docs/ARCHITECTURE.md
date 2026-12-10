@@ -17,7 +17,8 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
   Change layout in these scripts; scene edits may be overwritten at Play.
 - **Singletons**: `static Instance` + `GarantiEt()` (create-if-missing). Persistent (DontDestroyOnLoad): `SesYoneticisi`, `SahneGecisi`, `AvatarYoneticisi`. Per-scene: `SepetOyunYoneticisi`, `HarfSecmeYoneticisi`, `OyunKarakteri`.
 - **Editor menus** (`Oyun/...` in `_Scripts/Editor`, `_Scripts/Ortak/Editor`): one-shot scene setup, accessory auto-align, audio clip binding, TMP font creation.
-- No asmdefs, no namespaces, no tests (everything in Assembly-CSharp). Input: both legacy Input and Input System active.
+- No asmdefs, no namespaces (everything in Assembly-CSharp / Assembly-CSharp-Editor). Input: both legacy Input and Input System active.
+- **Tests**: EditMode tests in `_Scripts/Editor/Testler/` (63 total, 1 explicit screenshot test skipped). Run `tools/gece/unity-run.sh all` with the editor closed. `KorumaTesti` compares the project to `docs/gece/baseline.json` (build scenes, `ToplamSeviye`, playable level count); after an intentional change run `python3 tools/gece/baseline.py`.
 
 ## Scripts (`Assets/_Scripts/`)
 | Folder | Script | Responsibility |
@@ -31,8 +32,13 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
 | | `GunesSayac` | 60 s timer: 15 rays × 4 s; `Baslat/Durdur/Duraklat/DevamEt`; shows seconds |
 | | `SkorYoneticisi`, `SoruSecici`, `YildizHesaplayici`, `SeviyeIlerleme` | Score (`dogruPuan`), random letter w/o repeats, stars, best stars per level (`Yildiz_Seviye_N`) |
 | | `GeriBildirimYoneticisi`, `OyunKarakteri`, `AvatarKutlama` | Tick/cross + particles; corner avatar reacting happy/sad |
-| | `DuraklatmaMenusu` | In-level pause (Devam, Tekrar, Ana Menü) |
-| | `LevelEkraniKurucu`, `SeviyeSecimEkrani`, `SesAcKapaButonu` | Level select (10 cards, 3–10 locked placeholders), music toggle |
+| | `DuraklatmaMenusu` | In-level pause (Ana Menü | Yeniden Başla | Devam) |
+| | `SonucButonSatiri`, `SonucButonlari` | Shared end/pause button row (single builder, fixed order); 0 stars hides Next and enlarges Retry |
+| | `LevelEkraniKurucu`, `SeviyeSecimEkrani` | Level select (10 planets, 3–10 locked "Yakında" placeholders; level 2 locked until level 1 has ≥1 star) |
+| | `GezegenSecimi`, `UzayAnimasyonu`, `UzaySpriteUretici` | Space theme of level select: drag/snap planet carousel, opening animation state machine (A→E, unscaled time), PNG sprites from `_Art/Leveller/Uzay` with code-drawn fallback + starfield layers |
+| | `OyunFontu` | Single font (Nunito Bold TMP asset `Resources/Fonts/OyunFontu`); `Al/Uygula/Kontur` helpers. Never set `outlineWidth` directly |
+| | `OyunLogosu`, `YayliYazi` | Main-menu logo: emblem + gradient/outlined/shadowed TMP title bent on an arc |
+| | `AyarlarMenusu`, `SesAcKapaButonu` | Gear + settings panel (music toggle; state in `SesYoneticisi`, PlayerPrefs `SesKapali`) |
 | | `HarfObjeVerisi` | ScriptableObject: letter + object sprites |
 | | `OrtamPariltilari`, `YumusakPariltiYardimcisi`, `ButonTiklamaSesi` | Ambient sparkles, halo sprites, button SFX |
 | SepetOyunu | `SepetOyunYoneticisi` | Mini game 1 logic: timer, letter, 4 objects, drop evaluation, end screen |
@@ -46,10 +52,17 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
 - Audio: `_Audio/Objeler/<Harf>/` object names, `_Audio/SFX`, music in `Resources/Muzik`.
 - Art: `_Art/Bolum1` = Sepet (level 1), `_Art/Bolum2` = HarfSecme (level 2), `_Art/Avatar`, `_Art/Leveller`.
 
+## Night-work tooling (`tools/gece/`, `docs/gece/`)
+- `unity-run.sh [compile|edit|all]` (build + tests summary), `unity-capture.sh <scene> <png> [wait] [WxH]` (screenshot; needs a display). Logs in `docs/gece/logs`.
+- Python (`tools/gece/.venv`): `uzay-uret.py` (planets/sun/ring/starfield PNGs), `ikon-uret.py`, `logo-uret.py`, `sanat_envanteri.py`, `art-install.py` (validate/install AI-generated art), `kapak-uret.py` (level cover template).
+- Art briefs for the AI-generated characters/backgrounds: `docs/gece/art/brief/`. Originals of replaced art: `docs/gece/orijinaller/`. Morning report: `docs/gece/RAPOR.md`.
+
 ## Loading art by path
 Runtime scripts load sprites by asset path (`"Assets/_Art/...png"`) through `GorselKatalogu.SpriteBul` / `TamSpriteBul`. In the Editor this uses `AssetDatabase`; in a player build it reads `Resources/GorselKatalogu.asset`, which `GorselKataloguGuncelleyici` refills before every build (or via menu `Oyun/Görsel Kataloğunu Güncelle`) from `_Art/Avatar`, `_Art/Bolum1`, `_Art/Bolum2`, `_Art/Leveller` and `Assets/volume-*.png`. Art in another folder needs that folder added to the updater.
 
 ## Known issues
+- Several night-work visuals were verified by tests or static previews only; see `docs/gece/RAPOR.md` ("Sabah gözle kontrol").
+- `Resources/Fonts/OyunFontu.asset` is a dynamic atlas; Unity rewrites it on every run (do not commit the diff).
 - Landscape-only orientation (2026-12-10) needs a device check: launch with the phone held upright; it must open and stay landscape.
 
 ## Player settings

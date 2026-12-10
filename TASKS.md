@@ -45,5 +45,5 @@ YAPILMAYACAK: yeni seviye, soru içeriği, ses/müzik dosyaları, oyun akışı 
 - [x] T12 [model: sonnet] Uzay görselleri
   T6'daki geçici gezegenleri SVG/Pillow ile üretilmiş stilize sprite'larla değiştir (bantlı Jüpiter, halkalı Satürn, kraterli Merkür/Mars, güneş parlaması) ve hafif yıldız alanı dokusu üret. Başarısızsa geçici olanlar kalsın.
 
-- [ ] T13 [model: sonnet] Entegrasyon
+- [x] T13 [model: sonnet] Entegrasyon
   Tüm testler, derleme, T1 koruma testi; PROGRESS ve docs/gece/RAPOR.md (görev durumu, kararlar, sabah gözle kontrol edilecekler, bilinen sorunlar). docs/ARCHITECTURE.md'yi güncelle.
