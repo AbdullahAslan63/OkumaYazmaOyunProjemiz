@@ -2,7 +2,7 @@
 Sıra önemlidir. Etiket yoksa model sonnet. `[ ]` yapılacak, `[x]` bitti, `[!]` bloke. Ortak kurallar: tools/gece/ITERATION_PROMPT.md, docs/gece/ART_RULES.md.
 YAPILMAYACAK: yeni seviye, soru içeriği, ses/müzik dosyaları, oyun akışı (karakter seç → seviye seç → açılış sahnesi).
 
-- [ ] T1 [model: sonnet] Koruma testleri
+- [x] T1 [model: sonnet] Koruma testleri
   Kabul: EditMode testi docs/gece/baseline.json ile karşılaştırır: build sahne listesi, LevelEkraniKurucu.ToplamSeviye (10), oynanabilir seviye sayısı (2), Build'de olmayan yeni sahne yok. Tüm sonraki commit'lerde `unity-run.sh all` geçmeli.
 
 - [ ] T2 [model: opus] Yıldız/ilerleme hatası
