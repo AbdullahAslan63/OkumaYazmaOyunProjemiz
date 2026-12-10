@@ -34,8 +34,10 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
 | | `GeriBildirimYoneticisi`, `OyunKarakteri`, `AvatarKutlama` | Tick/cross + particles; corner avatar reacting happy/sad |
 | | `DuraklatmaMenusu` | In-level pause (Ana Menü | Yeniden Başla | Devam) |
 | | `SonucButonSatiri`, `SonucButonlari` | Shared end/pause button row (single builder, fixed order); 0 stars hides Next and enlarges Retry |
-| | `LevelEkraniKurucu`, `SeviyeSecimEkrani` | Level select (10 planets, 3–10 locked "Yakında" placeholders; level 2 locked until level 1 has ≥1 star) |
-| | `GezegenSecimi`, `UzayAnimasyonu`, `UzaySpriteUretici` | Space theme of level select: drag/snap planet carousel, opening animation state machine (A→E, unscaled time), PNG sprites from `_Art/Leveller/Uzay` with code-drawn fallback + starfield layers |
+| | `LevelEkraniKurucu`, `SeviyeSecimEkrani` | Level select builder: sun + 10 planets, each a chapter (no cards). `HedefSahne(1/2)` still maps mini game 1/2 to its scene; mini game 2 stays locked until mini game 1 has ≥1 star |
+| | `UzayBolumleri`, `HarfRenkPaleti`, `BolumOdakGorunumu` | Chapter data (stop 0 = sun "Sesli Harfler", stop 1 = Mercury "AN-ET-İL", rest locked); WCAG ≥4.5 letter colours per body colour; zoomed-in layer (scattered letters + orbiting mini-game satellites) |
+| | `GezegenSecimi`, `UzayAnimasyonu`, `UzaySpriteUretici` | Space theme of level select: drag/snap carousel over stops (0 = sun), zoom-in/out focus (`OdagaGir/OdaktanCik`, `DonusOdakDurak` re-opens the chapter after a mini game), opening animation state machine (A→E, unscaled time), PNG sprites from `_Art/Leveller/Uzay` with code-drawn fallback + starfield layers |
+| | `SesYoneticisi` (space SFX) | `UzayYaklasSesiCal/UzayUzaklasSesiCal/HarfSacilmaSesiCal/UyduBelirSesiCal/KilitliSesiCal`; clips fall back to `Resources/Ses/Uzay/*.wav` (made by `tools/gece/ses-uret.py`, stdlib only) |
 | | `OyunFontu` | Single font (Nunito Bold TMP asset `Resources/Fonts/OyunFontu`); `Al/Uygula/Kontur` helpers. Never set `outlineWidth` directly |
 | | `OyunLogosu`, `YayliYazi` | Main-menu logo: emblem + gradient/outlined/shadowed TMP title bent on an arc |
 | | `AyarlarMenusu`, `SesAcKapaButonu` | Gear + settings panel (music toggle; state in `SesYoneticisi`, PlayerPrefs `SesKapali`) |

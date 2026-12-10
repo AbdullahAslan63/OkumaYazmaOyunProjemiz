@@ -6,8 +6,9 @@ using UnityEditor;
 #endif
 
 /// <summary>
-/// LevelEkranı UI'sini kurar: uzay arka planı (paralaks yıldızlar), güneş ve 10 gezegen (her biri bir seviye kartı),
-/// banner, geri/profil ve ayarlar. Animasyon/sürükleme GezegenSecimi'nde.
+/// LevelEkranı UI'sini kurar: uzay arka planı (paralaks yıldızlar), güneş + 10 gezegen (her biri bir bölüm; bkz. UzayBolumleri),
+/// bölümlere yakınlaşınca görünen harf/uydu katmanları (BolumOdakGorunumu), banner, geri/profil ve ayarlar.
+/// Animasyon/sürükleme/yakınlaşma GezegenSecimi'nde.
 /// Play'de stub sahneyi doldurur; Editor menüsü aynı kurucuyu kullanır.
 /// </summary>
 [DefaultExecutionOrder(-40)]
@@ -29,26 +30,25 @@ public class LevelEkraniKurucu : MonoBehaviour
     // Toplam seviye (gezegen) sayısı: 8 gezegen + 2 cüce gezegen; 3–10 kilitli placeholder
     private const int ToplamSeviye = 10;
 
-    private static readonly Color KartKrem = new Color(0.96f, 0.90f, 0.78f, 1f);
     private static readonly Color BannerMor = new Color(0.35f, 0.18f, 0.48f, 1f);
     private static readonly Color SariSecili = new Color(1f, 0.85f, 0.15f, 1f);
-    private static readonly Color YaziKahve = new Color(0.35f, 0.20f, 0.10f, 1f);
-    private static readonly Color YildizGri = new Color(0.55f, 0.55f, 0.55f, 0.7f);
     private static readonly Color KilitliKarartma = new Color(0.45f, 0.45f, 0.52f, 1f);
 
     // Güneşe yakınlık sırası (seviye 1 = en yakın): 8 gezegen + 2 cüce (Ceres kuşakta, Plüton en dışta).
     // Görseller: Assets/_Art/Leveller/Uzay (tools/gece/uzay-uret.py); dosya yoksa kodla çizilen geçici küreler.
     public static readonly string[] GezegenAdlari =
         { "Merkur", "Venus", "Dunya", "Mars", "Ceres", "Jupiter", "Saturn", "Uranus", "Neptun", "Pluton" };
-    private static readonly Color[] GezegenRenkleri =
+    public static readonly Color[] GezegenRenkleri =
     {
         new Color(0.70f, 0.67f, 0.64f), new Color(0.95f, 0.80f, 0.52f), new Color(0.30f, 0.58f, 0.95f),
         new Color(0.90f, 0.42f, 0.25f), new Color(0.62f, 0.60f, 0.58f), new Color(0.90f, 0.70f, 0.48f),
         new Color(0.95f, 0.84f, 0.58f), new Color(0.58f, 0.88f, 0.90f), new Color(0.32f, 0.46f, 0.95f),
         new Color(0.82f, 0.74f, 0.66f),
     };
-    private static readonly float[] GezegenCaplari = { 110f, 140f, 145f, 120f, 80f, 230f, 190f, 165f, 160f, 76f };
+    private static readonly float[] GezegenCaplari = { 220f, 250f, 255f, 225f, 150f, 400f, 330f, 290f, 280f, 140f };
     private const int HalkaliIndex = 6; // Satürn
+    private const float GunesCap = 480f;
+    private const float GunesParilti = 980f;
     // Konu adları (GAME_DESIGN): 1 Sepet, 2 Harf Seçme, 3–10 henüz yok
     private static readonly string[] KonuAdlari = { "Sepet", "Harf Seçme" };
     private const string YakindaKonu = "Yakında";
@@ -139,7 +139,13 @@ public class LevelEkraniKurucu : MonoBehaviour
             okYazi.color = new Color(0.35f, 0.18f, 0.35f, 1f);
             if (font != null) okYazi.font = font;
         }
-        geri.onClick.AddListener(secim.GeriDon);
+        GezegenSecimi gs = canvasRoot.GetComponentInChildren<GezegenSecimi>(true);
+        // Bölüme yakınlaşılmışken geri = uzaklaş; değilse önceki ekrana dön
+        geri.onClick.AddListener(() =>
+        {
+            if (gs != null && gs.OdaktaMi) gs.OdaktanCik();
+            else secim.GeriDon();
+        });
         TiklamaSesiEkle(geri.gameObject);
 
         // Banner
@@ -150,10 +156,12 @@ public class LevelEkraniKurucu : MonoBehaviour
         bannerRt.pivot = new Vector2(0.5f, 0.5f);
         bannerRt.anchoredPosition = new Vector2(0f, -90f);
         banner.color = BannerMor;
-        TextMeshProUGUI baslik = TmpOlustur(banner.transform, "BaslikYazi", "Seviye Seç", 48f, Vector2.zero, new Vector2(400f, 80f));
+        TextMeshProUGUI baslik = TmpOlustur(banner.transform, "BaslikYazi", "Bölüm Seç", 48f, Vector2.zero, new Vector2(400f, 80f));
         baslik.color = Color.white;
         baslik.fontStyle = FontStyles.Bold;
         if (font != null) baslik.font = font;
+        if (gs != null)
+            gs.baslikIstegi = metin => baslik.text = string.IsNullOrEmpty(metin) ? "Bölüm Seç" : metin;
 
         // Avatar kafasının sağında ayarlar (müzik aç/kapa)
         AyarlarMenusu.Kur(canvasRoot, new Vector2(230f, -90f));
@@ -219,25 +227,39 @@ public class LevelEkraniKurucu : MonoBehaviour
         gunesGo.transform.SetParent(icerik, false);
         RectTransform gunes = gunesGo.GetComponent<RectTransform>();
         gunes.anchoredPosition = new Vector2(0f, GezegenSecimi.GovdeY);
-        Image parilti = ImageOlustur(gunes, "GunesParilti", Vector2.zero, new Vector2(620f, 620f));
+        Image parilti = ImageOlustur(gunes, "GunesParilti", Vector2.zero, new Vector2(GunesParilti, GunesParilti));
         Sprite gunesParilti = UzaySpriteUretici.Dosya("gunes_parilti");
         parilti.sprite = gunesParilti != null ? gunesParilti : UzaySpriteUretici.Parilti();
         parilti.color = gunesParilti != null ? new Color(1f, 1f, 1f, 0.9f) : new Color(1f, 0.78f, 0.30f, 0.55f);
         parilti.raycastTarget = false;
-        Image gunesGovde = ImageOlustur(gunes, "GunesGovde", Vector2.zero, new Vector2(300f, 300f));
+        Image gunesGovde = ImageOlustur(gunes, "GunesGovde", Vector2.zero, new Vector2(GunesCap, GunesCap));
         Sprite gunesSprite = UzaySpriteUretici.Dosya("gunes");
         gunesGovde.sprite = gunesSprite != null ? gunesSprite : kure;
         gunesGovde.color = gunesSprite != null ? Color.white : new Color(1f, 0.82f, 0.25f, 1f);
         gunesGovde.raycastTarget = false;
 
+        // Güneş = 1. bölüm: dokunma alanı + gövde üstünde bölüm başlığı
+        Bolum gunesBolum = UzayBolumleri.Al(0);
+        Image gunesVurus = ImageOlustur(gunes, "DokunmaAlani", Vector2.zero, new Vector2(GunesCap, GunesCap));
+        gunesVurus.sprite = kure;
+        gunesVurus.color = new Color(1f, 1f, 1f, 0f);
+        Button gunesButon = gunesVurus.gameObject.AddComponent<Button>();
+        gunesButon.targetGraphic = gunesVurus;
+        gunesButon.transition = Selectable.Transition.None;
+        TiklamaSesiEkle(gunesButon.gameObject);
+        CanvasGroup gunesEtiket = EtiketOlustur(gunes, gunesBolum, 60f, new Vector2(GunesCap * 0.8f, 160f), 1);
+        gs.GunesAyarla(gunesButon, gunesEtiket, GunesCap);
+        gs.OdakEkle(0, BolumOdakGorunumu.Kur(alanRt, 0, gunesBolum, gs, yildizSprite, kilitSprite));
+
         // Seviye 1 açık; 2 ancak 1 tamamlanınca (≥1 yıldız) açılır; 3–10 placeholder kilitli
         for (int s = 1; s <= ToplamSeviye; s++)
         {
             int i = s - 1;
-            bool kilitli = KartKilitliMi(s);
-            string hedef = HedefSahne(s);
-            int yildizSayisi = hedef != null ? SeviyeIlerleme.YildizOku(s) : 0;
-            GezegenOlustur(icerik, gs, s, i, hedef, kilitli, yildizSayisi, kure, kilitSprite, yildizSprite, font);
+            Bolum bolum = UzayBolumleri.Al(s);
+            bool kilitli = !bolum.acik;
+            GezegenOlustur(icerik, gs, s, i, bolum, kilitli, kure, kilitSprite);
+            if (bolum.acik)
+                gs.OdakEkle(s, BolumOdakGorunumu.Kur(alanRt, s, bolum, gs, yildizSprite, kilitSprite));
         }
 
         katmanlar[0].color = new Color(1f, 1f, 1f, 0.7f);
@@ -245,22 +267,25 @@ public class LevelEkraniKurucu : MonoBehaviour
         return gs;
     }
 
-    /// <summary>Bir gezegen: dokunma alanı (Button) + gövde (küre, Satürn'de halka) + seviye kartı.</summary>
-    private static void GezegenOlustur(Transform icerik, GezegenSecimi gs, int seviyeNo, int i, string hedef,
-        bool kilitli, int yildizSayisi, Sprite kure, Sprite kilitSprite, Sprite yildizSprite, TMP_FontAsset font)
+    /// <summary>Bir gezegen = bir bölüm: dokunma alanı (Button) + gövde (küre, Satürn'de halka) + bölüm başlığı/kilit.</summary>
+    private static void GezegenOlustur(Transform icerik, GezegenSecimi gs, int seviyeNo, int i, Bolum bolum,
+        bool kilitli, Sprite kure, Sprite kilitSprite)
     {
-        // Kök: saydam, geniş dokunma alanı (gezegen + kart), komşularla çakışmaz (380 < Aralık)
+        float cap = GezegenCaplari[i % GezegenCaplari.Length];
+
+        // Kök: saydam dokunma alanı gövdeyi kapsar, komşularla çakışmaz (cap + 80 < Aralık)
         GameObject kok = new GameObject("Gezegen" + seviyeNo, typeof(RectTransform), typeof(Button));
         kok.transform.SetParent(icerik, false);
         RectTransform kokRt = kok.GetComponent<RectTransform>();
         kokRt.sizeDelta = Vector2.zero;
-        Image vurus = ImageOlustur(kok.transform, "DokunmaAlani", new Vector2(0f, -65f), new Vector2(380f, 520f));
+        Image vurus = ImageOlustur(kok.transform, "DokunmaAlani", new Vector2(0f, GezegenSecimi.GovdeY),
+            new Vector2(cap + 80f, cap + 80f));
         vurus.color = new Color(1f, 1f, 1f, 0f);
         Button buton = kok.GetComponent<Button>();
         buton.targetGraphic = vurus;
         buton.transition = Selectable.Transition.None;
-        buton.interactable = !kilitli;
-        if (!kilitli) TiklamaSesiEkle(kok);
+        // Kilitli gezegene de dokunulabilir: kilit sesi + sallanma (GezegenSecimi.DurakaDokun)
+        TiklamaSesiEkle(kok);
 
         // Gövde (ölçek animasyonu bu düğüme uygulanır)
         GameObject govdeGo = new GameObject("Govde", typeof(RectTransform));
@@ -268,7 +293,6 @@ public class LevelEkraniKurucu : MonoBehaviour
         RectTransform govde = govdeGo.GetComponent<RectTransform>();
         govde.anchoredPosition = new Vector2(0f, GezegenSecimi.GovdeY);
 
-        float cap = GezegenCaplari[i % GezegenCaplari.Length];
         string gezegenAdi = GezegenAdlari[i % GezegenAdlari.Length];
         // T12: stilize sprite varsa kendi renkleriyle (beyaz çarpan); yoksa tek renkli geçici küre
         Sprite gezegenSprite = UzaySpriteUretici.Gezegen(gezegenAdi);
@@ -287,29 +311,15 @@ public class LevelEkraniKurucu : MonoBehaviour
         kureImg.name = gezegenAdi;
         if (halkali) HalkaOlustur(govde, "HalkaOn", cap, halkaRenk, true);
 
-        // Kart: SEVİYE N, konu, yıldız ya da kilit
-        Image kart = ImageOlustur(kok.transform, "SeviyeKart" + seviyeNo, new Vector2(0f, -195f), new Vector2(340f, 180f));
-        kart.sprite = UzaySpriteUretici.YuvarlakKart();
-        kart.type = Image.Type.Sliced;
-        kart.color = KartKrem;
-        kart.raycastTarget = false;
-        CanvasGroup kartGrup = kart.gameObject.AddComponent<CanvasGroup>();
-        kartGrup.blocksRaycasts = false;
-
-        TextMeshProUGUI baslik = TmpOlustur(kart.transform, "KartBaslik", "SEVİYE " + seviyeNo, 40f,
-            new Vector2(0f, 50f), new Vector2(320f, 52f));
-        baslik.color = YaziKahve;
-        baslik.fontStyle = FontStyles.Bold;
-        if (font != null) baslik.font = font;
-
-        TextMeshProUGUI konu = TmpOlustur(kart.transform, "KartKonu", KonuAdi(seviyeNo), 30f,
-            new Vector2(0f, 4f), new Vector2(320f, 40f));
-        konu.color = YaziKahve;
-        if (font != null) konu.font = font;
-
+        CanvasGroup etiket;
         if (kilitli)
         {
-            Image kilitIkon = ImageOlustur(kart.transform, "KilitIkon", new Vector2(0f, -50f), new Vector2(56f, 64f));
+            // Henüz açılmamış bölüm: gövde üstünde küçük kilit
+            GameObject etGo = new GameObject("Etiket", typeof(RectTransform), typeof(CanvasGroup));
+            etGo.transform.SetParent(govde, false);
+            etiket = etGo.GetComponent<CanvasGroup>();
+            float k = cap * 0.28f;
+            Image kilitIkon = ImageOlustur(etGo.transform, "KilitIkon", Vector2.zero, new Vector2(k, k * 1.12f));
             if (kilitSprite != null)
             {
                 kilitIkon.sprite = kilitSprite;
@@ -324,25 +334,27 @@ public class LevelEkraniKurucu : MonoBehaviour
         }
         else
         {
-            GameObject yildizSatir = new GameObject("Yildizlar", typeof(RectTransform));
-            yildizSatir.transform.SetParent(kart.transform, false);
-            RectTransform ysRt = yildizSatir.GetComponent<RectTransform>();
-            ysRt.anchoredPosition = new Vector2(0f, -50f);
-            ysRt.sizeDelta = new Vector2(180f, 48f);
-            for (int y = 0; y < 3; y++)
-            {
-                Image yi = ImageOlustur(yildizSatir.transform, "Yildiz" + (y + 1), new Vector2(-54f + y * 54f, 0f), new Vector2(44f, 44f));
-                if (yildizSprite != null)
-                {
-                    yi.sprite = yildizSprite;
-                    yi.preserveAspect = true;
-                }
-                yi.color = y < yildizSayisi ? Color.white : YildizGri;
-                yi.raycastTarget = false;
-            }
+            etiket = EtiketOlustur(govde, bolum, Mathf.Clamp(cap * 0.16f, 28f, 60f), new Vector2(cap * 0.92f, cap * 0.5f), seviyeNo);
         }
 
-        gs.GezegenEkle(seviyeNo, hedef, kilitli, kokRt, govde, kartGrup, buton);
+        gs.GezegenEkle(seviyeNo, null, kilitli, kokRt, govde, etiket, buton, cap);
+    }
+
+    /// <summary>Gövde üstündeki bölüm başlığı: renk ve kontur, gövde rengine göre kontrastlı seçilir.</summary>
+    private static CanvasGroup EtiketOlustur(RectTransform govde, Bolum bolum, float punto, Vector2 kutu, int tohum)
+    {
+        GameObject go = new GameObject("Etiket", typeof(RectTransform), typeof(CanvasGroup));
+        go.transform.SetParent(govde, false);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.sizeDelta = kutu;
+        TextMeshProUGUI yazi = TmpOlustur(go.transform, "BolumBasligi", bolum.baslik ?? string.Empty, punto, Vector2.zero, kutu);
+        yazi.fontStyle = FontStyles.Bold;
+        yazi.textWrappingMode = TextWrappingModes.Normal;
+        yazi.enableAutoSizing = false;
+        HarfRenkPaleti.Takim renk = HarfRenkPaleti.Uret(bolum.govdeRengi, 1, tohum)[0];
+        yazi.color = renk.yuz;
+        OyunFontu.Kontur(yazi, 0.2f, renk.kontur);
+        return go.GetComponent<CanvasGroup>();
     }
 
     /// <summary>Satürn halkası: eğik elips; arka tam halka gövdenin arkasında, ön yarı (alt yarı) önünde.</summary>
@@ -460,7 +472,7 @@ public class LevelEkraniKurucu : MonoBehaviour
         return OyunFontu.Al();
     }
 
-    private static Image ImageOlustur(Transform parent, string ad, Vector2 pos, Vector2 size)
+    internal static Image ImageOlustur(Transform parent, string ad, Vector2 pos, Vector2 size)
     {
         GameObject go = new GameObject(ad, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         go.transform.SetParent(parent, false);
@@ -481,7 +493,7 @@ public class LevelEkraniKurucu : MonoBehaviour
         return go.GetComponent<Button>();
     }
 
-    private static TextMeshProUGUI TmpOlustur(
+    internal static TextMeshProUGUI TmpOlustur(
         Transform parent, string ad, string metin, float size, Vector2 pos, Vector2 kutu)
     {
         GameObject go = new GameObject(ad);
@@ -499,7 +511,7 @@ public class LevelEkraniKurucu : MonoBehaviour
         return tmp;
     }
 
-    private static void TiklamaSesiEkle(GameObject go)
+    internal static void TiklamaSesiEkle(GameObject go)
     {
         if (go.GetComponent<ButonTiklamaSesi>() == null)
             go.AddComponent<ButonTiklamaSesi>();

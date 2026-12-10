@@ -51,6 +51,13 @@ public class SesYoneticisi : MonoBehaviour
     // Oyun başı soru cümlesi ("Hangisinin baş harfi")
     public AudioClip soruPromptSesi;
 
+    [Header("Uzay geçişleri (boşsa Resources/Ses/Uzay'dan yüklenir)")]
+    public AudioClip uzayYaklasSesi;
+    public AudioClip uzayUzaklasSesi;
+    public AudioClip harfSacilmaSesi;
+    public AudioClip uyduBelirSesi;
+    public AudioClip kilitliSesi;
+
     [Header("Harf sesleri (soru çıkınca)")]
     // İsteğe bağlı; Inspector'dan harf adına göre doldurulur
     public AudioClip[] harfSesleri;
@@ -432,6 +439,43 @@ public class SesYoneticisi : MonoBehaviour
     public void DogruSesiCal()
     {
         EfektCal(dogruSes);
+    }
+
+    /// <summary>Bölüme yakınlaşma geçişi (whoosh + parıltı).</summary>
+    public void UzayYaklasSesiCal()
+    {
+        EfektCal(UzayClipi(ref uzayYaklasSesi, "uzay_yaklas"));
+    }
+
+    /// <summary>Bölümden uzaklaşma geçişi (alçalan whoosh).</summary>
+    public void UzayUzaklasSesiCal()
+    {
+        EfektCal(UzayClipi(ref uzayUzaklasSesi, "uzay_uzaklas"));
+    }
+
+    /// <summary>Harf/hecelerin gövdeye saçılması.</summary>
+    public void HarfSacilmaSesiCal()
+    {
+        EfektCal(UzayClipi(ref harfSacilmaSesi, "harf_sacilma"));
+    }
+
+    /// <summary>Mini oyun uydularının yörüngeye açılması.</summary>
+    public void UyduBelirSesiCal()
+    {
+        EfektCal(UzayClipi(ref uyduBelirSesi, "uydu_belir"));
+    }
+
+    /// <summary>Kilitli bölüm / yakında yuvası dokunuşu.</summary>
+    public void KilitliSesiCal()
+    {
+        EfektCal(UzayClipi(ref kilitliSesi, "kilitli"));
+    }
+
+    static AudioClip UzayClipi(ref AudioClip alan, string ad)
+    {
+        if (alan == null)
+            alan = Resources.Load<AudioClip>("Ses/Uzay/" + ad);
+        return alan;
     }
 
     /// <summary>Yanlış cevap sesi.</summary>
