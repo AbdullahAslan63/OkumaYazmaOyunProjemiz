@@ -28,7 +28,7 @@ YAPILMAYACAK: yeni seviye, soru içeriği, ses/müzik dosyaları, oyun akışı 
 - [x] T7 [model: sonnet] Sanat envanteri
   Tüm karakter varyantları, arka plan ve ikon dosyaları, boyutları, import ayarları (PPU, pivot, slice) → docs/gece/sanat_envanteri.md. Orijinalleri docs/gece/orijinaller/ altına kopyala (Assets dışında, aynı alt klasör yapısı).
 
-- [ ] T8 [model: sonnet] Karakter brief'leri + yerleştirme aracı
+- [x] T8 [model: sonnet] Karakter brief'leri + yerleştirme aracı
   a) docs/gece/art/brief/karakterler.md: her karakter ve her varyant için ART_RULES'a uygun, İngilizce, yapıştırılabilir düzenleme prompt'u ("aynı poz, aynı stil, aynı yüz; yalnızca kıyafet değişsin: ..."), hangi dosya referans yüklenecek, çıktı hangi adla kaydedilecek. Her karakter için kıyafet önerisi + gerekçe.
   b) tools/gece/art-install.py: docs/gece/art/gelen/ altındaki PNG'leri (orijinalle AYNI ad) doğrula: alfa var mı (yoksa beyaz/yeşil zemin anahtarlama seçeneği), boyut/en-boy uyumu. `--apply` ile Assets'teki aynı dosyanın üzerine yaz (.meta'ya dokunma; boyut farklıysa uyarı + import ayarı önerisi), önce/sonra kontak sayfası docs/gece/RAPOR/karakterler.png üret. Ayrıca doğru geometriyle ay-yıldız PNG'si üretip koordinata yerleştiren fonksiyon (hilal sağa açık, yıldız sağda).
   c) Aracı sahte test görselleriyle test et.

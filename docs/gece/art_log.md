@@ -1,3 +1,4 @@
 # Sanat üretim günlüğü
 
 - T6 (geçici uzay görselleri): dosya üretilmedi; çalışma anında kodla üretilir — `Assets/_Scripts/Ortak/UzaySpriteUretici.cs` (sol üstten aydınlatılmış beyaz küre 256², Satürn halkası, yörünge çizgisi, güneş parıltısı, 9-dilim yuvarlak kart, 3 katman 512² tekrarlanan yıldız dokusu, sabit tohum). Renk `Image.color` ile. Yakalama: docs/gece/capture/t6_level_A.png, t6_level_E_telefon.png. T12 bunları stilize sprite'larla değiştirecek.
+- T8 (karakter brief + yerleştirme aracı): görsel üretilmedi. `docs/gece/art/brief/karakterler.md` (4 karakter × normal/mutlu/üzgün + profil, İngilizce prompt'lar). Araç: `tools/gece/art-install.py` (doğrula/`--apply`/`--zemin`/`--ay-yildiz`, kontak sayfası `docs/gece/RAPOR/karakterler.png`); test: `tools/gece/.venv/bin/python tools/gece/test_art_install.py` (15 test, sahte görsellerle). Gerçek rakun_normal.png üzerinde ay-yıldız kuru koşusu gözle doğrulandı (hilal sağa açık, yıldız sağda).
