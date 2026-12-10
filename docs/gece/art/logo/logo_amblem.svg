@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <circle cx="256" cy="256" r="238" fill="#FFF1B8" stroke="#6B3E1E" stroke-width="16"/>
+  <!-- kitap kapağı -->
+  <path d="M256,246 C220,222 144,220 82,244 L82,424 C144,404 220,406 256,430 C292,406 368,404 430,424 L430,244 C368,220 292,222 256,246 Z"
+        fill="#2E6FD8" stroke="#6B3E1E" stroke-width="10" stroke-linejoin="round"/>
+  <!-- sayfalar -->
+  <g><path d="M256,232 C220,208 150,206 96,228 L96,398 C150,378 220,380 256,404 Z" fill="#FFFFFF" stroke="#6B3E1E" stroke-width="10" stroke-linejoin="round"/><path d="M122,262 C165,248 205,252 236,268" fill="none" stroke="#9DB4D8" stroke-width="9" stroke-linecap="round"/><path d="M122,302 C165,288 205,292 236,308" fill="none" stroke="#9DB4D8" stroke-width="9" stroke-linecap="round"/><path d="M122,342 C165,328 205,332 236,348" fill="none" stroke="#9DB4D8" stroke-width="9" stroke-linecap="round"/></g>
+  <g transform="translate(512,0) scale(-1,1)"><path d="M256,232 C220,208 150,206 96,228 L96,398 C150,378 220,380 256,404 Z" fill="#FFFFFF" stroke="#6B3E1E" stroke-width="10" stroke-linejoin="round"/><path d="M122,262 C165,248 205,252 236,268" fill="none" stroke="#9DB4D8" stroke-width="9" stroke-linecap="round"/><path d="M122,302 C165,288 205,292 236,308" fill="none" stroke="#9DB4D8" stroke-width="9" stroke-linecap="round"/><path d="M122,342 C165,328 205,332 236,348" fill="none" stroke="#9DB4D8" stroke-width="9" stroke-linecap="round"/></g>
+  <line x1="256" y1="232" x2="256" y2="404" stroke="#6B3E1E" stroke-width="8" stroke-linecap="round"/>
+  <path d="M96,404 C150,384 220,386 256,410 C292,386 362,384 416,404" fill="none" stroke="#1F4FA3" stroke-width="8" stroke-linecap="round"/>
+  
+  <g transform="translate(372,352) rotate(-45)" stroke="#6B3E1E" stroke-width="7" stroke-linejoin="round">
+    <polygon points="-112,0 -70,-19 -70,19" fill="#F3D2A2"/>
+    <polygon points="-112,0 -96,-7 -96,7" fill="#444444"/>
+    <rect x="-70" y="-19" width="140" height="38" fill="#F5B800"/>
+    <rect x="-70" y="-5" width="140" height="10" fill="#D99A00" stroke="none"/>
+    <rect x="70" y="-19" width="14" height="38" fill="#B8BCC4"/>
+    <path d="M84,-19 L106,-19 A19,19 0 0 1 106,19 L84,19 Z" fill="#E86A8A"/>
+  </g>
+  
+  <mask id="hilalMaske" maskUnits="userSpaceOnUse" x="192.0" y="84.0" width="88.0" height="88.0">
+    <rect x="192.0" y="84.0" width="88.0" height="88.0" fill="black"/>
+    <circle cx="236.0" cy="128.0" r="44.0" fill="white"/>
+    <circle cx="247.0" cy="128.0" r="35.2" fill="black"/>
+  </mask>
+  <g id="ayYildiz">
+    <rect x="192.0" y="84.0" width="88.0" height="88.0" fill="#E30A17" mask="url(#hilalMaske)"/>
+    <polygon points="277.80,106.00 282.74,121.20 298.72,121.20 285.79,130.60 290.73,145.80 277.80,136.40 264.87,145.80 269.81,130.60 256.88,121.20 272.86,121.20" fill="#E30A17"/>
+  </g>
+</svg>

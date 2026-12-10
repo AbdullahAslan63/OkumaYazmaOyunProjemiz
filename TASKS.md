@@ -36,7 +36,7 @@ YAPILMAYACAK: yeni seviye, soru içeriği, ses/müzik dosyaları, oyun akışı 
 - [x] T9 [model: sonnet] Arka plan brief'leri
   Ana menü sınıfı (Türk bayrağı detaylı, gerçek sınıf havası), Seviye 1 Dörtyol narenciye bahçesi, Seviye 2 İlk Kurşun Müzesi (WebSearch ile doğrulanabilir mimari özellikleri topla, uydurma; kaynak linkleri brief'e). Her biri için: oran/çözünürlük (mevcut arka planlardan), UI güvenli alan haritası, mevcut arka planı stil referansı olarak kullanma talimatı, İngilizce hazır prompt. Yerleştirme aracı arka planları da desteklesin. Seviye kapaklarını şablonla (ekran görüntüsü + koyu mor-gri panel "SEVİYE N" + konu) yeniden üretecek script yaz (arka planlar gelince tek komut).
 
-- [ ] T10 [model: sonnet] Logo
+- [x] T10 [model: sonnet] Logo
   Metin "Okuma Yazma Oyunu" TMP ile (OyunFontu, gradyan/dış çizgi/gölge, hafif yay) ana menüde kurulsun; yanına SVG ile kodla çizilmiş sade düz amblem (açık kitap + kalem + küçük ay-yıldız) rsvg-convert ile PNG'ye çevrilip ana menüye yerleştirilsin. Oyun adını DEĞİŞTİRME. Yeni PNG'yi GorselKatalogu güncelleyicisinin taradığı bir klasöre koy.
 
 - [ ] T11 [model: sonnet] İkon seti

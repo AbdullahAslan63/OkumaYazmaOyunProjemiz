@@ -52,17 +52,6 @@ public class AvatarSahneKurucu : MonoBehaviour
     private static Sprite yuvarlakKareSprite;
     private static Sprite hapSprite;
 
-    // Başlık harfleri: kırmızı, turuncu, altın, yeşil, mavi, mor
-    static readonly Color[] HarfRenkleri =
-    {
-        new Color(0.90f, 0.22f, 0.24f, 1f),
-        new Color(0.95f, 0.48f, 0.12f, 1f),
-        new Color(0.95f, 0.75f, 0.12f, 1f),
-        new Color(0.18f, 0.62f, 0.34f, 1f),
-        new Color(0.18f, 0.42f, 0.88f, 1f),
-        new Color(0.52f, 0.26f, 0.76f, 1f)
-    };
-
     static readonly Color SariOyna = new Color(1f, 0.85f, 0.15f, 1f);
     static readonly Color KremCikis = new Color(0.96f, 0.90f, 0.78f, 1f);
     static readonly Color YaziKahve = new Color(0.35f, 0.20f, 0.10f, 1f);
@@ -298,86 +287,10 @@ public class AvatarSahneKurucu : MonoBehaviour
         AyarlarMenusu.Kur(canvas, new Vector2(100f, -90f));
     }
 
-    /// <summary>Üst ortada her harfi ayrı renkli başlık.</summary>
+    /// <summary>Üst ortada logo: amblem + "Okuma Yazma Oyunu" yazısı (Ortak/OyunLogosu).</summary>
     static void BaslikKur(Transform canvas)
     {
-        GameObject kok = new GameObject("OyunBasligi", typeof(RectTransform));
-        kok.transform.SetParent(canvas, false);
-        RectTransform rt = kok.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 1f);
-        rt.anchorMax = new Vector2(0.5f, 1f);
-        rt.pivot = new Vector2(0.5f, 1f);
-        rt.anchoredPosition = new Vector2(0f, -28f);
-        rt.sizeDelta = new Vector2(1500f, 120f);
-
-        HorizontalLayoutGroup lay = kok.AddComponent<HorizontalLayoutGroup>();
-        lay.childAlignment = TextAnchor.MiddleCenter;
-        lay.spacing = 2f;
-        // Harf genişliklerini LayoutElement belirlesin (false iken her harf 100 px kalıp aralık çok açılıyordu)
-        lay.childControlWidth = true;
-        lay.childControlHeight = true;
-        lay.childForceExpandWidth = false;
-        lay.childForceExpandHeight = true;
-
-        TMP_FontAsset font = SoruFontuYukle();
-        const string yazi = "Okuma Yazma Oyunu";
-        int renkIndex = 0;
-        for (int i = 0; i < yazi.Length; i++)
-        {
-            char harf = yazi[i];
-            bool bosluk = harf == ' ';
-            Color renk = bosluk ? Color.clear : HarfRenkleri[renkIndex % HarfRenkleri.Length];
-            if (!bosluk)
-                renkIndex++;
-
-            GameObject harfGo = new GameObject(bosluk ? "Bosluk" : harf.ToString(), typeof(RectTransform));
-            harfGo.transform.SetParent(kok.transform, false);
-            LayoutElement le = harfGo.AddComponent<LayoutElement>();
-            le.preferredWidth = bosluk ? 28f : 72f;
-            le.preferredHeight = 110f;
-
-            if (bosluk)
-                continue;
-
-            if (font != null)
-                HarfTmpEkle(harfGo.transform, harf, renk, font);
-            else
-                HarfGolgeli(TextEkle(harfGo.transform, harf.ToString(), 72, renk).gameObject);
-        }
-    }
-
-    /// <summary>Kahverengi düşen gölge; yazının okunması için.</summary>
-    static void HarfGolgeli(GameObject yazi)
-    {
-        Shadow golge = yazi.AddComponent<Shadow>();
-        golge.effectColor = new Color(YaziKahve.r, YaziKahve.g, YaziKahve.b, 0.8f);
-        golge.effectDistance = new Vector2(3f, -3f);
-        golge.useGraphicAlpha = true;
-    }
-
-    /// <summary>Tek başlık harfi.</summary>
-    static void HarfTmpEkle(Transform parent, char harf, Color renk, TMP_FontAsset font)
-    {
-        GameObject go = new GameObject("Yazi", typeof(RectTransform));
-        go.transform.SetParent(parent, false);
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.offsetMin = Vector2.zero;
-        rt.offsetMax = Vector2.zero;
-
-        TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
-        tmp.text = harf.ToString();
-        tmp.font = font;
-        tmp.fontSize = 78f;
-        tmp.fontStyle = FontStyles.Bold;
-        tmp.color = renk;
-        tmp.alignment = TextAlignmentOptions.Center;
-        tmp.overflowMode = TextOverflowModes.Overflow;
-        tmp.raycastTarget = false;
-        // Karmaşık arka planda (açık renk harfler) okunabilirlik için koyu kahve dış çizgi
-        OyunFontu.Kontur(tmp, 0.22f, new Color32(80, 45, 20, 255));
-        HarfGolgeli(go);
+        OyunLogosu.Kur(canvas);
     }
 
     /// <summary>BAŞLA ve Çıkış. Asıl yer MenuyuKaraktereHizala ile yazılır.</summary>
