@@ -39,7 +39,7 @@ YAPILMAYACAK: yeni seviye, soru içeriği, ses/müzik dosyaları, oyun akışı 
 - [x] T10 [model: sonnet] Logo
   Metin "Okuma Yazma Oyunu" TMP ile (OyunFontu, gradyan/dış çizgi/gölge, hafif yay) ana menüde kurulsun; yanına SVG ile kodla çizilmiş sade düz amblem (açık kitap + kalem + küçük ay-yıldız) rsvg-convert ile PNG'ye çevrilip ana menüye yerleştirilsin. Oyun adını DEĞİŞTİRME. Yeni PNG'yi GorselKatalogu güncelleyicisinin taradığı bir klasöre koy.
 
-- [ ] T11 [model: sonnet] İkon seti
+- [x] T11 [model: sonnet] İkon seti
   T4 envanterine göre tutarsızsa tek stilde SVG çiz (ev, yeniden başla, sonraki, ayarlar, ses açık/kapalı, kapat, yıldız dolu/boş, kilit), PNG'ye çevir, mevcut ikonlarla AYNI dosya adı ve boyutta yerleştir. Tutarlıysa dokunma, nedenini yaz.
 
 - [ ] T12 [model: sonnet] Uzay görselleri

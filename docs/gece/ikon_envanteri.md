@@ -41,3 +41,14 @@
 ## D. T11'e öneri
 
 Tutarsızlık var (madde 1–3): yeniden başla, devam/sonraki, ev, ayarlar, ses açık/kapalı, kapat, yıldız dolu/boş, kilit tek stilde çizilmeli. Dosya adı ve boyutlar korunmalı; `Tekrar_Dene_Mavi` ve `Turuncu` aynı biçime getirilmeli. Ev ve duraklat/devam kodla çizilen sprite'lar PNG'ye taşınabilir ancak yeni dosya adıyla (kurucular şu an prosedürel kullanıyor).
+
+## E. T11 kararı (uygulandı)
+
+Araç: `tools/gece/ikon-uret.py` (Pillow ton kaydırma + SVG→rsvg-convert). Test: `IkonSetiTesti.cs` (5 test). Önizleme: `docs/gece/capture/t11_onizleme.png`. Orijinaller `docs/gece/orijinaller/` altında duruyor (T7).
+
+**Değiştirildi (aynı ad, aynı boyut, .meta'ya dokunulmadı):**
+- `Tekrar_Dene_Mavi.png` (Bolum2/UI + Resources/UI kopyası): Turuncu ikonun tonu maviye kaydırıldı; böylece biçim (daire), ok metaforu (geri-dön) ve dış çizgi Turuncu ile birebir aynı, yalnızca renk farklı (madde C1 çözüldü). SVG ile sıfırdan çizmek mevcut parlak çizgi film kalitesinin altında kalacağı için bilinçli olarak türetildi.
+- `volume-on.png` / `volume-off.png` (192²): düz siyah ince çizgi yerine krem dolgu + koyu kahve dış çizgi (referans ok/yeniden başla ikonlarının dili); kapalıda kırmızı çarpı. Sarı düğme üstünde okunur (madde C2, C6 çözüldü).
+
+**Dokunulmadı (neden):** `Tekrar_Dene_Turuncu` (referans), `ui_icon_sag_ok`, `kilit_sari`, `Dogru_Yildiz`, `correct_check`, `wrong_x`: hepsi aynı parlak çizgi film stilinde, tutarlı; yeniden çizim kaliteyi düşürürdü. Kodla çizilen ev, dişli, duraklat, devam: düz krem/beyaz glif, renkli düğme üstünde; dosyaları yok, yeni dosya + kod değişikliği (kurucular) görsel doğrulama olmadan risk (T4/T5 testleri bu sprite'lara bağlı) → bırakıldı. Boş yıldız ve kapat ikonu: kodda yok (boş yıldız `Dogru_Yildiz` gri tonlanarak gösteriliyor), eklenmedi.
+**Açık kalan (sabah gözle):** sağ ok/kilit ile yeni ses ikonu yan yana duruşu; ev/dişli/duraklat düz glifleri parlak ikonlara göre sade kalıyor (madde C3 kısmen açık: bitişte ok PNG, duraklatmada beyaz üçgen).
