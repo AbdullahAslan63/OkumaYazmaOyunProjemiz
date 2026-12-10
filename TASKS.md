@@ -25,7 +25,7 @@ YAPILMAYACAK: yeni seviye, soru içeriği, ses/müzik dosyaları, oyun akışı 
   Kodla üretilen geçici gezegenler (gradyanlı daire sprite, Satürn halkası, ortada güneş). Sıra güneşe yakınlığa göre: seviye 1 en yakın. Gezegen sayısı = 10 (ToplamSeviye; 8 gezegen + 2 cüce, kararı PROGRESS'e yaz). Animasyon: (A) yörüngede dönüş ~1.5 sn → (B) düz sıraya dağılma ~1.5 sn → (C) en uzak gezegene zum ~1 sn → (D) hızlı kayarak ilk gezegene dönüş ~1.5 sn → (E) etkileşimli: yatay sürükleme + yakalama. Dokunuşla animasyon atlanır (doğrudan E). Kartlarda "SEVİYE N", konu adı, yıldız, kilit durumu; gezegene dokunmak seviyeyi açar. "Level" değil "Seviye"; sesli buton yok; yeni paket yok; mobil için hafif (parçacık sistemi yok, sprite/shader), unscaled time. Arka plan: 2-3 katmanlı hafif paralaks yıldız alanı.
   Kabul: animasyon durum makinesi testi, gezegen/seviye eşleşme testi, E durumunda tıklama testi.
 
-- [ ] T7 [model: sonnet] Sanat envanteri
+- [x] T7 [model: sonnet] Sanat envanteri
   Tüm karakter varyantları, arka plan ve ikon dosyaları, boyutları, import ayarları (PPU, pivot, slice) → docs/gece/sanat_envanteri.md. Orijinalleri docs/gece/orijinaller/ altına kopyala (Assets dışında, aynı alt klasör yapısı).
 
 - [ ] T8 [model: sonnet] Karakter brief'leri + yerleştirme aracı
