@@ -6,7 +6,8 @@ using UnityEditor;
 #endif
 
 /// <summary>
-/// LevelEkranı UI taslağını kurar (arka plan, banner, 10 kart, noktalar).
+/// LevelEkranı UI'sini kurar: uzay arka planı (paralaks yıldızlar), güneş ve 10 gezegen (her biri bir seviye kartı),
+/// banner, geri/profil ve ayarlar. Animasyon/sürükleme GezegenSecimi'nde.
 /// Play'de stub sahneyi doldurur; Editor menüsü aynı kurucuyu kullanır.
 /// </summary>
 [DefaultExecutionOrder(-40)]
@@ -25,20 +26,32 @@ public class LevelEkraniKurucu : MonoBehaviour
     public const string VolumeAcikYol = "Assets/volume-on.png";
     public const string VolumeKapaliYol = "Assets/volume-off.png";
 
-    // Toplam seviye kartı (3–10 kilitli placeholder)
+    // Toplam seviye (gezegen) sayısı: 8 gezegen + 2 cüce gezegen; 3–10 kilitli placeholder
     private const int ToplamSeviye = 10;
-    // Kartlar arası yatay mesafe
-    private const float KartAralik = 480f;
-    // Bir sayfada görünen kart sayısı (nokta hesabı)
-    private const int SayfaKartSayisi = 3;
 
     private static readonly Color KartKrem = new Color(0.96f, 0.90f, 0.78f, 1f);
-    private static readonly Color KartCerceve = new Color(0.45f, 0.28f, 0.14f, 1f);
     private static readonly Color BannerMor = new Color(0.35f, 0.18f, 0.48f, 1f);
-    private static readonly Color KilitMor = new Color(0.42f, 0.22f, 0.55f, 1f);
     private static readonly Color SariSecili = new Color(1f, 0.85f, 0.15f, 1f);
     private static readonly Color YaziKahve = new Color(0.35f, 0.20f, 0.10f, 1f);
     private static readonly Color YildizGri = new Color(0.55f, 0.55f, 0.55f, 0.7f);
+    private static readonly Color KilitliKarartma = new Color(0.45f, 0.45f, 0.52f, 1f);
+
+    // Güneşe yakınlık sırası (seviye 1 = en yakın): 8 gezegen + 2 cüce (Ceres kuşakta, Plüton en dışta).
+    // Geçici kodla çizim; T12 stilize sprite'larla değiştirecek.
+    public static readonly string[] GezegenAdlari =
+        { "Merkur", "Venus", "Dunya", "Mars", "Ceres", "Jupiter", "Saturn", "Uranus", "Neptun", "Pluton" };
+    private static readonly Color[] GezegenRenkleri =
+    {
+        new Color(0.70f, 0.67f, 0.64f), new Color(0.95f, 0.80f, 0.52f), new Color(0.30f, 0.58f, 0.95f),
+        new Color(0.90f, 0.42f, 0.25f), new Color(0.62f, 0.60f, 0.58f), new Color(0.90f, 0.70f, 0.48f),
+        new Color(0.95f, 0.84f, 0.58f), new Color(0.58f, 0.88f, 0.90f), new Color(0.32f, 0.46f, 0.95f),
+        new Color(0.82f, 0.74f, 0.66f),
+    };
+    private static readonly float[] GezegenCaplari = { 110f, 140f, 145f, 120f, 80f, 230f, 190f, 165f, 160f, 76f };
+    private const int HalkaliIndex = 6; // Satürn
+    // Konu adları (GAME_DESIGN): 1 Sepet, 2 Harf Seçme, 3–10 henüz yok
+    private static readonly string[] KonuAdlari = { "Sepet", "Harf Seçme" };
+    private const string YakindaKonu = "Yakında";
 
     // Play'de bir kez kurulsun
     [System.NonSerialized] public bool kuruldu;
@@ -85,9 +98,6 @@ public class LevelEkraniKurucu : MonoBehaviour
             secim = canvasRoot.gameObject.AddComponent<SeviyeSecimEkrani>();
         secim.geriSahneAdi = "AvatarOlusturmaEkrani";
 
-        Sprite arkaSprite = SpriteYukle(ArkaplanYol);
-        Sprite kapak1 = SpriteYukle(Kapak1Yol);
-        Sprite kapak2 = SpriteYukle(Kapak2Yol);
         // Hazır PNG asset (kodla çizilmez)
         Sprite kilitSprite = KilitSpriteDosyadanYukle();
         Sprite yildiz = SpriteYukle(YildizYol);
@@ -95,20 +105,14 @@ public class LevelEkraniKurucu : MonoBehaviour
         Sprite profilSprite = SeciliProfilSpriteYukle();
         TMP_FontAsset font = FontYukle();
 
-        // Arka plan
-        Image arka = ImageOlustur(canvasRoot, "Arkaplan", Vector2.zero, Vector2.zero);
-        RectTransform arkaRt = arka.rectTransform;
-        arkaRt.anchorMin = Vector2.zero;
-        arkaRt.anchorMax = Vector2.one;
-        arkaRt.offsetMin = Vector2.zero;
-        arkaRt.offsetMax = Vector2.zero;
-        if (arkaSprite != null)
-        {
-            arka.sprite = arkaSprite;
-            arka.preserveAspect = false;
-        }
-        arka.color = new Color(0.75f, 0.75f, 0.8f, 1f);
-        arka.raycastTarget = false;
+        // Arka plan: koyu uzay gradyanı + 3 katman paralaks yıldız (tekrarlanan doku, parçacık yok)
+        RawImageOlustur(canvasRoot, "Arkaplan", UzaySpriteUretici.ArkaGradyan());
+        RawImage[] katmanlar = new RawImage[3];
+        for (int k = 0; k < katmanlar.Length; k++)
+            katmanlar[k] = RawImageOlustur(canvasRoot, "YildizKatmani" + (k + 1), UzaySpriteUretici.YildizKatmani(k));
+
+        // Uzay alanı: tam ekran sürükleme/atlama yüzeyi + kamera ile kayan içerik
+        UzayKur(canvasRoot, katmanlar, kilitSprite, yildiz, font, secim);
 
         // Geri butonu (ana menü / avatar seçime dönüş — profil kafası)
         Button geri = ButonOlustur(canvasRoot, "GeriButon", new Vector2(100f, -90f), new Vector2(96f, 96f));
@@ -148,168 +152,154 @@ public class LevelEkraniKurucu : MonoBehaviour
         baslik.fontStyle = FontStyles.Bold;
         if (font != null) baslik.font = font;
 
-        // Yatay kaydırılabilir kart alanı
-        GameObject scrollGo = new GameObject("KartScroll", typeof(RectTransform), typeof(ScrollRect));
-        scrollGo.transform.SetParent(canvasRoot, false);
-        RectTransform scrollRt = scrollGo.GetComponent<RectTransform>();
-        scrollRt.anchorMin = new Vector2(0.5f, 0.5f);
-        scrollRt.anchorMax = new Vector2(0.5f, 0.5f);
-        scrollRt.anchoredPosition = new Vector2(0f, -20f);
-        scrollRt.sizeDelta = new Vector2(1600f, 620f);
-
-        // Image: kaydırma raycast + RectMask2D
-        GameObject viewport = new GameObject("Viewport", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(RectMask2D));
-        viewport.transform.SetParent(scrollGo.transform, false);
-        RectTransform viewRt = viewport.GetComponent<RectTransform>();
-        viewRt.anchorMin = Vector2.zero;
-        viewRt.anchorMax = Vector2.one;
-        viewRt.offsetMin = Vector2.zero;
-        viewRt.offsetMax = Vector2.zero;
-        Image viewImg = viewport.GetComponent<Image>();
-        viewImg.color = new Color(1f, 1f, 1f, 0f);
-        viewImg.raycastTarget = true;
-
-        GameObject kartSatiri = new GameObject("KartSatiri", typeof(RectTransform));
-        kartSatiri.transform.SetParent(viewport.transform, false);
-        RectTransform satirRt = kartSatiri.GetComponent<RectTransform>();
-        satirRt.anchorMin = new Vector2(0f, 0.5f);
-        satirRt.anchorMax = new Vector2(0f, 0.5f);
-        satirRt.pivot = new Vector2(0f, 0.5f);
-        satirRt.anchoredPosition = Vector2.zero;
-        // İçerik genişliği: kart sayısı × aralık
-        satirRt.sizeDelta = new Vector2((ToplamSeviye - 1) * KartAralik + 420f, 620f);
-
-        ScrollRect scroll = scrollGo.GetComponent<ScrollRect>();
-        scroll.horizontal = true;
-        scroll.vertical = false;
-        scroll.movementType = ScrollRect.MovementType.Elastic;
-        scroll.inertia = true;
-        scroll.decelerationRate = 0.135f;
-        scroll.scrollSensitivity = 40f;
-        scroll.viewport = viewRt;
-        scroll.content = satirRt;
-
-        // Seviye 1 açık; 2 ancak 1 tamamlanınca (≥1 yıldız) açılır; 3–10 placeholder kilitli
-        for (int s = 1; s <= ToplamSeviye; s++)
-        {
-            float x = (s - 1) * KartAralik;
-            bool kilitli = KartKilitliMi(s);
-            bool secili = s == 2;
-            Vector2 boyut = secili ? new Vector2(420f, 560f) : new Vector2(380f, 520f);
-            float y = secili ? 10f : 0f;
-            Sprite kapak = null;
-            string hedef = null;
-            int yildizSayisi = 0;
-            if (s == 1)
-            {
-                kapak = kapak1;
-                hedef = "SepetOyunu";
-                yildizSayisi = SeviyeIlerleme.YildizOku(1);
-            }
-            else if (s == 2)
-            {
-                kapak = kapak2;
-                hedef = "HarfSecmeOyunu";
-                yildizSayisi = SeviyeIlerleme.YildizOku(2);
-            }
-
-            KartOlustur(
-                kartSatiri.transform,
-                "SeviyeKart" + s,
-                new Vector2(x + boyut.x * 0.5f, y),
-                boyut,
-                kapak,
-                kilitSprite,
-                yildiz,
-                font,
-                "Seviye " + s,
-                yildizSayisi,
-                secili,
-                kilitli,
-                secim,
-                hedef);
-        }
-
-        // İlk kartlar solda görünsün
-        scroll.horizontalNormalizedPosition = 0f;
-
-        // Sayfa noktaları (her sayfada 3 kart)
-        int sayfaSayisi = Mathf.CeilToInt(ToplamSeviye / (float)SayfaKartSayisi);
-        GameObject noktalar = new GameObject("SayfaNoktalari", typeof(RectTransform));
-        noktalar.transform.SetParent(canvasRoot, false);
-        RectTransform noktaRt = noktalar.GetComponent<RectTransform>();
-        noktaRt.anchorMin = new Vector2(0.5f, 0f);
-        noktaRt.anchorMax = new Vector2(0.5f, 0f);
-        noktaRt.pivot = new Vector2(0.5f, 0.5f);
-        noktaRt.anchoredPosition = new Vector2(0f, 70f);
-        noktaRt.sizeDelta = new Vector2(sayfaSayisi * 40f + 40f, 40f);
-        float noktaBaslangic = -((sayfaSayisi - 1) * 40f) * 0.5f;
-        for (int i = 0; i < sayfaSayisi; i++)
-        {
-            Image nokta = ImageOlustur(noktalar.transform, "Nokta" + (i + 1), new Vector2(noktaBaslangic + i * 40f, 0f), new Vector2(22f, 22f));
-            nokta.color = i == 0 ? SariSecili : new Color(0.75f, 0.75f, 0.75f, 1f);
-            nokta.raycastTarget = false;
-        }
-
         // Avatar kafasının sağında ayarlar (müzik aç/kapa)
         AyarlarMenusu.Kur(canvasRoot, new Vector2(230f, -90f));
     }
 
-    private static void KartOlustur(
-        Transform parent,
-        string ad,
-        Vector2 pos,
-        Vector2 size,
-        Sprite kapak,
-        Sprite kilitSprite,
-        Sprite yildizSprite,
-        TMP_FontAsset font,
-        string baslikMetin,
-        int yildizSayisi,
-        bool secili,
-        bool kilitli,
-        SeviyeSecimEkrani secim,
-        string hedefSahne)
+    /// <summary>Hedef sahne: yalnızca 1 ve 2 oynanabilir (KorumaTesti `hedef = "..."` atamalarını sayar).</summary>
+    public static string HedefSahne(int seviyeNo)
     {
-        GameObject kart = new GameObject(ad, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-        kart.transform.SetParent(parent, false);
-        RectTransform rt = kart.GetComponent<RectTransform>();
-        // Content sol kenarına göre konum (ScrollRect merkez offset'ini önler)
-        rt.anchorMin = new Vector2(0f, 0.5f);
-        rt.anchorMax = new Vector2(0f, 0.5f);
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = pos;
-        rt.sizeDelta = size;
+        string hedef = null;
+        if (seviyeNo == 1)
+            hedef = "SepetOyunu";
+        else if (seviyeNo == 2)
+            hedef = "HarfSecmeOyunu";
+        return hedef;
+    }
 
-        Image kartImg = kart.GetComponent<Image>();
-        kartImg.color = KartKrem;
+    /// <summary>Seviyenin konu adı (kartta "SEVİYE N" altında).</summary>
+    public static string KonuAdi(int seviyeNo)
+    {
+        return seviyeNo >= 1 && seviyeNo <= KonuAdlari.Length ? KonuAdlari[seviyeNo - 1] : YakindaKonu;
+    }
 
-        Outline cerceve = kart.AddComponent<Outline>();
-        cerceve.effectColor = secili ? SariSecili : KartCerceve;
-        cerceve.effectDistance = secili ? new Vector2(8f, -8f) : new Vector2(4f, -4f);
+    /// <summary>Uzay alanını, güneşi, yörüngeleri ve 10 gezegeni (kartlarıyla) kurar.</summary>
+    private static GezegenSecimi UzayKur(Transform canvasRoot, RawImage[] katmanlar, Sprite kilitSprite,
+        Sprite yildizSprite, TMP_FontAsset font, SeviyeSecimEkrani secim)
+    {
+        // Tam ekran saydam yüzey: animasyonda dokunuş = atla, etkileşimde yatay sürükleme
+        Image alanImg = ImageOlustur(canvasRoot, "UzayAlani", Vector2.zero, Vector2.zero);
+        RectTransform alanRt = alanImg.rectTransform;
+        alanRt.anchorMin = Vector2.zero;
+        alanRt.anchorMax = Vector2.one;
+        alanRt.offsetMin = Vector2.zero;
+        alanRt.offsetMax = Vector2.zero;
+        alanImg.color = new Color(1f, 1f, 1f, 0f);
+        alanImg.raycastTarget = true;
+        GezegenSecimi gs = alanImg.gameObject.AddComponent<GezegenSecimi>();
+        gs.seviyeAcIstegi = secim.SeviyeAc;
 
-        if (secili)
+        // Kamera ile kayan/ölçeklenen dünya (ekran merkezine bağlı)
+        GameObject icerikGo = new GameObject("UzayIcerik", typeof(RectTransform), typeof(CanvasGroup));
+        icerikGo.transform.SetParent(alanRt, false);
+        RectTransform icerik = icerikGo.GetComponent<RectTransform>();
+        icerik.sizeDelta = Vector2.zero;
+        CanvasGroup icerikGrubu = icerikGo.GetComponent<CanvasGroup>();
+
+        Sprite kure = UzaySpriteUretici.Kure();
+
+        // Yörünge çizgileri (güneş merkezli elipsler)
+        GameObject yorKok = new GameObject("Yorungeler", typeof(RectTransform));
+        yorKok.transform.SetParent(icerik, false);
+        for (int i = 0; i < ToplamSeviye; i++)
         {
-            Shadow golge = kart.AddComponent<Shadow>();
-            golge.effectColor = new Color(1f, 0.85f, 0.15f, 0.55f);
-            golge.effectDistance = new Vector2(0f, -6f);
+            Image y = ImageOlustur(yorKok.transform, "Yorunge" + (i + 1),
+                new Vector2(0f, GezegenSecimi.GovdeY), GezegenSecimi.YorungeBoyutu(i));
+            y.sprite = UzaySpriteUretici.Yorunge();
+            y.color = new Color(0.75f, 0.82f, 1f, 0.22f);
+            y.raycastTarget = false;
+            gs.YorungeEkle(y);
         }
 
-        Button buton = kart.GetComponent<Button>();
+        // Güneş: ışıma + gövde (dünya merkezinde)
+        GameObject gunesGo = new GameObject("Gunes", typeof(RectTransform));
+        gunesGo.transform.SetParent(icerik, false);
+        RectTransform gunes = gunesGo.GetComponent<RectTransform>();
+        gunes.anchoredPosition = new Vector2(0f, GezegenSecimi.GovdeY);
+        Image parilti = ImageOlustur(gunes, "GunesParilti", Vector2.zero, new Vector2(620f, 620f));
+        parilti.sprite = UzaySpriteUretici.Parilti();
+        parilti.color = new Color(1f, 0.78f, 0.30f, 0.55f);
+        parilti.raycastTarget = false;
+        Image gunesGovde = ImageOlustur(gunes, "GunesGovde", Vector2.zero, new Vector2(300f, 300f));
+        gunesGovde.sprite = kure;
+        gunesGovde.color = new Color(1f, 0.82f, 0.25f, 1f);
+        gunesGovde.raycastTarget = false;
 
-        Image kapakImg = ImageOlustur(kart.transform, "Kapak", Vector2.zero, new Vector2(size.x - 28f, size.y * 0.62f - 20f));
-        RectTransform kapakRt = kapakImg.rectTransform;
-        kapakRt.anchorMin = new Vector2(0.5f, 1f);
-        kapakRt.anchorMax = new Vector2(0.5f, 1f);
-        kapakRt.pivot = new Vector2(0.5f, 1f);
-        kapakRt.anchoredPosition = new Vector2(0f, -14f);
-        kapakImg.raycastTarget = false;
+        // Seviye 1 açık; 2 ancak 1 tamamlanınca (≥1 yıldız) açılır; 3–10 placeholder kilitli
+        for (int s = 1; s <= ToplamSeviye; s++)
+        {
+            int i = s - 1;
+            bool kilitli = KartKilitliMi(s);
+            string hedef = HedefSahne(s);
+            int yildizSayisi = hedef != null ? SeviyeIlerleme.YildizOku(s) : 0;
+            GezegenOlustur(icerik, gs, s, i, hedef, kilitli, yildizSayisi, kure, kilitSprite, yildizSprite, font);
+        }
+
+        katmanlar[0].color = new Color(1f, 1f, 1f, 0.7f);
+        gs.Hazirla(icerik, icerikGrubu, gunes, parilti.rectTransform, katmanlar, new[] { 0.04f, 0.10f, 0.20f });
+        return gs;
+    }
+
+    /// <summary>Bir gezegen: dokunma alanı (Button) + gövde (küre, Satürn'de halka) + seviye kartı.</summary>
+    private static void GezegenOlustur(Transform icerik, GezegenSecimi gs, int seviyeNo, int i, string hedef,
+        bool kilitli, int yildizSayisi, Sprite kure, Sprite kilitSprite, Sprite yildizSprite, TMP_FontAsset font)
+    {
+        // Kök: saydam, geniş dokunma alanı (gezegen + kart), komşularla çakışmaz (380 < Aralık)
+        GameObject kok = new GameObject("Gezegen" + seviyeNo, typeof(RectTransform), typeof(Button));
+        kok.transform.SetParent(icerik, false);
+        RectTransform kokRt = kok.GetComponent<RectTransform>();
+        kokRt.sizeDelta = Vector2.zero;
+        Image vurus = ImageOlustur(kok.transform, "DokunmaAlani", new Vector2(0f, -65f), new Vector2(380f, 520f));
+        vurus.color = new Color(1f, 1f, 1f, 0f);
+        Button buton = kok.GetComponent<Button>();
+        buton.targetGraphic = vurus;
+        buton.transition = Selectable.Transition.None;
+        buton.interactable = !kilitli;
+        if (!kilitli) TiklamaSesiEkle(kok);
+
+        // Gövde (ölçek animasyonu bu düğüme uygulanır)
+        GameObject govdeGo = new GameObject("Govde", typeof(RectTransform));
+        govdeGo.transform.SetParent(kok.transform, false);
+        RectTransform govde = govdeGo.GetComponent<RectTransform>();
+        govde.anchoredPosition = new Vector2(0f, GezegenSecimi.GovdeY);
+
+        float cap = GezegenCaplari[i % GezegenCaplari.Length];
+        Color renk = GezegenRenkleri[i % GezegenRenkleri.Length];
+        if (kilitli) renk *= KilitliKarartma;
+        renk.a = 1f;
+        bool halkali = i == HalkaliIndex;
+        Color halkaRenk = new Color(0.93f, 0.85f, 0.65f, 1f) * (kilitli ? KilitliKarartma : Color.white);
+        if (halkali) HalkaOlustur(govde, "HalkaArka", cap, halkaRenk, false);
+        Image kureImg = ImageOlustur(govde, "Kure", Vector2.zero, new Vector2(cap, cap));
+        kureImg.sprite = kure;
+        kureImg.color = renk;
+        kureImg.raycastTarget = false;
+        kureImg.name = GezegenAdlari[i % GezegenAdlari.Length];
+        if (halkali) HalkaOlustur(govde, "HalkaOn", cap, halkaRenk, true);
+
+        // Kart: SEVİYE N, konu, yıldız ya da kilit
+        Image kart = ImageOlustur(kok.transform, "SeviyeKart" + seviyeNo, new Vector2(0f, -195f), new Vector2(340f, 180f));
+        kart.sprite = UzaySpriteUretici.YuvarlakKart();
+        kart.type = Image.Type.Sliced;
+        kart.color = KartKrem;
+        kart.raycastTarget = false;
+        CanvasGroup kartGrup = kart.gameObject.AddComponent<CanvasGroup>();
+        kartGrup.blocksRaycasts = false;
+
+        TextMeshProUGUI baslik = TmpOlustur(kart.transform, "KartBaslik", "SEVİYE " + seviyeNo, 40f,
+            new Vector2(0f, 50f), new Vector2(320f, 52f));
+        baslik.color = YaziKahve;
+        baslik.fontStyle = FontStyles.Bold;
+        if (font != null) baslik.font = font;
+
+        TextMeshProUGUI konu = TmpOlustur(kart.transform, "KartKonu", KonuAdi(seviyeNo), 30f,
+            new Vector2(0f, 4f), new Vector2(320f, 40f));
+        konu.color = YaziKahve;
+        if (font != null) konu.font = font;
 
         if (kilitli)
         {
-            kapakImg.color = KilitMor;
-            // Sarı kilit ikonu (yazı yok)
-            Image kilitIkon = ImageOlustur(kapakImg.transform, "KilitIkon", new Vector2(0f, -8f), new Vector2(168f, 192f));
+            Image kilitIkon = ImageOlustur(kart.transform, "KilitIkon", new Vector2(0f, -50f), new Vector2(56f, 64f));
             if (kilitSprite != null)
             {
                 kilitIkon.sprite = kilitSprite;
@@ -321,42 +311,60 @@ public class LevelEkraniKurucu : MonoBehaviour
                 kilitIkon.color = SariSecili;
             }
             kilitIkon.raycastTarget = false;
-            buton.interactable = false;
         }
-        else if (kapak != null)
+        else
         {
-            kapakImg.sprite = kapak;
-            kapakImg.preserveAspect = true;
-            kapakImg.color = Color.white;
-            string sahne = hedefSahne;
-            buton.onClick.AddListener(() => secim.SeviyeAc(sahne));
-            TiklamaSesiEkle(kart);
-        }
-
-        TextMeshProUGUI baslik = TmpOlustur(
-            kart.transform, "KartBaslik", baslikMetin, 36f,
-            new Vector2(0f, -size.y * 0.22f), new Vector2(size.x - 20f, 48f));
-        baslik.color = YaziKahve;
-        baslik.fontStyle = FontStyles.Bold;
-        if (font != null) baslik.font = font;
-
-        GameObject yildizSatir = new GameObject("Yildizlar", typeof(RectTransform));
-        yildizSatir.transform.SetParent(kart.transform, false);
-        RectTransform ysRt = yildizSatir.GetComponent<RectTransform>();
-        ysRt.anchoredPosition = new Vector2(0f, -size.y * 0.38f);
-        ysRt.sizeDelta = new Vector2(200f, 56f);
-
-        for (int i = 0; i < 3; i++)
-        {
-            Image yi = ImageOlustur(yildizSatir.transform, "Yildiz" + (i + 1), new Vector2(-60f + i * 60f, 0f), new Vector2(48f, 48f));
-            if (yildizSprite != null)
+            GameObject yildizSatir = new GameObject("Yildizlar", typeof(RectTransform));
+            yildizSatir.transform.SetParent(kart.transform, false);
+            RectTransform ysRt = yildizSatir.GetComponent<RectTransform>();
+            ysRt.anchoredPosition = new Vector2(0f, -50f);
+            ysRt.sizeDelta = new Vector2(180f, 48f);
+            for (int y = 0; y < 3; y++)
             {
-                yi.sprite = yildizSprite;
-                yi.preserveAspect = true;
+                Image yi = ImageOlustur(yildizSatir.transform, "Yildiz" + (y + 1), new Vector2(-54f + y * 54f, 0f), new Vector2(44f, 44f));
+                if (yildizSprite != null)
+                {
+                    yi.sprite = yildizSprite;
+                    yi.preserveAspect = true;
+                }
+                yi.color = y < yildizSayisi ? Color.white : YildizGri;
+                yi.raycastTarget = false;
             }
-            yi.color = i < yildizSayisi ? Color.white : YildizGri;
-            yi.raycastTarget = false;
         }
+
+        gs.GezegenEkle(seviyeNo, hedef, kilitli, kokRt, govde, kartGrup, buton);
+    }
+
+    /// <summary>Satürn halkası: eğik elips; arka tam halka gövdenin arkasında, ön yarı (alt yarı) önünde.</summary>
+    private static void HalkaOlustur(RectTransform govde, string ad, float cap, Color renk, bool onYari)
+    {
+        Image h = ImageOlustur(govde, ad, Vector2.zero, new Vector2(cap * 2.1f, cap * 0.62f));
+        h.sprite = UzaySpriteUretici.Halka();
+        h.color = renk;
+        h.raycastTarget = false;
+        h.rectTransform.localEulerAngles = new Vector3(0f, 0f, -14f);
+        if (onYari)
+        {
+            h.type = Image.Type.Filled;
+            h.fillMethod = Image.FillMethod.Vertical;
+            h.fillOrigin = (int)Image.OriginVertical.Bottom;
+            h.fillAmount = 0.5f;
+        }
+    }
+
+    private static RawImage RawImageOlustur(Transform parent, string ad, Texture doku)
+    {
+        GameObject go = new GameObject(ad, typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+        go.transform.SetParent(parent, false);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        RawImage r = go.GetComponent<RawImage>();
+        r.texture = doku;
+        r.raycastTarget = false;
+        return r;
     }
 
     /// <summary>Kart kilitli mi: 3+ henüz yok; 2 ise Seviye 1 tamamlanmadıysa kilitli.</summary>

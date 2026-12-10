@@ -10,8 +10,9 @@ Chapter 1 teaches vowel first letters: A E I İ O Ö U Ü.
 - The chosen animal is saved in PlayerPrefs and shown in the bottom-right corner of both mini games (`OyunKarakteri`).
 
 ## Level select: `LevelEkranı`
-- 10 level cards: 1 = Sepet, 2 = Harf Seçme, 3–10 are locked placeholders.
-- Each card shows the best star count from earlier play.
+- Space theme: 10 planets (8 planets + 2 dwarf planets) around a sun, ordered by distance; level 1 is closest. 1 = Sepet, 2 = Harf Seçme, 3–10 are locked placeholders.
+- Intro animation (orbit → line up → zoom to the farthest → slide back to the first); a touch skips it. Then drag sideways; the view snaps to a planet. Tapping an unlocked planet opens its level.
+- Each planet card shows "SEVİYE N", the topic, the best star count, or a lock.
 - A music toggle sits at the bottom left.
 
 ## Shared mini-game rules

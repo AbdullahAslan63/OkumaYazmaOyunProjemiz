@@ -13,8 +13,10 @@
 - T3: Unity, `OyunFontu.asset` (dinamik atlas) dosyasını her çalışmada glif eklenmiş haliyle yeniden yazar (1.5 MB diff). Commit'e EKLENMEDİ; çalışma ağacında kirli kalabilir, `git restore` ile atılabilir.
 - T4: Sıra her panelde Ana Menü | Yeniden Başla | Devam/Sonraki. Bitiş kartı zaten bu sıradaydı; duraklatma menüsü ters (Devam solda) idi, düzeltildi. İki kurucudaki kopya `BitisIkonButonuKur` silinip tek bileşene (`Ortak/SonucButonSatiri`, `Kur` + `Diz`) taşındı; nesne adları (AnaMenu/TekrarDene/SonrakiLevel/ButonSatiri) korundu. Ana Menü `⌂` glifi Nunito'da yok (T3 sonrası boş görünürdü) → kodla çizilen ev sprite'ı (`EvSpriteAl`). Sonuç/duraklat renk ve ikon farkları (mavi/turuncu tekrar ikonu vb.) T11'e bırakıldı, `ikon_envanteri.md`.
 - T5: Ayarlar tek bileşen `Ortak/AyarlarMenusu` (dişli + müzik paneli); durum eskisi gibi `SesYoneticisi` → PlayerPrefs `SesKapali` (yeni anahtar yok). Avatarın UI olarak göründüğü yerler: Seviye ekranı (profil kafasının sağı, (230,-90)) ve ana menü (sol üst; avatar büyük sahne karakteri). Oyun sahnelerinde avatar dünya-uzayı karakteri, sol üst güneş sayacı/sağ üst duraklat dolu olduğundan dişli EKLENMEDİ (tek satır: `AyarlarMenusu.Kur(canvas, konum)`). Eski `SesAcKapaButonu.cs` silinmedi (asset silme yasağı), panel içindeki müzik düğmesi olarak yeniden kullanılıyor; `SesButonunuKur` kodu silindi.
+- T6: 10 gezegen = güneşe uzaklık sırasıyla Merkür, Venüs, Dünya, Mars, **Ceres** (cüce, asteroit kuşağı), Jüpiter, Satürn (halkalı), Uranüs, Neptün, **Plüton** (cüce, en dış); gerçek sıraya uyan tek 2-cüce seçimi. Konu adları GAME_DESIGN'dan ("Sepet", "Harf Seçme"), 3–10 "Yakında" (yeni içerik yok). Kapak görselleri kartlardan kalktı (yol sabitleri duruyor). ScrollRect + sayfa noktaları yerine `GezegenSecimi` (sürükle + yakala). Animasyonda gezegen tıklanmaz (CanvasGroup), dokunuş yalnızca atlar. Kare başı dt ≤ 0.1 sn (yükleme takılması animasyonu atlatmasın). Seviye 3+ ve kilitli gezegen karartılır.
 
 ## Bilinen sorunlar
+- T6: yakalama aracı `bekleme`'den geç kare alıyor (log: aşamalar gerçek zamanda 1.5/1.5/1/1.5 sn); B/C/D aşamaları görüntüyle doğrulanamadı, testle doğrulandı. Sabah Play'de açılış animasyonuna gözle bak.
 - Bitiş panelindeki tebrik/skor metinlerinin kontrastı otomatik test edilmiyor (arka plan rengi koda gömülü değil); sabah gözle bak.
 
 ## Tamamlanan görevler
@@ -23,6 +25,7 @@
 - T3 tek font: `FontTesti.cs` 10 test (Türkçe glifler, TMP varsayılanı, sahne+prefab taraması: font/italik/min punto 24/harf aralığı, kaynak taraması, WCAG kontrast ≥4.5 Seviye ekranı + Avatar menüsü). `unity-run.sh all`: 29 geçti, 1 atlandı. Yakalamalar: docs/gece/capture/t3_{level,harf,sepet,menu}.png (sabah gözle bak).
 - T4 buton düzeni: `ButonDuzeniTesti.cs` 6 test (bitiş ve duraklat X sırası, eylem bağlama/adlar, ev ikonu sprite, kopya builder yok). `unity-run.sh all`: 35 geçti, 1 atlandı. İkon envanteri: docs/gece/ikon_envanteri.md (kontak sayfası docs/gece/capture/t4_ikonlar.png, gitignore'da).
 - T5 ayarlar: `AyarlarTesti.cs` 3 test (kalıcılık/yeniden başlatma, eski buton yok + dişli avatarın sağında, kaynak taraması). `unity-run.sh all`: 39 geçti, 1 atlandı. Yakalama: docs/gece/capture/t5_{level,menu}.png (panel AÇIK hali yakalanmadı; sabah dişliye dokunup bak).
+- T6 uzay seviye seçimi: `UzaySpriteUretici` (kodla küre/halka/parıltı/yıldız katmanı, parçacık yok), `UzayAnimasyonu` (A→E durum makinesi), `GezegenSecimi` (unscaled time, sürükle/yakala/fiske, dokunuşla atla). `UzaySeviyeTesti.cs` 9 test. `unity-run.sh all`: 48 toplam, 47 geçti, 1 atlandı. Yakalama: docs/gece/capture/t6_level_{A,E_telefon}.png.
 
 ## Notlar
 - Tam Unity logları: docs/gece/logs/unity-*.log. Özet için `tools/gece/unity-run.sh [compile|edit|all]`.
