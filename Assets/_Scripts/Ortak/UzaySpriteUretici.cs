@@ -3,10 +3,25 @@ using UnityEngine;
 /// <summary>
 /// Seviye seçimindeki geçici uzay görsellerini kodla üretir (asset yok, parçacık yok).
 /// Dokular bir kez üretilip önbelleğe alınır; renk Image.color ile verilir (beyaz gradyan × renk).
+/// T12: stilize gezegen/güneş/halka/yıldız alanı PNG'leri (tools/gece/uzay-uret.py) varsa onlar kullanılır;
+/// yoksa Dosya/Gezegen null döner ve çağıran, bu sınıftaki kodla çizilen geçici sprite'lara düşer.
 /// </summary>
 public static class UzaySpriteUretici
 {
     private const int KureBoyut = 256;
+    public const string UzayKlasoru = "Assets/_Art/Leveller/Uzay/";
+
+    /// <summary>Uzay klasöründeki "uzay_&lt;ad&gt;.png" sprite'ı; dosya/katalog kaydı yoksa null.</summary>
+    public static Sprite Dosya(string ad)
+    {
+        return GorselKatalogu.SpriteBul(UzayKlasoru + "uzay_" + ad + ".png");
+    }
+
+    /// <summary>Gezegen gövdesi (ad = LevelEkraniKurucu.GezegenAdlari); yoksa null.</summary>
+    public static Sprite Gezegen(string ad)
+    {
+        return Dosya(ad.ToLowerInvariant());
+    }
 
     static Sprite kure, halka, parilti, yorunge, kart;
     static Texture2D[] yildizKatmanlari;
@@ -44,6 +59,8 @@ public static class UzaySpriteUretici
     /// <summary>Satürn halkası: kalın, iç kenarı saydam beyaz halka (eliptik görünüm RectTransform ile).</summary>
     public static Sprite Halka()
     {
+        if (halka != null) return halka;
+        halka = Dosya("halka");
         if (halka != null) return halka;
         halka = HalkaUret(256, 0.62f, 0.98f, 0.85f, "UzayHalka");
         return halka;

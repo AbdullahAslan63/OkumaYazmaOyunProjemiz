@@ -42,7 +42,7 @@ YAPILMAYACAK: yeni seviye, soru içeriği, ses/müzik dosyaları, oyun akışı 
 - [x] T11 [model: sonnet] İkon seti
   T4 envanterine göre tutarsızsa tek stilde SVG çiz (ev, yeniden başla, sonraki, ayarlar, ses açık/kapalı, kapat, yıldız dolu/boş, kilit), PNG'ye çevir, mevcut ikonlarla AYNI dosya adı ve boyutta yerleştir. Tutarlıysa dokunma, nedenini yaz.
 
-- [ ] T12 [model: sonnet] Uzay görselleri
+- [x] T12 [model: sonnet] Uzay görselleri
   T6'daki geçici gezegenleri SVG/Pillow ile üretilmiş stilize sprite'larla değiştir (bantlı Jüpiter, halkalı Satürn, kraterli Merkür/Mars, güneş parlaması) ve hafif yıldız alanı dokusu üret. Başarısızsa geçici olanlar kalsın.
 
 - [ ] T13 [model: sonnet] Entegrasyon

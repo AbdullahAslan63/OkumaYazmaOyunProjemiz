@@ -37,7 +37,7 @@ public class LevelEkraniKurucu : MonoBehaviour
     private static readonly Color KilitliKarartma = new Color(0.45f, 0.45f, 0.52f, 1f);
 
     // Güneşe yakınlık sırası (seviye 1 = en yakın): 8 gezegen + 2 cüce (Ceres kuşakta, Plüton en dışta).
-    // Geçici kodla çizim; T12 stilize sprite'larla değiştirecek.
+    // Görseller: Assets/_Art/Leveller/Uzay (tools/gece/uzay-uret.py); dosya yoksa kodla çizilen geçici küreler.
     public static readonly string[] GezegenAdlari =
         { "Merkur", "Venus", "Dunya", "Mars", "Ceres", "Jupiter", "Saturn", "Uranus", "Neptun", "Pluton" };
     private static readonly Color[] GezegenRenkleri =
@@ -107,6 +107,9 @@ public class LevelEkraniKurucu : MonoBehaviour
 
         // Arka plan: koyu uzay gradyanı + 3 katman paralaks yıldız (tekrarlanan doku, parçacık yok)
         RawImageOlustur(canvasRoot, "Arkaplan", UzaySpriteUretici.ArkaGradyan());
+        Sprite yildizAlani = UzaySpriteUretici.Dosya("yildiz_alani");
+        if (yildizAlani != null)
+            RawImageOlustur(canvasRoot, "YildizAlani", yildizAlani.texture);
         RawImage[] katmanlar = new RawImage[3];
         for (int k = 0; k < katmanlar.Length; k++)
             katmanlar[k] = RawImageOlustur(canvasRoot, "YildizKatmani" + (k + 1), UzaySpriteUretici.YildizKatmani(k));
@@ -217,12 +220,14 @@ public class LevelEkraniKurucu : MonoBehaviour
         RectTransform gunes = gunesGo.GetComponent<RectTransform>();
         gunes.anchoredPosition = new Vector2(0f, GezegenSecimi.GovdeY);
         Image parilti = ImageOlustur(gunes, "GunesParilti", Vector2.zero, new Vector2(620f, 620f));
-        parilti.sprite = UzaySpriteUretici.Parilti();
-        parilti.color = new Color(1f, 0.78f, 0.30f, 0.55f);
+        Sprite gunesParilti = UzaySpriteUretici.Dosya("gunes_parilti");
+        parilti.sprite = gunesParilti != null ? gunesParilti : UzaySpriteUretici.Parilti();
+        parilti.color = gunesParilti != null ? new Color(1f, 1f, 1f, 0.9f) : new Color(1f, 0.78f, 0.30f, 0.55f);
         parilti.raycastTarget = false;
         Image gunesGovde = ImageOlustur(gunes, "GunesGovde", Vector2.zero, new Vector2(300f, 300f));
-        gunesGovde.sprite = kure;
-        gunesGovde.color = new Color(1f, 0.82f, 0.25f, 1f);
+        Sprite gunesSprite = UzaySpriteUretici.Dosya("gunes");
+        gunesGovde.sprite = gunesSprite != null ? gunesSprite : kure;
+        gunesGovde.color = gunesSprite != null ? Color.white : new Color(1f, 0.82f, 0.25f, 1f);
         gunesGovde.raycastTarget = false;
 
         // Seviye 1 açık; 2 ancak 1 tamamlanınca (≥1 yıldız) açılır; 3–10 placeholder kilitli
@@ -264,17 +269,22 @@ public class LevelEkraniKurucu : MonoBehaviour
         govde.anchoredPosition = new Vector2(0f, GezegenSecimi.GovdeY);
 
         float cap = GezegenCaplari[i % GezegenCaplari.Length];
-        Color renk = GezegenRenkleri[i % GezegenRenkleri.Length];
+        string gezegenAdi = GezegenAdlari[i % GezegenAdlari.Length];
+        // T12: stilize sprite varsa kendi renkleriyle (beyaz çarpan); yoksa tek renkli geçici küre
+        Sprite gezegenSprite = UzaySpriteUretici.Gezegen(gezegenAdi);
+        Color renk = gezegenSprite != null ? Color.white : GezegenRenkleri[i % GezegenRenkleri.Length];
         if (kilitli) renk *= KilitliKarartma;
         renk.a = 1f;
         bool halkali = i == HalkaliIndex;
-        Color halkaRenk = new Color(0.93f, 0.85f, 0.65f, 1f) * (kilitli ? KilitliKarartma : Color.white);
+        bool halkaDosya = UzaySpriteUretici.Dosya("halka") != null;
+        Color halkaRenk = (halkaDosya ? Color.white : new Color(0.93f, 0.85f, 0.65f, 1f))
+            * (kilitli ? KilitliKarartma : Color.white);
         if (halkali) HalkaOlustur(govde, "HalkaArka", cap, halkaRenk, false);
         Image kureImg = ImageOlustur(govde, "Kure", Vector2.zero, new Vector2(cap, cap));
-        kureImg.sprite = kure;
+        kureImg.sprite = gezegenSprite != null ? gezegenSprite : kure;
         kureImg.color = renk;
         kureImg.raycastTarget = false;
-        kureImg.name = GezegenAdlari[i % GezegenAdlari.Length];
+        kureImg.name = gezegenAdi;
         if (halkali) HalkaOlustur(govde, "HalkaOn", cap, halkaRenk, true);
 
         // Kart: SEVİYE N, konu, yıldız ya da kilit
