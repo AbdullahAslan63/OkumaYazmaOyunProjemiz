@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 41c97677f21664b519099c0dc698caf3
+guid: 99f72b6c3e6136647ac3245b1420cb71
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5781775943304680572
-    second: uflemek_0
+      213: 4924842090303409679
+    second: inek_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: uflemek_0
+      name: inek_0
       rect:
         serializedVersion: 2
-        x: 12
-        y: 52
-        width: 489
-        height: 411
+        x: 25
+        y: 31
+        width: 459
+        height: 432
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 48bec68a96103cfa0800000000000000
-      internalID: -5781775943304680572
+      spriteID: f0e4d67c9cd885440800000000000000
+      internalID: 4924842090303409679
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      uflemek_0: -5781775943304680572
+      inek_0: 4924842090303409679
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

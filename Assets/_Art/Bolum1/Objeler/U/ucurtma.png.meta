@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: ff37448cfbd1b431db67f444a5097a56
+guid: 9433079240593ad49aa018a57283c910
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4951879215474433187
-    second: oje_0
+      213: 1656833239689030887
+    second: ucurtma_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: oje_0
+      name: ucurtma_0
       rect:
         serializedVersion: 2
-        x: 112
-        y: 21
-        width: 304
-        height: 471
+        x: 70
+        y: 25
+        width: 354
+        height: 455
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3ac5ef809eb98b440800000000000000
-      internalID: 4951879215474433187
+      spriteID: 7ec69bf9d014ef610800000000000000
+      internalID: 1656833239689030887
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      oje_0: 4951879215474433187
+      ucurtma_0: 1656833239689030887
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

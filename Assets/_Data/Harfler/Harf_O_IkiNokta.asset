@@ -14,8 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   harf: 214
   dogruObjeler:
-  - {fileID: -3304988431117831831, guid: 4e582d0408b1044929ae0089258d3b88, type: 3}
   - {fileID: -2804550762047496546, guid: f78e42ceb5a1b410fb856a148fa81b37, type: 3}
   - {fileID: -78893689703869342, guid: 7e9b0a03c6395473a8d0fd041ccfad43, type: 3}
-  - {fileID: 1616431914061193465, guid: 2eedeaca62bc643039868f5db0578723, type: 3}
-  - {fileID: -6498580275622882654, guid: 334e24bff46ee40ee81919f0b57a2381, type: 3}

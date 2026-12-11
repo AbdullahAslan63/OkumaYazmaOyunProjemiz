@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 86e3a1d707bd8446b8dcece8357cd98b
+guid: 4c1689876f6485f48b7556c3b2d83a16
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -71054137782703823
-    second: ihlamur_0
+      213: 5329420709669118265
+    second: emzik_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: ihlamur_0
+      name: emzik_0
       rect:
         serializedVersion: 2
-        x: 19
-        y: 28
-        width: 476
-        height: 464
+        x: 85
+        y: 48
+        width: 355
+        height: 416
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 139e3ad53a0930ff0800000000000000
-      internalID: -71054137782703823
+      spriteID: 931207226e7e5f940800000000000000
+      internalID: 5329420709669118265
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      ihlamur_0: -71054137782703823
+      emzik_0: 5329420709669118265
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

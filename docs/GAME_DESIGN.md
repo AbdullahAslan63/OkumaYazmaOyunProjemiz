@@ -31,6 +31,17 @@ Chapter 1 teaches vowel first letters: A E I İ O Ö U Ü.
 | Pause | An in-level pause menu with Devam, Tekrar and Ana Menü (`DuraklatmaMenusu`). |
 | Button SFX | `ButonTiklamaSesi` → `TiklamaSesiCal`. |
 
+## Object selection rule
+The players are children learning to read and write. They must name an object correctly from the picture alone, at first glance. An object is accepted only if all of these hold:
+- **One common name.** The word is concrete and everyone uses the same one. Reject objects with a synonym or a near-synonym (kupa/ödül, battaniye/örtü, ampul/lamba/ışık, merdane/oklava).
+- **One word.** The picture must not suggest a second word. A chef's hat reads as "şapka" or "şef", not "usta"; a smock reads as "önlük", not "üniforma". Show the object itself, not something that stands for it.
+- **Not a symbol or a drawn concept.** Digits, abstract shapes, rulers and tools children do not know (örs, örs-like items) are out. A shape such as üçgen is drawn as a plain filled shape, not as a ruler.
+- **No cosmetics or adult items.** No nail polish, make-up and the like.
+- **No text inside the picture** (e.g. a label that spells the word), and no second object that could be the answer (a juice box showing an orange, a yarn ball with needles).
+- **Audio exists.** Every object has a clip `Assets/_Audio/Objeler/<harf>/<ad>.wav` whose name matches the sprite name.
+
+Removed under this rule: ıhlamur, ışık, ızgara, oje, oklava, usta, uydu, ödül, örgü, örtü, üçgen, üflemek, üniforma, içecek, iplik. Added: emzik, inek, olta, odun, uçurtma, örümcek. Still wanted: ıstakoz (I), a plain üçgen (Ü), optionally örtü as a table cloth (Ö).
+
 ## Level 1: Sepet (`SepetOyunu`)
 - A fixed balloon shows the letter. 3 smaller balloons wait in a queue (`BalonKuyrugu`). The balloon does not move.
 - 4 objects sit in fixed slots at the bottom. The player drags one onto the balloon with mouse or finger (`ObjeSurukleme`, tag `Balon`).
