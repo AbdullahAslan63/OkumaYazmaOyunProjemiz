@@ -482,6 +482,7 @@ public class HarfSecmeYoneticisi : MonoBehaviour
     public void TekrarOyna()
     {
         StopAllCoroutines();
+        if (OgreticiYoneticisi.Instance != null) OgreticiYoneticisi.Instance.Durdur();
         SecenekleriTemizle();
 
         if (bitisPaneli != null)
@@ -835,6 +836,7 @@ public class HarfSecmeYoneticisi : MonoBehaviour
         sureAkiyor = false;
         DuraklatmaMenusu.OyunuKapatti();
         StopAllCoroutines();
+        if (OgreticiYoneticisi.Instance != null) OgreticiYoneticisi.Instance.Durdur();
         SecenekleriTemizle();
 
         if (gunesSayac != null)

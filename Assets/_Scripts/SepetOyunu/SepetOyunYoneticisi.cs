@@ -317,6 +317,7 @@ public class SepetOyunYoneticisi : MonoBehaviour
         }
 
         StopAllCoroutines();
+        if (OgreticiYoneticisi.Instance != null) OgreticiYoneticisi.Instance.Durdur();
         StartCoroutine(OyunBaslat());
     }
 

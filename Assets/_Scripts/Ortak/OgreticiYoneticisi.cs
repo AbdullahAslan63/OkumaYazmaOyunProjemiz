@@ -114,6 +114,19 @@ public class OgreticiYoneticisi : MonoBehaviour
         return ana != null ? (Vector2)ana.WorldToScreenPoint(nokta) : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
     }
 
+    /// <summary>Çağıran yönetici StopAllCoroutines ile öğreticiyi yarıda keserse el ekranda kalmasın, Calisiyor takılmasın.</summary>
+    void OnDisable()
+    {
+        Durdur();
+    }
+
+    public void Durdur()
+    {
+        Calisiyor = false;
+        if (el != null) el.gameObject.SetActive(false);
+        if (dokunmaHalkasi != null) dokunmaHalkasi.gameObject.SetActive(false);
+    }
+
     /// <summary>
     /// Adımları sırayla oynatır; bitince (ya da dokunulunca) döner. Süreyi BAŞLATMAZ, sadece bekletir.
     /// </summary>
