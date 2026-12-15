@@ -13,5 +13,8 @@ Biçim: tarih · karar · neden · sonuç.
 - **Ölü kod silme ölçütü:** tüm `Assets` taramasında (`.cs/.unity/.prefab`, Editor dahil) başvuru yok + derleme temiz. Derleyici iki yanlış varsayımı yakaladı (`MerkezeOturt`, `HarfPariltisi` canlı çıktı) ve bunlar korundu.
 - **Eski Cursor-dönemi belgeler** zaten `docs/_archive/` altında; yeniden taşınmadı.
 
+## 2026-12-16 (onay kapısı)
+- Kullanıcı onayı: sahneye taşıma + ölü sahne nesneleri (MCP bağlıyken), eski menü kataloğu silme + `MiniOyunTaban`, paket/izin temizliği + MCP sabitleme (Unity açıkken). LFS kuralı reddedildi. Ayrıntı ve sıra: PROGRESS.md "Onay bekleyenler".
+
 ## Önceki
 Gece çalışması kararları (tek font ailesi, uzay haritası, buton düzeni, ayarlar menüsü, ikon seti) için `docs/gece/PROGRESS.md` ve `docs/gece/RAPOR.md`.

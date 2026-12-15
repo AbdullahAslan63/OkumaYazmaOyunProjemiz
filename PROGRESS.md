@@ -25,7 +25,12 @@ Son güncelleme: 2026-12-16 · Dal: `claude/denetim-20261216` (merge'i sen yapar
 - [ ] **Yeni dosyaların `.meta`'ları:** Unity açılınca üretilir; commit et (`OgreticiAdimi`, `OgreticiYoneticisi`, `EfektYoneticisi`, `PerformansAyari`, `OgreticiDokuAyari`, `OgreticiTesti`, `el_imleci.png`, `Ogretici/` klasörü).
 
 ## Onay bekleyenler
-Bkz. AUDIT.md "Onay bekleyen". Kullanıcıya tek soru olarak sunuldu; yanıtlar buraya ve `docs/DECISIONS.md`'ye işlenecek.
+Onay kapısı 2026-12-16'da soruldu; yanıtlar:
+- **ONAYLANDI — ARC-1/ARC-2:** Kodla kurulan UI sahneye taşınacak, ölü sahne nesneleri silinecek. **Koşul: UnityMCP bağlı olmalı.** Sıra: HarfSecme → Sepet → Level → Avatar. Yeni oturumda `/iyilestir`.
+- **ONAYLANDI — ARC-4 + ARC-5 (+ARC-6 ön hazırlık):** Önce ölü kod (`SolPaneliKur`, 4 eski seçici betik; sahne bağları ARC-2 ile birlikte), sonra `MiniOyunTaban`. Sahne adları, prefab adları ve `Yildiz_Seviye_N` anahtarı korunur; `docs/gece/baseline.json` güncellenir.
+- **ONAYLANDI — SEC-1/SEC-2 (paket/izin):** `manifest.json` temizliği + MCP paketini commit'e sabitleme + release'ten çıkarma. Unity Package Manager çözümlemesi ve derleme gerektiği için Unity açıkken yapılacak (burada doğrulanamaz). INTERNET izni ve diğer ProjectSettings adımları senin Unity'den yapacağın listede.
+- **REDDEDİLDİ — LFS:** `.gitattributes` değiştirilmeyecek (yeni ttf/otf/mp4 dosyaları normal git'e gider; kararı sonra yeniden aç).
+- **Yanıt verilmedi / sorulmadı:** DEP-PS (ProjectSettings değerleri), SEC-4 (Play Families belgeleri), PERF-6 (`GorselKatalogu`): zaten senin yapacağın ya da profil sonrası karar verilecek maddeler.
 
 ## Varsayımlar
 - Öğretici her sahne açılışında bir kez gösterilir, Yeniden Başla'da gösterilmez; kalıcı "bir kez gör" bayrağı eklenmedi (tahtada her oturumda yeni çocuk olabilir).
