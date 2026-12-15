@@ -5,7 +5,7 @@ It runs on mobile and on Windows interactive whiteboards, so UI must be large an
 Chapter 1 teaches vowel first letters: A E I İ O Ö U Ü.
 
 ## Main menu: `AvatarOlusturmaEkrani`
-- The player picks an animal (cat, rabbit, bird or raccoon) with arrows. The menu has two buttons: **Oyna** (play) and **Çıkış** (quit). The menu no longer offers colour or accessory customization.
+- The player picks an animal (cat, rabbit, bird or raccoon) with arrows. The menu has two buttons: **BAŞLA** (play) and **Çıkış** (quit). The menu no longer offers colour or accessory customization.
 - Each animal has its own menu music. Oyna leads to `LevelEkranı` with a playful transition.
 - The chosen animal is saved in PlayerPrefs and shown in the bottom-right corner of both mini games (`OyunKarakteri`).
 
@@ -21,27 +21,28 @@ Chapter 1 teaches vowel first letters: A E I İ O Ö U Ü.
 | Topic | Rule |
 |---|---|
 | Time | 60 s, shown by `GunesSayac`: the sun loses one ray every 4 s, with seconds in its centre. No `mm:ss` text. |
-| Opening | On scene open and on replay, play `SoruPromptSesiCal` ("Hangisinin baş harfi"), then start the timer. Not played between rounds. |
+| Opening | On scene open and on replay, play `SoruPromptSesiCal` ("Hangisinin baş harfi"), show the round, then on scene open (not on replay) play the **tutorial** (hand cursor, no text; see `docs/OGRETICI.md`) with the sun still at 60, then start the timer. Any tap skips the tutorial. Not played between rounds. |
 | New round | `HarfSesiCal` plays the letter sound. |
-| Correct | +1 point (`dogruPuan = 1`), tick, `ObjeSesiCal` (clip matched by sprite name, e.g. `elma_0` → `elma`), corner animal happy and jumping, particle burst. |
-| Wrong | Cross, `YanlisSesiCal`, corner animal sad. |
+| Correct | +1 point (`dogruPuan = 1`), tick, `ObjeSesiCal` (clip matched by sprite name, e.g. `elma_0` → `elma`), corner animal happy and jumping, star burst + ring (`EfektYoneticisi`). |
+| Wrong | Cross, `YanlisSesiCal`, corner animal sad, soft grey-blue dust (no celebration effect). |
 | During feedback | The timer pauses (`Duraklat` / `DevamEt`). |
 | Stars | `YildizHesaplayici`: 0 correct = 0 stars (level not completed), 1 = 1 star, 2–4 = 2 stars, 5 or more = 3 stars. The best result per level is saved in `SeviyeIlerleme`; a level unlocks once the previous one has at least 1 star (`SeviyeIlerleme.SeviyeAcikMi`). |
-| End screen | Celebration card, 0–3 stars, `Doğru: N`, and three icons: Ana Menü, Tekrar, Sonraki Level. With 0 stars Sonraki is hidden and Tekrar is enlarged (`SonucButonlari`). |
+| End screen | Celebration card, 0–3 stars (lit stars grow one by one with a burst each; confetti from 2 stars), `Doğru: N`, and three icons: Ana Menü, Tekrar, Sonraki Level. With 0 stars Sonraki is hidden and Tekrar is enlarged (`SonucButonlari`). |
 | Pause | An in-level pause menu with Devam, Tekrar and Ana Menü (`DuraklatmaMenusu`). |
 | Button SFX | `ButonTiklamaSesi` → `TiklamaSesiCal`. |
 
 ## Level 1: Sepet (`SepetOyunu`)
 - A fixed balloon shows the letter. 3 smaller balloons wait in a queue (`BalonKuyrugu`). The balloon does not move.
 - 4 objects sit in fixed slots at the bottom. The player drags one onto the balloon with mouse or finger (`ObjeSurukleme`, tag `Balon`).
-- A wrong drop sends the object back to its slot. A correct drop starts the next letter.
+- A wrong drop sends the object back to its slot. A correct drop starts the next letter. Drop tolerance: the object's centre may be up to `birakmaMesafesi` (0.5 world units) outside the balloon shape and still count.
+- Tutorial: the hand presses on the correct object, slides to the balloon and releases (ring at the balloon).
 - Uses the art in `_Art/Bolum1` and the orange replay button `Tekrar_Dene_Turuncu.png`.
 - **Sonraki Level** leads to `HarfSecmeOyunu`.
 
 ## Level 2: Harf Seçme (`HarfSecmeOyunu`)
 - A large question letter appears with 4 option balloons: 1 correct and 3 distractors, in shuffled slots.
 - The balloons rise from the bottom at slightly random speeds; they never pop in.
-- The player taps an option.
+- The player taps an option. Tutorial: after the balloons have risen, the hand moves toward the correct balloon and back twice, tapping it (balloons are not tappable meanwhile).
   - Wrong: `wrong_x.png` appears over the balloon and the same question stays.
   - Correct: `correct_check.png` appears and a new question follows.
 - Uses the art in `_Art/Bolum2` and the blue replay button `Tekrar_Dene_Mavi.png`.
