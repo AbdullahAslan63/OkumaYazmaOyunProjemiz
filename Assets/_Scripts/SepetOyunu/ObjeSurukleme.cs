@@ -13,8 +13,8 @@ public class ObjeSurukleme : MonoBehaviour
     // Bu objenin baş harfi
     public char dogruHarf;
 
-    // Yakın çevre kabul edilmez; merkez balon çiziminin içinde olmalı
-    public float birakmaMesafesi = 0f;
+    // Balon şeklinin dışında bu kadar (dünya birimi) uzaklık da "üstünde" sayılır; 0 = merkez tam içinde olmalı
+    public float birakmaMesafesi = 0.5f;
 
     // Tur başındaki dünya konumu
     private Vector3 baslangicPozisyonu;
