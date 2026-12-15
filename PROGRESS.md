@@ -9,7 +9,7 @@ Son güncelleme: 2026-12-16 · Dal: `claude/denetim-20261216` (merge'i sen yapar
 - **Yapılamadı:** çalışma zamanı kurulan nesnelerin sahneye taşınması ve ölü sahne nesnelerinin temizliği (ARC-1/ARC-2). Canlı Unity gerektirir; ayrıntı AUDIT.md "Bake haritası".
 
 ## Sıradaki adım
-1. Unity'yi aç, derle, `tools/gece/unity-run.sh all` (editör kapalıyken, sandbox dışında) çalıştır.
+1. `tools/gece/unity-run.sh all` çalıştır (editör kapalıyken, sandbox dışında); sonuç ve `OgreticiTesti` raporda yeşil olmalı. Yeni dosyaların `.meta`'ları üretildi ve commit'lendi.
 2. Aşağıdaki "Sabah gözle kontrol" listesini oyna.
 3. UnityMCP'yi bağla (`Window → MCP for Unity → Start Server`, Claude Code'da `/mcp` ile yeniden bağlan) ve yeni oturumda `/iyilestir` ile ARC-1/ARC-2/ARC-4'ü canlı editörle yap. Sıra: HarfSecme → Sepet → Level → Avatar.
 
@@ -22,7 +22,8 @@ Son güncelleme: 2026-12-16 · Dal: `claude/denetim-20261216` (merge'i sen yapar
 - [ ] **URP sadeleştirmesi:** Avatar menüsü (Light2D) ve tüm sahnelerde renk/aydınlatma öncekiyle aynı görünüyor (HDR kapalı).
 - [ ] **L1 bırakma payı:** balonun hemen kenarına bırakılan doğru obje artık kabul ediliyor; yanlış obje yine "yanlış" sayılıyor.
 - [ ] **I / İ:** Level 1 ve 2'de `I` ve `İ` harfleri doğru ses çalıyor.
-- [ ] **Yeni dosyaların `.meta`'ları:** Unity açılınca üretilir; commit et (`OgreticiAdimi`, `OgreticiYoneticisi`, `EfektYoneticisi`, `PerformansAyari`, `OgreticiDokuAyari`, `OgreticiTesti`, `el_imleci.png`, `Ogretici/` klasörü).
+- [x] Yeni dosyaların `.meta`'ları üretildi ve commit'lendi (el_imleci.png: Sprite, tek, mipmap yok).
+- [ ] Yıldızların pivotu 0.5 mi (bitiş ekranı efekt konumu) ve El hedefi balon/obje merkezinde mi: Play'de bak (doğrulayıcı notu).
 
 ## Onay bekleyenler
 Onay kapısı 2026-12-16'da soruldu; yanıtlar:
@@ -56,3 +57,8 @@ Onay kapısı 2026-12-16'da soruldu; yanıtlar:
 ## Yol haritası (öğretici ve efektler)
 - Öğretici: yeni seviyede `docs/OGRETICI.md` "Yeni seviye için öğretici planlama". Planlı: UX-11 (8 sn boşta el ipucu), harita için "kaydır" eli, hece eşleştirme (Bölüm 2).
 - Efekt: menü ortam tozu, harita gezegen tozu, düğme basma dalgası, sayaçta son 10 sn kıvılcım, balon patlama konfetisi (`EfektYoneticisi.Patlat`'a yeni `EfektTuru` eklenir).
+
+## Oturum günlüğü
+- **2026-12-16 denetim:** öğretici (9b754fa, ac94290), efektler (fff37b7) [UX-1/5/6/10], tuval ölçeği (c8b15b6) [UX-2], performans (7a94a33), derle-kontrol (85660dd) [TST-1], ölü kod (db2532a) [ARC-3], I/İ sesi (992ab1d) [UX-14], ikon geri alma (1d31404) [ARC-7], bırakma payı (7434dc7) [UX-4], belgeler (75fb9d1, 85f2f9e). Onay: sahneye taşıma, MiniOyunTaban, paket temizliği; LFS reddedildi.
+- Bilinen küçük artık: `SepetDemoKurucu.turuncuDaireSprite` alanı kullanılmıyor; öğretici `Oynat` çağrısı try/catch'siz (istisna olursa süre başlamaz, pratikte olası değil).
+- **İlk iş (yeni oturum):** UnityMCP bağlıyken `/iyilestir`: HarfSecmeSahneKurucu'nun BitisPaneli çocuklarını silmesini kaldır, sahnede kur, `BitisRefleriniBagla` ile bağla (AUDIT.md "Bake haritası").
