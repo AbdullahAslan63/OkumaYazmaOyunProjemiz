@@ -183,7 +183,8 @@ public class GeriBildirimYoneticisi : MonoBehaviour
         }
     }
 
-    private void GizleHepsi()
+    /// <summary>Tik/çarpıyı ve efekti eski ebeveynine geri alıp gizler (balon silinmeden önce de çağrılır).</summary>
+    public void GizleHepsi()
     {
         if (dogruGorsel != null)
         {

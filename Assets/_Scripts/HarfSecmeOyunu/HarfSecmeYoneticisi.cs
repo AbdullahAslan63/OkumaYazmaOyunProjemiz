@@ -912,6 +912,10 @@ public class HarfSecmeYoneticisi : MonoBehaviour
 
     void SecenekleriTemizle()
     {
+        // Tik/çarpı balonun çocuğu olarak taşınır: balonlarla birlikte yok olmasın diye önce geri al
+        if (geriBildirim != null)
+            geriBildirim.GizleHepsi();
+
         for (int i = 0; i < aktifSecenekler.Count; i++)
         {
             if (aktifSecenekler[i] != null)
