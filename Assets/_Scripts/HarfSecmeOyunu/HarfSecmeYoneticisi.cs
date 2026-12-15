@@ -895,6 +895,11 @@ public class HarfSecmeYoneticisi : MonoBehaviour
                 bitisYildizlari[i].color = i < yildiz ? sari : soluk;
                 bitisYildizlari[i].gameObject.SetActive(true);
             }
+
+            // Yıldızlar sırayla büyür, her birinde patlama; 2+ yıldızda konfeti
+            EfektYoneticisi efekt = EfektYoneticisi.GarantiEt();
+            if (efekt != null)
+                efekt.YildizKutlamasi(bitisYildizlari, yildiz);
         }
 
         // Butonlar görünür kalsın (sahne/kurucu pasif bıraktıysa)

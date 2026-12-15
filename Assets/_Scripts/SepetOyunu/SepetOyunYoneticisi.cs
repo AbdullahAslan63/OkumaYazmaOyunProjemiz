@@ -900,6 +900,13 @@ public class SepetOyunYoneticisi : MonoBehaviour
             bitisYildizlari[i].color = i < sariYildiz ? sari : soluk;
             bitisYildizlari[i].gameObject.SetActive(true);
         }
+
+        // Yıldızlar sırayla büyür, her birinde patlama; 2+ yıldızda konfeti
+        EfektYoneticisi efekt = EfektYoneticisi.GarantiEt();
+        if (efekt != null)
+        {
+            efekt.YildizKutlamasi(bitisYildizlari, sariYildiz);
+        }
     }
 
     /// <summary>Skora göre kısa tebrik (0 doğru → teşvik).</summary>

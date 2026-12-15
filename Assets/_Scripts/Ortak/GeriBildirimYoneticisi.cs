@@ -36,6 +36,11 @@ public class GeriBildirimYoneticisi : MonoBehaviour
         if (parlıltıEfekti != null)
             parlıltıEfekti.Play();
 
+        // Overlay tuvalde görünen yıldız patlaması (ParticleSystem Overlay'de kamera dışında kalabilir)
+        EfektYoneticisi efekt = EfektYoneticisi.GarantiEt();
+        if (efekt != null && dogruGorsel != null)
+            efekt.Patlat(EfektYoneticisi.EkranNoktasi(dogruGorsel), EfektTuru.Yildiz);
+
         if (SesYoneticisi.Instance != null)
         {
             SesYoneticisi.Instance.DogruSesiCal();
@@ -52,9 +57,10 @@ public class GeriBildirimYoneticisi : MonoBehaviour
         HedefeTasi(yanlisGorsel, hedef, false);
         GorseliGoster(yanlisGorsel, dogruGorsel);
 
-        // Yanlışta da kısa partikül (aynı burst varsa)
-        if (parlıltıEfekti != null && hedef != null)
-            parlıltıEfekti.Play();
+        // Yanlışta kutlama değil, nazik gri-mavi toz (altın burst çocuğa karışık mesaj veriyordu)
+        EfektYoneticisi efekt = EfektYoneticisi.GarantiEt();
+        if (efekt != null && yanlisGorsel != null)
+            efekt.Patlat(EfektYoneticisi.EkranNoktasi(yanlisGorsel), EfektTuru.Toz);
 
         if (SesYoneticisi.Instance != null)
         {
