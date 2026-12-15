@@ -540,6 +540,16 @@ public class SesYoneticisi : MonoBehaviour
     {
         if (harfSesleri == null || harfSesleri.Length == 0) return null;
 
+        // Önce birebir (büyük/küçük duyarlı, kültürsüz) eşleşme: I.wav ile İ.wav ToLowerInvariant'ta
+        // aynı anahtara düşebilir ve çocuk yanlış harfin sesini duyar
+        string tam = harf.ToString();
+        for (int i = 0; i < harfSesleri.Length; i++)
+        {
+            AudioClip clip = harfSesleri[i];
+            if (clip != null && string.Equals(clip.name.Normalize(System.Text.NormalizationForm.FormC), tam, System.StringComparison.Ordinal))
+                return clip;
+        }
+
         string hedef = IsmiNormalizeEt(harf.ToString());
         for (int i = 0; i < harfSesleri.Length; i++)
         {
