@@ -61,6 +61,9 @@ public class HarfSecmeYoneticisi : MonoBehaviour
     private readonly List<GameObject> aktifSecenekler = new List<GameObject>();
     private bool islemYapiliyor;
     private bool oyunBitti;
+
+    // Açılış öğreticisi bu sahne yüklemesinde gösterildi mi (Tekrar'da tekrarlanmaz)
+    private bool ogreticiGosterildi;
     // Intro + animasyon bitene kadar süre durur
     private bool sureAkiyor;
     private int dogruSayisi;
@@ -660,6 +663,22 @@ public class HarfSecmeYoneticisi : MonoBehaviour
         {
             RectTransform rt = aktifSecenekler[i].GetComponent<RectTransform>();
             if (rt != null) rt.anchoredPosition = hedefler[i];
+        }
+
+        // Öğretici: sahne açılışındaki ilk soruda (Tekrar'da gösterilmez). Süre ondan sonra başlar;
+        // balonlar öğretici boyunca tıklanamaz.
+        if (!ogreticiGosterildi)
+        {
+            ogreticiGosterildi = true;
+            for (int i = 0; i < balonlar.Count; i++)
+            {
+                if (balonlar[i] != null && balonlar[i].DogruSecenekMi())
+                {
+                    yield return OgreticiYoneticisi.GarantiEt().Oynat(
+                        OgreticiAdimi.Dokun(OgreticiYoneticisi.EkranNoktasi(balonlar[i].gameObject)));
+                    break;
+                }
+            }
         }
 
         for (int i = 0; i < balonlar.Count; i++)
