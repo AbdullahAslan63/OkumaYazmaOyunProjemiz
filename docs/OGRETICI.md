@@ -24,7 +24,7 @@ Sahne açılır → "Hangisinin baş harfi" sesi → ilk harf + seçenekler geli
 - `OgreticiAdimi` (struct + `OgreticiAdimTuru`): veri. Konumlar **ekran pikselidir**.
 - `OgreticiYoneticisi`: oyun canvas'ının altında durur, `GarantiEt()` yoksa kurar. Sahneye elle `Ogretici` nesnesi (RectTransform + bileşen + `el` / `elGorseli` / `dokunmaHalkasi` bağlı) konursa o kullanılır; kod yalnızca eksikleri doldurur (projenin genel deseni).
 - `EkranNoktasi(GameObject)`: dünya uzayı (SpriteRenderer sınırı merkezi) ve UI (RectTransform merkezi) nesneyi ekran noktasına çevirir.
-- Görsel: `Assets/_Art/Ortak/Resources/Ogretici/el_imleci.png` (kaynak: `el_imleci.svg` aynı klasörde olmalı değil; `tools/gece/` altında yeniden üretilir, bkz. aşağıda). Import ayarı `Editor/OgreticiDokuAyari` ile verilir.
+- Görsel: `Assets/_Art/Ortak/Resources/Ogretici/el_imleci.png` (kaynak SVG: `tools/gece/el_imleci.svg`; yeniden üretmek için `rsvg-convert -w 256 -h 256 tools/gece/el_imleci.svg -o Assets/_Art/Ortak/Resources/Ogretici/el_imleci.png`; parmak ucu sprite'ın (0.445, 0.93) noktasıdır). Import ayarı `Editor/OgreticiDokuAyari` ile verilir.
 
 ## Yeni seviye için öğretici planlama
 1. Mini oyun yöneticisinin açılış coroutine'inde, **ilk tur görünür olduktan sonra, süre başlamadan önce** şunu ekleyin:
