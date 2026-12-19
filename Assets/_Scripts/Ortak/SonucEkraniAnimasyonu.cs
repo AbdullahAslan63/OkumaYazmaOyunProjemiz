@@ -27,8 +27,9 @@ public class SonucEkraniAnimasyonu : MonoBehaviour
     public float butonGecikmesi = 0.55f;
     public float butonAcilisSuresi = 0.4f;
 
-    Vector2 kurdeleTaban;
-    Vector2 tebrikTaban;
+    // Sahneye kaydedilen kartta da korunsun (Bagla yalnız kurulumda çağrılır)
+    [SerializeField, HideInInspector] Vector2 kurdeleTaban;
+    [SerializeField, HideInInspector] Vector2 tebrikTaban;
     float baslangic;
 
     /// <summary>Kurucu parçaları bağlar; taban konumlar burada saklanır.</summary>

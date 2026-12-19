@@ -34,9 +34,31 @@ public static class YumusakPariltiYardimcisi
         if (elipsSprite != null)
             return elipsSprite;
 
+        // Bake edilmiş PNG (sahnedeki butonlar asset'e başvursun diye; 128 ppu = 1 birim) [ARC-1]
+        elipsSprite = Resources.Load<Sprite>(UiSekilleri.ResourcesKlasoru + ElipsAdi);
+        if (elipsSprite != null)
+            return elipsSprite;
+
         elipsSprite = SoftDiskOlustur(128, 0.98f, 0.82f, 1.25f);
-        elipsSprite.name = "PariltiElips";
+        elipsSprite.name = ElipsAdi;
         return elipsSprite;
+    }
+
+    public const string ElipsAdi = "PariltiElips";
+    static bool okunabilirUret;
+
+    /// <summary>Editor bake aracı için elipsin okunabilir dokusu (önbelleğe girmez).</summary>
+    public static Texture2D ElipsBakeDokusu()
+    {
+        okunabilirUret = true;
+        try
+        {
+            return SoftDiskOlustur(128, 0.98f, 0.82f, 1.25f).texture;
+        }
+        finally
+        {
+            okunabilirUret = false;
+        }
     }
 
     /// <summary>Merkez + yıldız kolları (harf arkası).</summary>
@@ -296,7 +318,7 @@ public static class YumusakPariltiYardimcisi
             }
         }
 
-        tex.Apply(false, true);
+        tex.Apply(false, !okunabilirUret);
         return Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), size);
     }
 }

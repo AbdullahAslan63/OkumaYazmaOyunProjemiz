@@ -11,17 +11,58 @@ public static class UiSekilleri
     // Yuvarlak dörtgen dokusunun köşe yarıçapı (piksel = UI birimi, ppu 100)
     public const float KoseYaricapi = 48f;
 
+    // Bake edilmiş PNG'ler (Assets/_Art/Ortak/Resources/UI/Sekiller); sahneye kaydedilebilmeleri için
+    // önce bunlar yüklenir, yoksa doku kodla çizilir.
+    public const string ResourcesKlasoru = "UI/Sekiller/";
+    public const string YuvarlakDortgenAdi = "UiYuvarlakDortgen";
+    public const string DaireAdi = "UiDaire";
+    public const string IsinlarAdi = "UiIsinlar";
+    public const string DuzBeyazAdi = "UiDuzBeyaz";
+
     static Sprite yuvarlakDortgen;
     static Sprite daire;
     static Sprite isinlar;
     static Sprite duzBeyaz;
 
+    // Editor bake aracı okunabilir doku ister; normalde GPU'ya yüklenip CPU kopyası bırakılır
+    static bool okunabilirUret;
+
+    static Sprite AssettenYukle(string ad)
+    {
+        return Resources.Load<Sprite>(ResourcesKlasoru + ad);
+    }
+
+    /// <summary>Editor bake aracı için: şeklin önbelleksiz, okunabilir dokusu.</summary>
+    public static Texture2D BakeIcinDoku(string ad)
+    {
+        okunabilirUret = true;
+        try
+        {
+            switch (ad)
+            {
+                case YuvarlakDortgenAdi: return YuvarlakDortgenCiz().texture;
+                case DaireAdi: return DaireCiz().texture;
+                case IsinlarAdi: return IsinlarCiz().texture;
+                case DuzBeyazAdi: return DuzBeyazCiz().texture;
+                default: return null;
+            }
+        }
+        finally
+        {
+            okunabilirUret = false;
+        }
+    }
+
     /// <summary>9 dilimli yuvarlak köşeli dörtgen. Image'ı <see cref="YuvarlakKoseUygula"/> ile kullanın.</summary>
     public static Sprite YuvarlakDortgenAl()
     {
-        if (yuvarlakDortgen != null)
-            return yuvarlakDortgen;
+        if (yuvarlakDortgen == null) yuvarlakDortgen = AssettenYukle(YuvarlakDortgenAdi);
+        if (yuvarlakDortgen == null) yuvarlakDortgen = YuvarlakDortgenCiz();
+        return yuvarlakDortgen;
+    }
 
+    static Sprite YuvarlakDortgenCiz()
+    {
         const int n = 128;
         float r = KoseYaricapi;
         Color[] px = new Color[n * n];
@@ -40,18 +81,22 @@ public static class UiSekilleri
         }
 
         Texture2D tex = DokuOlustur(n, px);
-        yuvarlakDortgen = Sprite.Create(tex, new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f, 0,
+        Sprite sp = Sprite.Create(tex, new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f, 0,
             SpriteMeshType.FullRect, new Vector4(r, r, r, r));
-        yuvarlakDortgen.name = "UiYuvarlakDortgen";
-        return yuvarlakDortgen;
+        sp.name = YuvarlakDortgenAdi;
+        return sp;
     }
 
     /// <summary>Kenarı yumuşatılmış (anti-alias) dolu daire.</summary>
     public static Sprite DaireAl()
     {
-        if (daire != null)
-            return daire;
+        if (daire == null) daire = AssettenYukle(DaireAdi);
+        if (daire == null) daire = DaireCiz();
+        return daire;
+    }
 
+    static Sprite DaireCiz()
+    {
         const int n = 256;
         float yari = n * 0.5f;
         Color[] px = new Color[n * n];
@@ -64,17 +109,21 @@ public static class UiSekilleri
             }
         }
 
-        daire = Sprite.Create(DokuOlustur(n, px), new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f);
-        daire.name = "UiDaire";
-        return daire;
+        Sprite sp = Sprite.Create(DokuOlustur(n, px), new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f);
+        sp.name = DaireAdi;
+        return sp;
     }
 
     /// <summary>Merkezden yayılan güneş ışınları (18 ışın, dışa doğru solar). Kutlama arka planı için.</summary>
     public static Sprite IsinlarAl()
     {
-        if (isinlar != null)
-            return isinlar;
+        if (isinlar == null) isinlar = AssettenYukle(IsinlarAdi);
+        if (isinlar == null) isinlar = IsinlarCiz();
+        return isinlar;
+    }
 
+    static Sprite IsinlarCiz()
+    {
         const int n = 512;
         const int isinSayisi = 18;
         float yari = n * 0.5f;
@@ -102,24 +151,28 @@ public static class UiSekilleri
             }
         }
 
-        isinlar = Sprite.Create(DokuOlustur(n, px), new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f);
-        isinlar.name = "UiIsinlar";
-        return isinlar;
+        Sprite sp = Sprite.Create(DokuOlustur(n, px), new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f);
+        sp.name = IsinlarAdi;
+        return sp;
     }
 
     /// <summary>4×4 opak beyaz sprite (tam ekran perde vb.).</summary>
     public static Sprite DuzBeyazAl()
     {
-        if (duzBeyaz != null)
-            return duzBeyaz;
+        if (duzBeyaz == null) duzBeyaz = AssettenYukle(DuzBeyazAdi);
+        if (duzBeyaz == null) duzBeyaz = DuzBeyazCiz();
+        return duzBeyaz;
+    }
 
+    static Sprite DuzBeyazCiz()
+    {
         const int n = 4;
         Color[] px = new Color[n * n];
         for (int i = 0; i < px.Length; i++)
             px[i] = Color.white;
-        duzBeyaz = Sprite.Create(DokuOlustur(n, px), new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f);
-        duzBeyaz.name = "UiDuzBeyaz";
-        return duzBeyaz;
+        Sprite sp = Sprite.Create(DokuOlustur(n, px), new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f);
+        sp.name = DuzBeyazAdi;
+        return sp;
     }
 
     /// <summary>
@@ -143,7 +196,7 @@ public static class UiSekilleri
         tex.filterMode = FilterMode.Bilinear;
         tex.wrapMode = TextureWrapMode.Clamp;
         tex.SetPixels(px);
-        tex.Apply(false, true);
+        tex.Apply(false, !okunabilirUret);
         return tex;
     }
 }

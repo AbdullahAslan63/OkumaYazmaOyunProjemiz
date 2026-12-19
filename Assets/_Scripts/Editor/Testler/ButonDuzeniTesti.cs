@@ -100,7 +100,11 @@ public class ButonDuzeniTesti
         // OyunFontu'nda "⌂" yok: ikon sprite olmalı, metin glifi olmamalı
         Sprite ev = SonucButonSatiri.EvSpriteAl();
         Assert.IsNotNull(ev);
-        Color[] px = ev.texture.GetPixels();
+        // Çalışma zamanı sprite'ı bake edilmiş (okunamaz) PNG; çizimin kendisi okunabilir kopyada denetlenir
+        Sprite cizim = SonucButonSatiri.EvCiz(true);
+        Color[] px = cizim.texture.GetPixels();
+        Object.DestroyImmediate(cizim.texture);
+        Object.DestroyImmediate(cizim);
         int dolu = 0;
         foreach (Color c in px)
             if (c.a > 0.5f) dolu++;

@@ -161,8 +161,7 @@ public static class SonucKarti
             satir.anchoredPosition = new Vector2(0f, -228f);
 
         // Kontur en sonda: font malzemesi sorun çıkarsa kart yarım kalmasın
-        OyunFontu.Kontur(tebrik, 0.26f, new Color32(150, 25, 70, 255));
-        OyunFontu.Kontur(skor, 0.22f, new Color32(10, 80, 75, 255));
+        KonturlariUygula(tebrik, skor);
 
         SonucEkraniAnimasyonu anim = panel.GetComponent<SonucEkraniAnimasyonu>();
         if (anim == null) anim = panel.AddComponent<SonucEkraniAnimasyonu>();
@@ -174,6 +173,16 @@ public static class SonucKarti
         p.yildizlar = yildizlar;
         p.dugmeler = dugmeler;
         return p;
+    }
+
+    /// <summary>
+    /// Tebrik ve skor konturları. TMP örnek malzemesi sahneye kaydedilmediği için sahnede hazır duran
+    /// kartta da çalışma zamanında yeniden çağrılır.
+    /// </summary>
+    public static void KonturlariUygula(TMP_Text tebrik, TMP_Text skor)
+    {
+        OyunFontu.Kontur(tebrik, 0.26f, new Color32(150, 25, 70, 255));
+        OyunFontu.Kontur(skor, 0.22f, new Color32(10, 80, 75, 255));
     }
 
     // Sönük yıldız: koyu, yarı saydam siluet; yanan yıldızdan küçük

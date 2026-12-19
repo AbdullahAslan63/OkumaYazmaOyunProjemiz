@@ -80,11 +80,18 @@ public static class SonucButonSatiri
     /// </summary>
     public static Sprite EvSpriteAl()
     {
-        if (evSprite != null)
-        {
-            return evSprite;
-        }
+        if (evSprite == null)
+            evSprite = Resources.Load<Sprite>(UiSekilleri.ResourcesKlasoru + EvIkonuAdi);
+        if (evSprite == null)
+            evSprite = EvCiz(false);
+        return evSprite;
+    }
 
+    public const string EvIkonuAdi = "EvIkonu";
+
+    /// <summary>Ev ikonunu kodla çizer; <paramref name="okunabilir"/> Editor bake aracı içindir.</summary>
+    public static Sprite EvCiz(bool okunabilir)
+    {
         const int n = 128;
         const int ss = 3;
         Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
@@ -114,10 +121,10 @@ public static class SonucButonSatiri
         }
 
         tex.SetPixels(px);
-        tex.Apply();
-        evSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
-        evSprite.name = "EvIkonu";
-        return evSprite;
+        tex.Apply(false, !okunabilir);
+        Sprite sp = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);
+        sp.name = EvIkonuAdi;
+        return sp;
     }
 
     // Normalize (0..1, y yukarı): çatı üçgeni + gövde, kapı oyuk
