@@ -2,7 +2,10 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
@@ -134,6 +137,61 @@ public class SonucKartiTesti
             gorulenIlk.Add(secim[0].name);
         }
         Assert.Greater(gorulenIlk.Count, 1, "Seçim rastgele olmalı (hep aynı balon değil)");
+    }
+
+    [Test]
+    public void Sekiller_BakeEdilmisPngdenGelir_SahneyeKaydedilebilir()
+    {
+        Sprite[] sekiller =
+        {
+            UiSekilleri.YuvarlakDortgenAl(), UiSekilleri.DaireAl(), UiSekilleri.IsinlarAl(), UiSekilleri.DuzBeyazAl(),
+            SonucButonSatiri.EvSpriteAl(), YumusakPariltiYardimcisi.ElipsSpriteAl()
+        };
+        foreach (Sprite sp in sekiller)
+            Assert.IsTrue(EditorUtility.IsPersistent(sp), sp.name + " asset değil (Oyun → UI Sekillerini PNG Olarak Yaz)");
+        Assert.AreEqual(new Vector4(48f, 48f, 48f, 48f), UiSekilleri.YuvarlakDortgenAl().border, "9 dilim kenarı");
+        Assert.AreEqual(128f, YumusakPariltiYardimcisi.ElipsSpriteAl().pixelsPerUnit, "Elips dünya boyutu 1 birim kalmalı");
+    }
+
+    [Test]
+    public void HarfSecmeSahnesi_BitisKartiSahnede_SpritelarAsset_RefsBagli()
+    {
+        Scene sahne = EditorSceneManager.OpenScene("Assets/Scenes/HarfSecmeOyunu.unity", OpenSceneMode.Additive);
+        try
+        {
+            HarfSecmeYoneticisi y = null;
+            foreach (GameObject kok in sahne.GetRootGameObjects())
+            {
+                y = kok.GetComponentInChildren<HarfSecmeYoneticisi>(true);
+                if (y != null) break;
+            }
+            Assert.IsNotNull(y, "HarfSecmeYoneticisi yok");
+            Assert.IsNotNull(y.bitisPaneli, "bitisPaneli atanmamış");
+            Assert.IsFalse(y.bitisPaneli.activeSelf, "Bitiş paneli pasif başlamalı");
+
+            MethodInfo gecerli = typeof(HarfSecmeSahneKurucu).GetMethod("BitisKartGecerliMi", BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.IsTrue((bool)gecerli.Invoke(null, new object[] { y.bitisPaneli }), "Sahnedeki kart eksik: Oyun → Bitis Kartini Sahnede Kur");
+            Assert.AreEqual(1, y.bitisPaneli.GetComponentsInChildren<SonucEkraniAnimasyonu>(true).Length, "Tek animasyon bileşeni");
+
+            foreach (Image im in y.bitisPaneli.GetComponentsInChildren<Image>(true))
+            {
+                Assert.IsNotNull(im.sprite, im.name + " sprite'ı boş (kayıtta kaybolmuş olabilir)");
+                Assert.IsTrue(EditorUtility.IsPersistent(im.sprite), im.name + " asset olmayan sprite'a başvuruyor");
+            }
+
+            Assert.IsNotNull(y.bitisTebrikYazisi);
+            Assert.IsNotNull(y.bitisSkorYazisi);
+            Assert.IsNotNull(y.tekrarDeneButonu);
+            Assert.IsNotNull(y.anaMenuButonu);
+            Assert.IsNotNull(y.sonrakiLevelButonu);
+            Assert.AreEqual(3, y.bitisYildizlari.Length);
+            foreach (Image yildiz in y.bitisYildizlari)
+                Assert.IsNotNull(yildiz);
+        }
+        finally
+        {
+            EditorSceneManager.CloseScene(sahne, true);
+        }
     }
 }
 #endif

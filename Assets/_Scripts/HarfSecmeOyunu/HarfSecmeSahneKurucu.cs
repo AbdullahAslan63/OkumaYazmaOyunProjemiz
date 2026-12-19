@@ -290,7 +290,8 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
     }
 
     /// <summary>
-    /// Sahne hâlâ eski düz paneli tutuyor (yalnız Süper!); her Play'de L1 kartına zorla çevir.
+    /// Bitiş paneli: sahnede kaydedilmiş ortak kart (SonucKarti) varsa bağlanır; yoksa kodla kurulur.
+    /// Sahnedeki kartı yeniden üretmek için Editor menüsü: Araçlar → Okuma Yazma → Bitiş kartını sahnede kur.
     /// </summary>
     void BitisPaneliniPariteKur(Transform canvasT)
     {
@@ -313,13 +314,18 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         pRt.offsetMin = Vector2.zero;
         pRt.offsetMax = Vector2.zero;
 
-        // Perde rengi ve sprite'ı SonucKarti.Kur verir
+        // Sahnede hazır kart varsa ona bağlan, silme [ARC-1]. Yoksa (eski sahne / yarım kart) yeniden kur.
+        if (BitisKartGecerliMi(panel) && BitisRefleriniBagla(panel))
+        {
+            SonucKarti.KonturlariUygula(yonetici.bitisTebrikYazisi, yonetici.bitisSkorYazisi);
+        }
+        else
+        {
+            for (int i = panel.transform.childCount - 1; i >= 0; i--)
+                DestroyImmediate(panel.transform.GetChild(i).gameObject);
+            BitisKartiniLevel1TarziKur(panel);
+        }
 
-        // Eski çocukları sil (BitisTebrik düz panel, eksik butonlar vb.)
-        for (int i = panel.transform.childCount - 1; i >= 0; i--)
-            DestroyImmediate(panel.transform.GetChild(i).gameObject);
-
-        BitisKartiniLevel1TarziKur(panel);
         panel.SetActive(false);
         yonetici.bitisPaneli = panel;
         yonetici.anaMenuSahneAdi = "LevelEkranı";
@@ -415,6 +421,36 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         yonetici.sonrakiLevelButonu = sonraki;
         return true;
     }
+
+#if UNITY_EDITOR
+    /// <summary>
+    /// Editor (Edit modu): sahnedeki BitisPaneli'nin çocuklarını silip ortak kartı sahnede kurar.
+    /// Çağıran sahneyi kaydeder. Menü: Oyun → Bitiş Kartını Sahnede Kur (HarfSecme). [ARC-1]
+    /// </summary>
+    public GameObject BitisKartiniSahnedeKur()
+    {
+        if (yonetici == null)
+            yonetici = GetComponent<HarfSecmeYoneticisi>();
+        if (yonetici == null)
+            return null;
+
+        GameObject panel = yonetici.bitisPaneli;
+        if (panel == null)
+        {
+            Canvas canvas = SahneGecisi.OyunCanvasiniBul();
+            Transform t = canvas != null ? canvas.transform.Find("BitisPaneli") : null;
+            if (t != null) panel = t.gameObject;
+        }
+        if (panel == null)
+            return null;
+
+        for (int i = panel.transform.childCount - 1; i >= 0; i--)
+            UnityEditor.Undo.DestroyObjectImmediate(panel.transform.GetChild(i).gameObject);
+        BitisKartiniLevel1TarziKur(panel);
+        panel.SetActive(false);
+        return panel;
+    }
+#endif
 
     /// <summary>Ortak canlı bitiş kartı (SonucKarti); Level 1 ile birebir aynı görünüm.</summary>
     void BitisKartiniLevel1TarziKur(GameObject panel)
