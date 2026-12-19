@@ -24,6 +24,8 @@ P0 yok: depoda ve geçmişte sır yok (`git log --all -S'PRIVATE KEY'` boş), ye
 | ARC-1, ARC-2 | L2 bitiş kartı iki kez kuruluyordu; `DoluBeyazSprite`, `Panel`, `KonturUygula`, `turuncuDaireSprite` silindi. `BitisRefleriniBagla`/`BitisKartGecerliMi` sahneye taşıma için bırakıldı | edad4fb |
 | UX-7, UX-19 | Android Geri / Escape: oyunda duraklat, menüde devam, haritada geri (`GeriTusu`). Duraklatınca `AudioListener.pause` | 826c669 |
 | UX-20, UX-27, UX-28, UX-15 | Yanan yıldız kendi renginde (sarı çarpımı yüzü bozuyordu), sönük küçük koyu siluet ve sallanmıyor; yıldız başına çınlama; kart 40 birim uzadı (rozet-buton boşluğu); L1 "Puan" → "Doğru" | 7b95ee4 |
+| ARC-1, ARC-2 (HarfSecme) | Bitiş kartı HarfSecmeOyunu sahnesinde; Play'de silinip yeniden kurulmuyor, sahnedeki karta bağlanıyor (yoksa kodla kurar). Eski, her Play'de silinen BitisPaneli çocukları kaldırıldı | çözüldü (7b9dcc8, doğrulayıcı düzeltmeleri 71c1b1b) |
+| ARC-14 (kısmen) | Kart/buton şekilleri PNG asset (`Resources/UI/Sekiller`); açılışta CPU'da doku çizimi yok. Kartın ilk bitişe ertelenmesi gerekmedi (HarfSecme'de sahnede hazır) | çözüldü (b9eb289) |
 | DEP-1, DEP-2, DEP-3, DEP-5 (= SEC-1/SEC-2) | 11 kullanılmayan paket + 19 modül (`unityanalytics`, `unitywebrequest*` dahil) çıkarıldı; MCP paketi `81542a7e` commit'ine sabitlendi; URP 17.5.0 | 847070c |
 
 ## Açık (2026-12-19, yeni ya da değişmiş)
@@ -34,7 +36,7 @@ P0 yok: depoda ve geçmişte sır yok (`git log --all -S'PRIVATE KEY'` boş), ye
 
 **P2**
 - **ARC-13** Soru başlığı/büyük harf/sayaç yerleşimi üç yerde: `HarfSecmeYoneticisi.SoruUiHazirla`, `HarfSecmeSahneKurucu` ve `Bolum1KurulumEditor`. Yönetici kurucunun değerlerini eziyor. Tek `HudKur()`a topla. M.
-- **ARC-14** `SonucKarti.Kur` sahne `Awake`'inde 512² ışın + 256² daire + ev dokusunu CPU'da üretiyor (önbellekli, uygulama başına bir kez). Kartı ilk bitişe ertele ya da PNG'ye bake et; `EvSpriteAl`'a `Apply(false,true)`. M.
+- ~~ARC-14~~ şekiller PNG'ye bake edildi (b9eb289). Kalan: Sepet'te kart hâlâ `Awake`'te kodla kuruluyor (ARC-1 Sepet adımıyla kalkar).
 - **DEP-6** INTERNET izni: MCP `unitywebrequest`'e bağlı olduğu sürece APK'ya girebilir. Android derlemesinde `aapt dump permissions` ile bak; gerekirse yayın derlemesinde MCP'yi çıkar. M.
 - UX-8 (safeArea), UX-11 (boşta ipucu), UX-12/13 (küçük çıkış/duraklat düğmeleri, onaysız yıkıcı eylemler), UX-18 (veri yoksa boş ekran), PERF-4/7/9, SEC-3: değişmedi.
 
@@ -81,6 +83,7 @@ P0 yok: depoda sır, keystore, ağ çağrısı, çocuk verisi toplayan kod bulun
 
 ## Onay bekleyen (Köklü: evet)
 ### ARC-1 — Kurucular sahne nesnelerini her Play'de silip yeniden kuruyor (P1)
+- **Durum (2026-12-19):** HarfSecme adımı çözüldü (b9eb289, 7b9dcc8). Kalan sıra: Sepet → Level → Avatar. HarfSecme'de GunesSayac hâlâ kodla kuruluyor (güneş/ışın JPEG'i her açılışta işleniyor, PERF-3 ile birlikte yapılmalı).
 - **Konum:** `AvatarSahneKurucu.cs:162-167`, `LevelEkraniKurucu.cs:84-85`, `HarfSecmeSahneKurucu.cs:334-335,645-649`, `SepetDemoKurucu.cs` (`CanvasUiKur`, koruma yok)
 - **Sorun:** Çalışma zamanında kodla kurulan UI Edit modda düzenlenemiyor; sahnedeki karşılıkları Play'de ezilir. İstenen: kurulumu sahneye taşı.
 - **Öneri:** Tek desen "Inspector'da atanmışsa dokunma, yoksa bul, yoksa yarat". Sıra: HarfSecme (zaten büyük ölçüde sahnede; `BitisRefleriniBagla`/`BitisKartGecerliMi` hazır ama çağrılmıyor) → Sepet → Level → Avatar. Ortak parçalar (GunesSayac, BitisPaneli, OyunKarakteri) prefab olsun. Ekrana bağlı yerleşim (`SlotlariEkranaGoreAyarla`, `KonumlariHesapla`) kodda kalır. Ayrıntılı harita: aşağıdaki "Bake haritası".

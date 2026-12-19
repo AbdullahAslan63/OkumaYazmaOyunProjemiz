@@ -2,6 +2,13 @@
 
 Biçim: tarih · karar · neden · sonuç.
 
+## 2026-12-19 (/iyilestir: ARC-1 HarfSecme)
+- **Sahneye taşınan UI yalnız asset'e başvurur.** Kodla çizilen şekiller (yuvarlak dörtgen, daire, ışın, düz beyaz, ev, parıltı elipsi) önce PNG'ye yazıldı (`Assets/_Art/Ortak/Resources/UI/Sekiller`, Editor menüsü + `AssetPostprocessor`). Çalışma zamanında üretilen `Sprite` sahneye kaydedilemez (kayıtta boş kalır); test bunu denetler. Kod yolu yedek olarak durur.
+- **"Bağlan, yoksa kur".** `BitisPaneliniPariteKur` sahnedeki kartı adlarından bulup bağlar; kart yoksa ya da eksikse eskisi gibi kodla kurar. Böylece eski sahneler ve testler bozulmaz, sahne Inspector'dan düzenlenebilir.
+- **TMP konturları çalışma zamanında yeniden uygulanır.** Kontur örnek malzemesi (`fontMaterial`) sahneye kaydedilmez; `SonucKarti.KonturlariUygula` bağlama sırasında çağrılır.
+- **Kurucu bileşeni sahneye eklenmedi.** `HarfSecmeYoneticisi.Awake` onu ekliyor; Editor aracı geçici ekleyip kaldırır, sahnenin bileşen yapısı değişmez.
+- **`OyunFontu.asset` değişikliği commit'lenmedi.** Unity Play/test sırasında dinamik TMP atlasına glif ekleyip dosyayı yeniden yazdı; içerik değişikliği değil.
+
 ## 2026-12-19 (ikinci denetim)
 - **Onay kapısı sorulmadı.** Kullanıcı "tam yetki, bana asla soru sorma" dedi. Yalnızca 2026-12-16'da onaylanmış köklü işler yapıldı (paket temizliği); yeni köklü madde açılmadı, LFS reddi korundu.
 - **Level 2 balonları 8 balonluk havuzdan tekrarsız rastgele.** `GorselKatalogu` zaten 8 balonu içeriyor; yükleme oyuncu derlemesinde de çalışır. Inspector'dan `balonGorselleri` verilirse o kullanılır.
