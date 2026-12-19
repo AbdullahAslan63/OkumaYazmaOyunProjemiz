@@ -407,12 +407,27 @@ public class BalonKuyrugu : MonoBehaviour
         {
             b.cizici.sortingOrder = 3;
         }
+
+        // Ana balona dokununca harf sesi yeniden (UX-3); ölçek kuyrukta yönetildiği için zıplama yok
+        DokununcaTekrarla dokunus = b.kok.GetComponent<DokununcaTekrarla>();
+        if (dokunus == null)
+        {
+            dokunus = b.kok.gameObject.AddComponent<DokununcaTekrarla>();
+        }
+
+        dokunus.ziplamaOlcegi = 1f;
+        dokunus.Dokunuldu = () => SepetOyunYoneticisi.Instance != null && SepetOyunYoneticisi.Instance.SoruyuTekrarla();
     }
 
     // Bekleyen: tag yok, collider kapalı
     private void AnaOzellikleriniKaldir(BalonParca b)
     {
         b.kok.gameObject.tag = "Untagged";
+        DokununcaTekrarla dokunus = b.kok.GetComponent<DokununcaTekrarla>();
+        if (dokunus != null)
+        {
+            dokunus.Dokunuldu = null;
+        }
         // İsim sprite adına dönsün
         if (b.sprite != null)
         {

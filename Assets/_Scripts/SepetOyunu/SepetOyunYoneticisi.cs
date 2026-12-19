@@ -453,6 +453,21 @@ public class SepetOyunYoneticisi : MonoBehaviour
         islemKilitli = false;
     }
 
+    /// <summary>
+    /// Ana balona dokununca harf sesini yeniden çalar (UX-3). Öğretici, geri bildirim ya da
+    /// oyun sonu sırasında kabul etmez.
+    /// </summary>
+    public bool SoruyuTekrarla()
+    {
+        if (!oyunAktif || islemKilitli || aktifHarf == null)
+        {
+            return false;
+        }
+
+        HarfSesiniCal();
+        return true;
+    }
+
     /// <summary>Aktif harfi bir kez seslendirir (null-safe).</summary>
     private void HarfSesiniCal()
     {

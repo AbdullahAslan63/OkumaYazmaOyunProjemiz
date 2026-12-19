@@ -257,6 +257,13 @@ public class HarfSecmeYoneticisi : MonoBehaviour
                 OyunFontu.Kontur(buyukHarf, 0.30f, new Color32(15, 25, 70, 255));
                 BuyukHarfPariltisiniGarantiEt();
                 buyukHarf.transform.SetAsLastSibling();
+
+                // Büyük harfe dokununca harf sesi yeniden (UX-3)
+                buyukHarf.raycastTarget = true;
+                DokununcaTekrarla dokunus = buyukHarf.GetComponent<DokununcaTekrarla>();
+                if (dokunus == null)
+                    dokunus = buyukHarf.gameObject.AddComponent<DokununcaTekrarla>();
+                dokunus.Dokunuldu = SoruyuTekrarla;
             }
         }
         catch (System.Exception e)
@@ -585,6 +592,17 @@ public class HarfSecmeYoneticisi : MonoBehaviour
             SesYoneticisi.Instance.HarfSesiCal(aktifHarf.harf);
 
         StartCoroutine(SecenekleriYerlestir());
+    }
+
+    /// <summary>Büyük harfe dokununca harf sesini yeniden çalar; balonlar kilitliyken (yükseliş, öğretici, geri bildirim) kabul etmez.</summary>
+    public bool SoruyuTekrarla()
+    {
+        if (oyunBitti || islemYapiliyor || aktifHarf == null)
+            return false;
+
+        if (SesYoneticisi.Instance != null)
+            SesYoneticisi.Instance.HarfSesiCal(aktifHarf.harf);
+        return true;
     }
 
     /// <summary>Seçenek tıklanınca; hedef = tik/çarpı konumu (obje).</summary>
