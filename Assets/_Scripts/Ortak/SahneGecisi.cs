@@ -52,6 +52,7 @@ public class SahneGecisi : MonoBehaviour
 
         // Duraklatılmış levelden çıkınca menü donmasın
         Time.timeScale = 1f;
+        AudioListener.pause = false;
 
         SahneGecisi gecis = GarantiEt();
         // Önceki geçiş bitmeden yenisini başlatma
@@ -70,6 +71,7 @@ public class SahneGecisi : MonoBehaviour
             return;
 
         Time.timeScale = 1f;
+        AudioListener.pause = false;
 
         SahneGecisi gecis = GarantiEt();
         if (gecis.gecisSuruyor)

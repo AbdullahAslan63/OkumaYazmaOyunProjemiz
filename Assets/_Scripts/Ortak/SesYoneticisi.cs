@@ -330,7 +330,29 @@ public class SesYoneticisi : MonoBehaviour
     /// <summary>Ortak buton tıklama sesi.</summary>
     public void TiklamaSesiCal()
     {
-        EfektCal(tiklamaSesi);
+        // Ayrı kaynak: duraklat menüsünde AudioListener.pause açıkken de duyulur [UX-19]
+        if (tiklamaSesi == null) return;
+        if (arayuzKaynagi == null)
+        {
+            arayuzKaynagi = gameObject.AddComponent<AudioSource>();
+            arayuzKaynagi.playOnAwake = false;
+            arayuzKaynagi.loop = false;
+            arayuzKaynagi.spatialBlend = 0f;
+            arayuzKaynagi.ignoreListenerPause = true;
+        }
+        arayuzKaynagi.volume = Mathf.Clamp01(efektSesSeviyesi);
+        arayuzKaynagi.PlayOneShot(tiklamaSesi, 1f);
+    }
+
+    // Yalnız buton tıklaması için (duraklatmadan etkilenmez)
+    AudioSource arayuzKaynagi;
+    // Harf sesi bitene kadar soru tekrarı kabul edilmez (üst üste binmesin)
+    float harfSesiBitis = -1f;
+
+    /// <summary>Son çalınan harf sesi hâlâ sürüyor mu (gerçek zaman).</summary>
+    public bool HarfSesiCaliyor
+    {
+        get { return Time.unscaledTime < harfSesiBitis; }
     }
 
     /// <summary>Menüde seçili hayvana göre müzik (loop).</summary>
@@ -499,6 +521,8 @@ public class SesYoneticisi : MonoBehaviour
     {
         AudioClip clip = HarfClipiniBul(harf);
         EfektCal(clip);
+        if (clip != null)
+            harfSesiBitis = Time.unscaledTime + clip.length;
         return clip != null ? clip.length : 0f;
     }
 

@@ -6,13 +6,14 @@ Son güncelleme: 2026-12-19 · Dal: `claude/denetim-20261219` → `gece-calismas
 - 2026-12-16 öğretici/efekt işi `gece-calismasi`'na birleştirildi (628d1e6); Play'de iki seviyede doğrulandı.
 - 2026-12-19: Level 2 rastgele balonlar + büyük soru bandı + canlı ortak bitiş kartı (7c81415); ikinci denetim (AUDIT.md en üst bölüm) ve güvenli düzeltmeler. P0 yok.
 - **Doğrulandı (UnityMCP bağlıyken):** derleme temiz; EditMode 94 test, 93 geçti, 1 Explicit atlandı; L1/L2 soru tekrarı, ARC-8 kilidi, duraklat + ses duraklatma, bitiş kartı 0 ve 2 yıldızla Play'de denendi.
-- **Doğrulanmadı:** paket temizliği (847070c). Unity lock dosyasını yeniden yazdı, ama MCP paketinin URL'si değiştiği için paket yeniden kuruldu ve MCP köprüsü yeniden bağlanmadı; Unity konsolunu göremedim. Statik tarama temiz (ne proje kodu ne sahneler ne MCP kaynağı çıkarılan modülleri kullanıyor). Geri tuşunun gerçek klavye/Android tuşuyla tetiklenmesi de denenmedi (buton yolu denendi).
+- **Paket temizliği (847070c) doğrulandı:** MCP köprüsü yeniden kurulumdan ~25 dk sonra kendiliğinden bağlandı; derleme hatasız, 94 test (93 geçti, 1 Explicit). Yeniden içe aktarma 3 eski uyarıyı gösterdi: `Assets/_Art/Avatar/Profiller/{kus,kedi,tavsan}.png` sprite dikdörtgeni dokunun dışında (Sprite Editor'dan düzelt). Kullanılmayan `Assets/Videolar/Level1/level1-tavşan.mp4` video modülü kalktığı için artık içe aktarılmıyor; Unity içinden silinebilir.
+- **Denenmedi:** Geri tuşunun gerçek klavye/Android tuşuyla tetiklenmesi (buton yolu denendi).
+- **Bilinen:** 11fc541, edad4fb, 826c669 ara commit'leri tek başına derlenmez (`SonucKarti.YildizlariBoya` 7b95ee4'te geliyor); bisect yaparken bu üçünü atla. Geçmiş yeniden yazılmadı.
 - **Yapılamadı:** `/iyilestir` (yalnız kullanıcı başlatabiliyor). ARC-1/ARC-2 sahneye taşıma ve ARC-4/ARC-5 hâlâ bekliyor.
 
 ## Sıradaki adım
-1. Unity'ye bak: Console'da kırmızı hata var mı? `Window → MCP for Unity → Start Server`, Claude Code'da `/mcp`. Hata paket temizliğinden geliyorsa `git revert 847070c`.
-2. Aşağıdaki "Gözle kontrol" listesini oyna (özellikle yeni bitiş kartı ve Geri tuşu).
-3. `/iyilestir` çalıştır: ARC-1/ARC-2 (sahneye taşıma, sıra HarfSecme → Sepet → Level → Avatar), sonra ARC-4/ARC-5.
+1. Aşağıdaki "Gözle kontrol" listesini oyna (özellikle yeni bitiş kartı ve Geri tuşu).
+2. `/iyilestir` çalıştır: ARC-1/ARC-2 (sahneye taşıma, sıra HarfSecme → Sepet → Level → Avatar), sonra ARC-4/ARC-5.
 
 ## Gözle kontrol (2026-12-19)
 - [ ] **L2 balonlar:** her soruda 4 farklı renkli balon; obje plakası balonun içinde.
@@ -20,7 +21,7 @@ Son güncelleme: 2026-12-19 · Dal: `claude/denetim-20261219` → `gece-calismas
 - [ ] **Soru tekrarı:** L2'de büyük harfe, L1'de ortadaki ana balona dokununca harf sesi; öğretici, geri bildirim ve duraklat sırasında çalmıyor; balon zıplamıyor (L1), harf hafif zıplıyor (L2).
 - [ ] **Bitiş kartı:** ışınlar döner, kurdele ve "Süper!/Aferin!/Güzel!/Tekrar dene!" süzülür; yanan yıldızlar kendi renginde ve her biri çınlar; sönükler küçük, koyu, sallanmıyor; 0 yıldızda iki buton ortada.
 - [ ] **Geri tuşu (Android / Escape):** oyunda duraklatır, menüde devam ettirir, haritada önce uzaklaşır sonra geri gider. Avatar ekranında Android varsayılanı (çıkış).
-- [ ] **Duraklatınca** konuşma/müzik durur, Devam'da kaldığı yerden sürer; menü düğme sesleri duyuluyor mu bak (duyulmuyorsa `ignoreListenerPause` gerekir).
+- [ ] **Duraklatınca** konuşma/müzik durur, Devam'da kaldığı yerden sürer; düğme tık sesi duyulur (ayrı kaynak, `ignoreListenerPause`).
 - [ ] L1 sayaç yazısı artık "Doğru: N".
 
 ## Gözle kontrol (2026-12-16'dan kalan)
@@ -69,5 +70,5 @@ Onay kapısı 2026-12-16'da soruldu; 2026-12-19 turunda soru sorulmadı (kullan�
 ## Oturum günlüğü
 - **2026-12-16 denetim:** öğretici (9b754fa, ac94290), efektler (fff37b7) [UX-1/5/6/10], tuval ölçeği (c8b15b6) [UX-2], performans (7a94a33), derle-kontrol (85660dd) [TST-1], ölü kod (db2532a) [ARC-3], I/İ sesi (992ab1d) [UX-14], ikon geri alma (1d31404) [ARC-7], bırakma payı (7434dc7) [UX-4], belgeler (75fb9d1, 85f2f9e). Onay: sahneye taşıma, MiniOyunTaban, paket temizliği; LFS reddedildi.
 - Bilinen küçük artık: öğretici `Oynat` çağrısı try/catch'siz (istisna olursa süre başlamaz, pratikte olası değil).
-- **2026-12-19:** birleştirme 628d1e6; Level 2 balon/soru/bitiş kartı 7c81415; denetim: UX-3 (1102970), SEC-5/8 (1f5d936), testler (49fe8aa), ARC-8 (11fc541), ARC-1/2 çift kart + ölü kod (edad4fb), UX-7/19 Geri + ses duraklatma (826c669), UX-15/20/27/28 yıldızlar + çınlama (7b95ee4), paket temizliği (847070c, doğrulanmadı).
+- **2026-12-19:** birleştirme 628d1e6; Level 2 balon/soru/bitiş kartı 7c81415; denetim: UX-3 (1102970), SEC-5/8 (1f5d936), testler (49fe8aa), ARC-8 (11fc541), ARC-1/2 çift kart + ölü kod (edad4fb), UX-7/19 Geri + ses duraklatma (826c669), UX-15/20/27/28 yıldızlar + çınlama (7b95ee4), paket temizliği (847070c), doğrulayıcı düzeltmeleri: tık sesi ayrı kaynak, harf sesi sürerken tekrar yok, sahne geçişinde ses duraklatma sıfırlanır.
 - **İlk iş (yeni oturum):** Unity konsolunu kontrol et, MCP'yi bağla, `/iyilestir`. HarfSecme için başlangıç: `BitisPaneliniPariteKur` BitisPaneli çocuklarını silip yeniden kuruyor; sahnede kur, `BitisRefleriniBagla` ile bağla (AUDIT.md "Bake haritası").

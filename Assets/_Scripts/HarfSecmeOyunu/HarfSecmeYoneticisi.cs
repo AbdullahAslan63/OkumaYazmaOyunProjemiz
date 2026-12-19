@@ -599,6 +599,8 @@ public class HarfSecmeYoneticisi : MonoBehaviour
     {
         if (oyunBitti || islemYapiliyor || aktifHarf == null)
             return false;
+        if (SesYoneticisi.Instance != null && SesYoneticisi.Instance.HarfSesiCaliyor)
+            return false;
 
         if (SesYoneticisi.Instance != null)
             SesYoneticisi.Instance.HarfSesiCal(aktifHarf.harf);

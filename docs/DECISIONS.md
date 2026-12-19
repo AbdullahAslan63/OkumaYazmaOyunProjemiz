@@ -9,7 +9,9 @@ Biçim: tarih · karar · neden · sonuç.
 - **Yanan yıldız sarıyla boyanmıyor.** `Dogru_Yildiz.png` zaten renkli; sarı çarpımı yüzü çamurlaştırıyordu. Sönük yıldız küçük koyu siluet: fark yalnız renge bağlı değil.
 - **Soru tekrarı ayrı düğme değil, büyük harfe / ana balona dokunmak.** Çocuk zaten oraya bakıyor; yeni düğme ekranı kalabalıklaştırırdı. 1 sn bekleme, öğretici ve geri bildirim sırasında kapalı.
 - **Geri tuşu bir buton bileşeni (`GeriTusu`), merkezî yönetici değil.** Görünür ve tıklanabilir butonun davranışını tekrarlar; yeni ekranlar yalnız butonlarına `GeriTusu.Ekle` der. Avatar ekranında çıkış onayı (UX-12) olmadığından oraya eklenmedi: Android'de Geri varsayılan davranışında kalır.
-- **Paket temizliği statik tarama + Unity çözümlemesiyle yapıldı.** Unity lock dosyasını yeniden yazdı; ardından MCP köprüsü (paket URL'si değiştiği için yeniden kuruldu) bağlanmadı ve derleme sonucu gözle görülemedi. Tek commit (847070c): sorun çıkarsa `git revert 847070c`.
+- **Paket temizliği statik tarama + Unity çözümlemesiyle yapıldı.** Kalan paketlerin bağımlılık kapanışı lock'tan hesaplandı; proje kodu, sahne bileşen sınıf ID'leri ve sabitlenen MCP kaynağı tarandı. MCP köprüsü paket yeniden kurulduktan bir süre sonra döndü; derleme ve testler temiz. Tek commit (847070c): sorun çıkarsa `git revert 847070c`.
+- **Buton tık sesi ayrı `AudioSource` (`ignoreListenerPause`).** Duraklatma `AudioListener.pause` ile konuşmayı durdurur; tık sesi aynı kaynakta olsaydı duraklat/devam düğmesi sessiz kalırdı.
+- **Ara commit'ler yeniden yazılmadı.** Üç ara commit tek başına derlenmiyor (bkz. PROGRESS.md); push edilmemiş geçmişi bile etkileşimli rebase olmadan düzeltmek riskli, not düşüldü.
 - **`/iyilestir` çalıştırılmadı.** Bu komut yalnızca kullanıcı tarafından başlatılabiliyor (model çağıramaz); adımları elle taklit edilmedi.
 
 ## 2026-12-16 (denetim)

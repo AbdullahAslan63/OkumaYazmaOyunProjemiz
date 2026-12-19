@@ -464,6 +464,11 @@ public class SepetOyunYoneticisi : MonoBehaviour
             return false;
         }
 
+        if (SesYoneticisi.Instance != null && SesYoneticisi.Instance.HarfSesiCaliyor)
+        {
+            return false;
+        }
+
         HarfSesiniCal();
         return true;
     }

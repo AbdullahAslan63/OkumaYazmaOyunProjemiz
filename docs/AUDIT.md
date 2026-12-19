@@ -24,7 +24,7 @@ P0 yok: depoda ve geçmişte sır yok (`git log --all -S'PRIVATE KEY'` boş), ye
 | ARC-1, ARC-2 | L2 bitiş kartı iki kez kuruluyordu; `DoluBeyazSprite`, `Panel`, `KonturUygula`, `turuncuDaireSprite` silindi. `BitisRefleriniBagla`/`BitisKartGecerliMi` sahneye taşıma için bırakıldı | edad4fb |
 | UX-7, UX-19 | Android Geri / Escape: oyunda duraklat, menüde devam, haritada geri (`GeriTusu`). Duraklatınca `AudioListener.pause` | 826c669 |
 | UX-20, UX-27, UX-28, UX-15 | Yanan yıldız kendi renginde (sarı çarpımı yüzü bozuyordu), sönük küçük koyu siluet ve sallanmıyor; yıldız başına çınlama; kart 40 birim uzadı (rozet-buton boşluğu); L1 "Puan" → "Doğru" | 7b95ee4 |
-| DEP-1, DEP-2, DEP-3, DEP-5 (= SEC-1/SEC-2) | 11 kullanılmayan paket + 19 modül (`unityanalytics`, `unitywebrequest*` dahil) çıkarıldı; MCP paketi `81542a7e` commit'ine sabitlendi; URP 17.5.0 | (paket commit'i) |
+| DEP-1, DEP-2, DEP-3, DEP-5 (= SEC-1/SEC-2) | 11 kullanılmayan paket + 19 modül (`unityanalytics`, `unitywebrequest*` dahil) çıkarıldı; MCP paketi `81542a7e` commit'ine sabitlendi; URP 17.5.0 | 847070c |
 
 ## Açık (2026-12-19, yeni ya da değişmiş)
 **P1**
