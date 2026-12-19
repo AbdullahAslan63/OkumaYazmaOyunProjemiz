@@ -262,7 +262,7 @@ public class SepetDemoKurucu : MonoBehaviour
         barImg.color = new Color(0.12f, 0.18f, 0.32f, 0.82f);
 
         // Puan yazısı
-        TextMeshProUGUI skorTmp = UiTmp(bar.transform, "SkorYazisi", "Puan: 0", 36f, Vector2.zero, new Vector2(260f, 56f));
+        TextMeshProUGUI skorTmp = UiTmp(bar.transform, "SkorYazisi", "Doğru: 0", 36f, Vector2.zero, new Vector2(260f, 56f));
         skorTmp.color = Color.white;
         // Eski metin süre gizlenir (yerine güneş sayacı)
         TextMeshProUGUI sureTmp = UiTmp(canvasGo.transform, "SureYazisi", "01:00", 40f, new Vector2(720f, 480f), new Vector2(220f, 56f));
@@ -638,8 +638,6 @@ public class SepetDemoKurucu : MonoBehaviour
         OrtamPariltilari.GarantiEt(kok.transform, "OrtamPariltilari", yaricap, 5f, 6, false);
     }
 
-    // Yumuşak kenarlı beyaz daire (SpriteRenderer rengi ile turuncu boyanır)
-    private static Sprite turuncuDaireSprite;
 
     // Instantiate için gizli şablon
     private GameObject ObjePrefabSablonuKur(Transform parent)
