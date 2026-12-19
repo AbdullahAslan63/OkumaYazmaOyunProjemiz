@@ -448,91 +448,27 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         return true;
     }
 
-    /// <summary>Level 1 ile aynı bitiş kartı: soft elips, turuncu tebrik, yıldız, skor, butonlar.</summary>
+    /// <summary>Ortak canlı bitiş kartı (SonucKarti); Level 1 ile birebir aynı görünüm.</summary>
     void BitisKartiniLevel1TarziKur(GameObject panel)
     {
-        GameObject kart = new GameObject("BitisKart", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        kart.transform.SetParent(panel.transform, false);
-        RectTransform kRt = kart.GetComponent<RectTransform>();
-        kRt.anchorMin = kRt.anchorMax = kRt.pivot = new Vector2(0.5f, 0.5f);
-        kRt.anchoredPosition = new Vector2(0f, 20f);
-        kRt.sizeDelta = new Vector2(780f, 620f);
-        Image kartImg = kart.GetComponent<Image>();
-        // L1 ile aynı krem kutlama kartı
-        kartImg.sprite = YumusakPariltiYardimcisi.ElipsSpriteAl();
-        kartImg.type = Image.Type.Simple;
-        kartImg.color = new Color(1f, 0.97f, 0.92f, 0.96f);
-        kartImg.raycastTarget = false;
-
-        // Turuncu-altın tebrik (L1 ile aynı) — outline EN SONDA (NRE kartı yarıda bırakmasın)
-        TextMeshProUGUI tebrik = UiTmp(kart.transform, "BitisTebrik", "Süper!", 78f, new Vector2(0f, 210f), new Vector2(700f, 110f));
-        tebrik.fontStyle = FontStyles.Bold;
-        tebrik.alignment = TextAlignmentOptions.Center;
-        tebrik.textWrappingMode = TextWrappingModes.NoWrap;
-        tebrik.color = new Color(1f, 0.45f, 0.15f, 1f);
-        tebrik.enableVertexGradient = true;
-        tebrik.colorGradient = new VertexGradient(
-            new Color32(255, 200, 40, 255),
-            new Color32(255, 120, 40, 255),
-            new Color32(255, 90, 50, 255),
-            new Color32(255, 160, 30, 255));
-
-        // Yıldız grubu
-        GameObject yildizGrup = new GameObject("Yildizlar", typeof(RectTransform));
-        yildizGrup.transform.SetParent(kart.transform, false);
-        RectTransform ygRt = yildizGrup.GetComponent<RectTransform>();
-        ygRt.anchorMin = ygRt.anchorMax = ygRt.pivot = new Vector2(0.5f, 0.5f);
-        ygRt.anchoredPosition = new Vector2(0f, 70f);
-        ygRt.sizeDelta = new Vector2(480f, 140f);
-
-        Sprite yildizSp = ArtSpriteYukle(YildizYolu);
-        Image[] yildizlar = new Image[3];
-        float[] xPos = { -150f, 0f, 150f };
-        for (int i = 0; i < 3; i++)
-        {
-            GameObject y = new GameObject("Yildiz" + (i + 1), typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            y.transform.SetParent(yildizGrup.transform, false);
-            RectTransform yrt = y.GetComponent<RectTransform>();
-            yrt.anchorMin = yrt.anchorMax = yrt.pivot = new Vector2(0.5f, 0.5f);
-            yrt.anchoredPosition = new Vector2(xPos[i], 0f);
-            yrt.sizeDelta = new Vector2(120f, 120f);
-            Image yi = y.GetComponent<Image>();
-            yi.sprite = yildizSp;
-            yi.preserveAspect = true;
-            yi.color = new Color(0.55f, 0.55f, 0.6f, 0.5f);
-            yildizlar[i] = yi;
-        }
-
-        TextMeshProUGUI bitisSkor = UiTmp(kart.transform, "BitisSkor", "Doğru: 0", 52f, new Vector2(0f, -40f), new Vector2(420f, 70f));
-        bitisSkor.fontStyle = FontStyles.Bold;
-        bitisSkor.textWrappingMode = TextWrappingModes.NoWrap;
-        bitisSkor.color = new Color(0.2f, 0.35f, 0.55f, 1f);
-
-        // Buton satırı: Ana Menü | Yeniden Başla | Sonraki Seviye (ortak bileşen)
-        SonucButonSatiri.Dugmeler dugmeler = SonucButonSatiri.Kur(
-            kart.transform,
+        SonucKarti.Parcalar p = SonucKarti.Kur(
+            panel,
+            ArtSpriteYukle(YildizYolu),
             ArtSpriteYukle(TekrarDeneTuruncuYolu),
             ArtSpriteYukle(SonrakiIkonYolu),
             yonetici.AnaMenuyeDon,
             yonetici.TekrarOyna,
             yonetici.SonrakiSeviyeyeGit);
-        Button anaBtn = dugmeler.anaMenu;
-        Button tekrarBtn = dugmeler.tekrar;
-        Button sonrakiBtn = dugmeler.sonraki;
 
-        // Ref'leri outline'dan ÖNCE yaz — NRE olsa bile Inspector dolu kalsın
         yonetici.bitisPaneli = panel;
-        yonetici.bitisTebrikYazisi = tebrik;
-        yonetici.bitisSkorYazisi = bitisSkor;
-        yonetici.bitisYildizlari = yildizlar;
-        yonetici.anaMenuButonu = anaBtn;
-        yonetici.tekrarDeneButonu = tekrarBtn;
-        yonetici.sonrakiLevelButonu = sonrakiBtn;
+        yonetici.bitisTebrikYazisi = p.tebrik;
+        yonetici.bitisSkorYazisi = p.skor;
+        yonetici.bitisYildizlari = p.yildizlar;
+        yonetici.anaMenuButonu = p.dugmeler.anaMenu;
+        yonetici.tekrarDeneButonu = p.dugmeler.tekrar;
+        yonetici.sonrakiLevelButonu = p.dugmeler.sonraki;
         yonetici.anaMenuSahneAdi = "LevelEkranı";
         yonetici.sonrakiSahneAdi = "LevelEkranı";
-
-        KonturUygula(tebrik, 0.28f, new Color32(80, 30, 10, 255));
-        KonturUygula(bitisSkor, 0.15f, new Color32(255, 255, 255, 220));
     }
 
     // Mevcut FB Image'a sprite zorla ata; yoksa oluştur

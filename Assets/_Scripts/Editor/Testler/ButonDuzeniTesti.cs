@@ -131,9 +131,12 @@ public class ButonDuzeniTesti
         foreach (string yol in kurucular)
         {
             string kaynak = File.ReadAllText(yol);
-            StringAssert.Contains("SonucButonSatiri.Kur(", kaynak, yol);
+            // Bitiş kartı ortak SonucKarti'dan; buton satırı da onun içinden SonucButonSatiri ile kurulur
+            StringAssert.Contains("SonucKarti.Kur(", kaynak, yol);
             StringAssert.DoesNotContain("BitisIkonButonuKur", kaynak, yol + ": kopya buton kurucusu kalmamalı");
+            StringAssert.DoesNotContain("new GameObject(\"BitisKart\"", kaynak, yol + ": kopya bitiş kartı kalmamalı");
         }
+        StringAssert.Contains("SonucButonSatiri.Kur(", File.ReadAllText("Assets/_Scripts/Ortak/SonucKarti.cs"));
 
         StringAssert.Contains("SonucButonSatiri.Diz(", File.ReadAllText("Assets/_Scripts/Ortak/DuraklatmaMenusu.cs"));
     }

@@ -80,6 +80,21 @@ public class SecenekBalonu : MonoBehaviour
         }
     }
 
+    /// <summary>Balonun kendi görselini (zarf + sepet) değiştirir; maske şekli de onu izler.</summary>
+    public void BalonGorseliniAyarla(Sprite balon)
+    {
+        if (balon == null)
+            return;
+
+        Image kok = GetComponent<Image>();
+        if (kok == null)
+            return;
+
+        kok.sprite = balon;
+        kok.type = Image.Type.Simple;
+        kok.preserveAspect = true;
+    }
+
     /// <summary>
     /// Balon boyutunu slot ile eşler; objeyi zarf bölgesinde ortalar.
     /// </summary>
@@ -256,6 +271,12 @@ public class SecenekBalonu : MonoBehaviour
         if (buton == null)
             buton = GetComponent<Button>();
         if (buton != null)
+        {
+            // Yükseliş / öğretici sırasında kilitli balon soluk görünmesin (pasif renk tonu = beyaz)
+            ColorBlock renkler = buton.colors;
+            renkler.disabledColor = Color.white;
+            buton.colors = renkler;
             buton.interactable = acik;
+        }
     }
 }

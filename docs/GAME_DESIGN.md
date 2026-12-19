@@ -27,7 +27,7 @@ Chapter 1 teaches vowel first letters: A E I İ O Ö U Ü.
 | Wrong | Cross, `YanlisSesiCal`, corner animal sad, soft grey-blue dust (no celebration effect). |
 | During feedback | The timer pauses (`Duraklat` / `DevamEt`). |
 | Stars | `YildizHesaplayici`: 0 correct = 0 stars (level not completed), 1 = 1 star, 2–4 = 2 stars, 5 or more = 3 stars. The best result per level is saved in `SeviyeIlerleme`; a level unlocks once the previous one has at least 1 star (`SeviyeIlerleme.SeviyeAcikMi`). |
-| End screen | Celebration card, 0–3 stars (lit stars grow one by one with a burst each; confetti from 2 stars), `Doğru: N`, and three icons: Ana Menü, Tekrar, Sonraki Level. With 0 stars Sonraki is hidden and Tekrar is enlarged (`SonucButonlari`). |
+| End screen | Shared lively card (`SonucKarti`, same in both games): purple-pink dim with slowly turning sun rays, orange-framed cream card with confetti dots, the cheer word on a pink ribbon, 3 big stars (middle one larger; lit stars grow one by one with a burst each; confetti from 2 stars), a teal `Doğru: N` pill and three big ringed buttons: Ana Menü (blue), Tekrar (orange), Sonraki Level (green). The card pops in, the ribbon floats, stars rock, buttons pop in last (`SonucEkraniAnimasyonu`). With 0 stars Sonraki is hidden, Tekrar is enlarged and the two remaining buttons are centred (`SonucButonlari`). |
 | Pause | An in-level pause menu with Devam, Tekrar and Ana Menü (`DuraklatmaMenusu`). |
 | Button SFX | `ButonTiklamaSesi` → `TiklamaSesiCal`. |
 
@@ -51,7 +51,8 @@ Removed under this rule: ıhlamur, ışık, ızgara, oje, oklava, usta, uydu, ö
 - **Sonraki Level** leads to `HarfSecmeOyunu`.
 
 ## Level 2: Harf Seçme (`HarfSecmeOyunu`)
-- A large question letter appears with 4 option balloons: 1 correct and 3 distractors, in shuffled slots.
+- The question sentence "Hangisinin baş harfi" sits large (74 pt) on a cream pill with an orange frame, under the top HUD row; the big letter is below it.
+- A large question letter appears with 4 option balloons: 1 correct and 3 distractors, in shuffled slots. Each question gives the 4 options 4 different balloon designs, picked at random from the 8 balloons of chapters 1 and 2 (`HarfSecmeYoneticisi.balonGorselleri`; empty = defaults). Balloons do not fade while locked (rise, tutorial).
 - The balloons rise from the bottom at slightly random speeds; they never pop in.
 - The player taps an option. Tutorial: after the balloons have risen, the hand moves toward the correct balloon and back twice, tapping it (balloons are not tappable meanwhile).
   - Wrong: `wrong_x.png` appears over the balloon and the same question stays.

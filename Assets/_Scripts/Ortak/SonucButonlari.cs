@@ -24,5 +24,41 @@ public static class SonucButonlari
             sonraki.interactable = seviyeGecildi;
             sonraki.gameObject.SetActive(seviyeGecildi);
         }
+
+        SatiriOrtala(tekrar, seviyeGecildi);
+    }
+
+    /// <summary>
+    /// Bitiş kartı satırında Sonraki gizliyse kalan iki buton (Ana Menü | Yeniden Başla) ortalanır;
+    /// görünürse üçlü sıra (Ana Menü | Yeniden Başla | Sonraki) geri gelir.
+    /// </summary>
+    static void SatiriOrtala(Button tekrar, bool ucButon)
+    {
+        if (tekrar == null)
+            return;
+
+        Transform satir = tekrar.transform.parent;
+        if (satir == null || satir.name != "ButonSatiri")
+            return;
+
+        Transform ana = satir.Find("AnaMenu");
+        Transform sonraki = satir.Find("SonrakiLevel");
+        float ara = SonucButonSatiri.SonucAralik;
+        if (ucButon)
+        {
+            SonucButonSatiri.Diz(ana, tekrar.transform, sonraki, ara);
+            return;
+        }
+
+        // İkili: merkeze simetrik
+        XYaz(ana, -ara * 0.5f);
+        XYaz(tekrar.transform, ara * 0.5f);
+    }
+
+    static void XYaz(Transform t, float x)
+    {
+        RectTransform rt = t as RectTransform;
+        if (rt != null)
+            rt.anchoredPosition = new Vector2(x, rt.anchoredPosition.y);
     }
 }

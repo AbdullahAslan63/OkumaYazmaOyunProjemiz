@@ -12,14 +12,20 @@ using UnityEngine.UI;
 public static class SonucButonSatiri
 {
     /// <summary>Bitiş kartında butonlar arası yatay uzaklık.</summary>
-    public const float SonucAralik = 190f;
+    public const float SonucAralik = 235f;
 
     /// <summary>Duraklatma menüsünde butonlar arası yatay uzaklık.</summary>
     public const float DuraklatAralik = 240f;
 
-    // Yan ikonlar soft, Yeniden Başla dominant
-    const float YanBoy = 110f;
-    const float TekrarBoy = 140f;
+    // Yan butonlar büyük ve renkli, Yeniden Başla en büyük (küçük parmak / tahta için)
+    const float YanBoy = 150f;
+    const float TekrarBoy = 178f;
+    // Butonların beyaz dış halkasının kalınlığı
+    const float HalkaKalinligi = 9f;
+
+    static readonly Color AnaMenuRengi = new Color(0.23f, 0.52f, 1f, 1f);
+    static readonly Color TekrarRengi = new Color(1f, 0.5f, 0.15f, 1f);
+    static readonly Color SonrakiRengi = new Color(0.22f, 0.76f, 0.27f, 1f);
 
     /// <summary>Kurulan satırın üç butonu.</summary>
     public struct Dugmeler
@@ -57,15 +63,12 @@ public static class SonucButonSatiri
         RectTransform rt = satir.GetComponent<RectTransform>();
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = new Vector2(0f, -180f);
-        rt.sizeDelta = new Vector2(700f, 150f);
-
-        Color turuncuTok = new Color(1f, 0.5f, 0.22f, 1f);
-        Color turuncuSoft = new Color(1f, 0.62f, 0.38f, 1f);
+        rt.sizeDelta = new Vector2(720f, 190f);
 
         Dugmeler d;
-        d.anaMenu = IkonButonu(satir.transform, "AnaMenu", turuncuSoft, EvSpriteAl(), null, YanBoy, anaMenuEylemi);
-        d.tekrar = IkonButonu(satir.transform, "TekrarDene", turuncuTok, tekrarSprite, null, TekrarBoy, tekrarEylemi);
-        d.sonraki = IkonButonu(satir.transform, "SonrakiLevel", turuncuSoft, sonrakiSprite, "›", YanBoy, sonrakiEylemi);
+        d.anaMenu = IkonButonu(satir.transform, "AnaMenu", AnaMenuRengi, EvSpriteAl(), null, YanBoy, anaMenuEylemi);
+        d.tekrar = IkonButonu(satir.transform, "TekrarDene", TekrarRengi, tekrarSprite, null, TekrarBoy, tekrarEylemi);
+        d.sonraki = IkonButonu(satir.transform, "SonrakiLevel", SonrakiRengi, sonrakiSprite, "›", YanBoy, sonrakiEylemi);
         Diz(d.anaMenu.transform, d.tekrar.transform, d.sonraki.transform, SonucAralik);
         return d;
     }
@@ -151,6 +154,10 @@ public static class SonucButonSatiri
         }
     }
 
+    /// <summary>
+    /// Beyaz halkalı, dolu renkli yuvarlak buton. Yeniden Başla için hazır daire PNG varsa dolgu odur;
+    /// diğerlerinde renkli daire + beyaz ikon (sprite yoksa glif yedeği).
+    /// </summary>
     static Button IkonButonu(
         Transform parent,
         string ad,
@@ -166,22 +173,44 @@ public static class SonucButonSatiri
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         rt.sizeDelta = new Vector2(boy, boy);
 
-        Image img = go.GetComponent<Image>();
-        Button btn = go.GetComponent<Button>();
-        btn.targetGraphic = img;
+        // Kök: beyaz halka (dokunma alanı da budur)
+        Image halka = go.GetComponent<Image>();
+        halka.sprite = UiSekilleri.DaireAl();
+        halka.type = Image.Type.Simple;
+        halka.color = Color.white;
 
-        // Yeniden Başla: tam daire PNG varsa doğrudan kullanılır
-        if (ikonSprite != null && ad == "TekrarDene")
+        // İç dolgu: renkli daire ya da Yeniden Başla PNG'si
+        bool pngDolgu = ikonSprite != null && ad == "TekrarDene";
+        GameObject dolguGo = new GameObject("Dolgu", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        dolguGo.transform.SetParent(go.transform, false);
+        RectTransform dRt = dolguGo.GetComponent<RectTransform>();
+        dRt.anchorMin = dRt.anchorMax = dRt.pivot = new Vector2(0.5f, 0.5f);
+        dRt.anchoredPosition = Vector2.zero;
+        float ic = boy - HalkaKalinligi * 2f;
+        dRt.sizeDelta = new Vector2(ic, ic);
+        Image dolgu = dolguGo.GetComponent<Image>();
+        dolgu.sprite = pngDolgu ? ikonSprite : UiSekilleri.DaireAl();
+        dolgu.preserveAspect = true;
+        dolgu.color = pngDolgu ? Color.white : daireRenk;
+        dolgu.raycastTarget = false;
+
+        Button btn = go.GetComponent<Button>();
+        // Basılı/pasif renk tonu dolguya uygulanır
+        btn.targetGraphic = dolgu;
+
+        if (!pngDolgu)
         {
-            img.sprite = ikonSprite;
-            img.preserveAspect = true;
-            img.color = Color.white;
-        }
-        else
-        {
-            img.sprite = YumusakPariltiYardimcisi.ElipsSpriteAl();
-            img.type = Image.Type.Simple;
-            img.color = daireRenk;
+            // Üst yarıda parlak şerit: şeker buton görünümü
+            GameObject parlakGo = new GameObject("Parlama", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            parlakGo.transform.SetParent(go.transform, false);
+            RectTransform pRt = parlakGo.GetComponent<RectTransform>();
+            pRt.anchorMin = pRt.anchorMax = pRt.pivot = new Vector2(0.5f, 0.5f);
+            pRt.anchoredPosition = new Vector2(0f, ic * 0.22f);
+            pRt.sizeDelta = new Vector2(ic * 0.66f, ic * 0.30f);
+            Image parlak = parlakGo.GetComponent<Image>();
+            parlak.sprite = YumusakPariltiYardimcisi.ElipsSpriteAl();
+            parlak.color = new Color(1f, 1f, 1f, 0.35f);
+            parlak.raycastTarget = false;
 
             if (ikonSprite != null)
             {
@@ -190,7 +219,7 @@ public static class SonucButonSatiri
                 RectTransform iRt = ikonGo.GetComponent<RectTransform>();
                 iRt.anchorMin = iRt.anchorMax = iRt.pivot = new Vector2(0.5f, 0.5f);
                 iRt.anchoredPosition = Vector2.zero;
-                iRt.sizeDelta = new Vector2(64f, 64f);
+                iRt.sizeDelta = new Vector2(ic * 0.56f, ic * 0.56f);
                 Image iImg = ikonGo.GetComponent<Image>();
                 iImg.sprite = ikonSprite;
                 iImg.preserveAspect = true;
@@ -204,7 +233,7 @@ public static class SonucButonSatiri
                 TextMeshProUGUI yazi = yaziGo.AddComponent<TextMeshProUGUI>();
                 OyunFontu.Uygula(yazi);
                 yazi.text = glyphYedek;
-                yazi.fontSize = 56f;
+                yazi.fontSize = ic * 0.6f;
                 yazi.alignment = TextAlignmentOptions.Center;
                 yazi.fontStyle = FontStyles.Bold;
                 yazi.color = Color.white;
@@ -212,8 +241,8 @@ public static class SonucButonSatiri
                 RectTransform yRt = yazi.rectTransform;
                 yRt.anchorMin = yRt.anchorMax = yRt.pivot = new Vector2(0.5f, 0.5f);
                 yRt.anchoredPosition = Vector2.zero;
-                yRt.sizeDelta = new Vector2(100f, 100f);
-                OyunFontu.Kontur(yazi, 0.2f, new Color32(90, 30, 10, 255));
+                yRt.sizeDelta = new Vector2(ic, ic);
+                OyunFontu.Kontur(yazi, 0.2f, new Color32(20, 60, 20, 255));
             }
         }
 

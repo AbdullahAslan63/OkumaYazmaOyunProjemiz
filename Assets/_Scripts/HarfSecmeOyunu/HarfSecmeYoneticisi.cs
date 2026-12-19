@@ -35,6 +35,12 @@ public class HarfSecmeYoneticisi : MonoBehaviour
     public Button sonrakiLevelButonu;
     public TMP_FontAsset soruFontu;
     public string soruBaslikMetni = "Hangisinin baş harfi";
+    [Tooltip("Soru cümlesinin yazı boyutu (büyük ve belirgin)")]
+    public float soruBaslikBoyutu = 74f;
+
+    [Header("Balon görselleri")]
+    [Tooltip("Her soruda 4 seçenek bu listeden rastgele ve birbirinden farklı balon alır. Boşsa Bölüm 1 ve 2 balonları yüklenir.")]
+    public Sprite[] balonGorselleri;
 
     [Header("Süre")]
     // Level 2 turu 60 saniye
@@ -218,17 +224,22 @@ public class HarfSecmeYoneticisi : MonoBehaviour
             {
                 RectTransform rt = soruBaslikYazisi.rectTransform;
                 rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-                rt.anchoredPosition = new Vector2(0f, 455f);
-                rt.sizeDelta = new Vector2(920f, 78f);
+                // Üst HUD satırının (güneş, Doğru: N) altında, harfin üstünde
+                rt.anchoredPosition = new Vector2(0f, 392f);
+                rt.sizeDelta = new Vector2(1000f, 104f);
                 soruBaslikYazisi.text = soruBaslikMetni;
                 soruBaslikYazisi.alignment = TextAlignmentOptions.Center;
-                soruBaslikYazisi.fontSize = 52f;
+                soruBaslikYazisi.textWrappingMode = TextWrappingModes.NoWrap;
+                soruBaslikYazisi.fontSize = soruBaslikBoyutu;
+                soruBaslikYazisi.enableAutoSizing = false;
                 soruBaslikYazisi.fontStyle = FontStyles.Bold;
+                soruBaslikYazisi.characterSpacing = 2f;
+                soruBaslikYazisi.raycastTarget = false;
                 OyunFontu.Uygula(soruBaslikYazisi);
                 soruBaslikYazisi.enableVertexGradient = false;
-                // Açık krem bant üstünde koyu yazı = net okunur
-                soruBaslikYazisi.color = new Color(0.12f, 0.18f, 0.38f, 1f);
-                OyunFontu.Kontur(soruBaslikYazisi, 0.12f, new Color32(255, 255, 255, 180));
+                // Krem hap üstünde koyu lacivert, beyaz konturlu = uzaktan (tahtada) da net
+                soruBaslikYazisi.color = new Color(0.10f, 0.16f, 0.40f, 1f);
+                OyunFontu.Kontur(soruBaslikYazisi, 0.18f, new Color32(255, 255, 255, 255));
                 SoruBaslikBandiniGarantiEt();
                 soruBaslikYazisi.transform.SetAsLastSibling();
             }
@@ -237,8 +248,8 @@ public class HarfSecmeYoneticisi : MonoBehaviour
             {
                 RectTransform brt = buyukHarf.rectTransform;
                 brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(0.5f, 0.5f);
-                brt.anchoredPosition = new Vector2(0f, 340f);
-                brt.sizeDelta = new Vector2(420f, 220f);
+                brt.anchoredPosition = new Vector2(0f, 248f);
+                brt.sizeDelta = new Vector2(420f, 200f);
                 buyukHarf.alignment = TextAlignmentOptions.Center;
                 buyukHarf.fontStyle = FontStyles.Bold;
                 buyukHarf.color = Color.white;
@@ -328,14 +339,30 @@ public class HarfSecmeYoneticisi : MonoBehaviour
         RectTransform brt = bandGo.GetComponent<RectTransform>();
         brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(0.5f, 0.5f);
         brt.anchoredPosition = soruBaslikYazisi.rectTransform.anchoredPosition;
-        brt.sizeDelta = new Vector2(780f, 88f);
+        // Yazı genişliğine göre hap (+ kenar payı)
+        float yaziW = soruBaslikYazisi.GetPreferredValues(soruBaslikMetni).x;
+        float bandW = Mathf.Clamp(yaziW + 110f, 640f, 1180f);
+        brt.sizeDelta = new Vector2(bandW, 118f);
 
+        // Dış: turuncu çerçeve; iç: krem dolgu (net kenarlı hap)
         Image img = bandGo.GetComponent<Image>();
-        img.sprite = YumusakPariltiYardimcisi.ElipsSpriteAl();
-        img.type = Image.Type.Simple;
-        // Açık krem bant — koyu gölge yok, yazı net
-        img.color = new Color(1f, 0.94f, 0.78f, 0.94f);
+        UiSekilleri.YuvarlakKoseUygula(img, 59f);
+        img.color = new Color(1f, 0.58f, 0.12f, 1f);
         img.raycastTarget = false;
+
+        Transform icT = bandGo.transform.Find("Ic");
+        GameObject icGo = icT != null
+            ? icT.gameObject
+            : new GameObject("Ic", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        icGo.transform.SetParent(bandGo.transform, false);
+        RectTransform icRt = icGo.GetComponent<RectTransform>();
+        icRt.anchorMin = icRt.anchorMax = icRt.pivot = new Vector2(0.5f, 0.5f);
+        icRt.anchoredPosition = Vector2.zero;
+        icRt.sizeDelta = brt.sizeDelta - new Vector2(16f, 16f);
+        Image icImg = icGo.GetComponent<Image>();
+        UiSekilleri.YuvarlakKoseUygula(icImg, 51f);
+        icImg.color = new Color(1f, 0.97f, 0.86f, 1f);
+        icImg.raycastTarget = false;
 
         // Bant yazının hemen altında
         bandGo.transform.SetSiblingIndex(Mathf.Max(0, soruBaslikYazisi.transform.GetSiblingIndex()));
@@ -440,7 +467,8 @@ public class HarfSecmeYoneticisi : MonoBehaviour
 
         float ara = Mathf.Min(cw * 0.24f, balonW + cw * 0.02f);
         float basX = -1.5f * ara;
-        float y = -ch * 0.06f;
+        // Soru cümlesi + harf üstte yer alsın diye balonlar biraz aşağıda
+        float y = -ch * 0.06f - 50f;
 
         // Yükseliş ofsetini ekrana göre ayarla
         yukselmeOfsetY = Mathf.Clamp(ch * 0.55f, 350f, 700f);
@@ -540,7 +568,7 @@ public class HarfSecmeYoneticisi : MonoBehaviour
         {
             buyukHarf.text = aktifHarf.harf.ToString();
             buyukHarf.color = Color.white;
-            buyukHarf.fontSize = 168f;
+            buyukHarf.fontSize = 160f;
             buyukHarf.fontStyle = FontStyles.Bold;
             buyukHarf.enableAutoSizing = false;
             buyukHarf.alignment = TextAlignmentOptions.Center;
@@ -599,6 +627,7 @@ public class HarfSecmeYoneticisi : MonoBehaviour
         }
 
         Karistir(liste);
+        List<Sprite> balonSpritelari = RastgeleBalonlar(liste.Count);
 
         List<SecenekBalonu> balonlar = new List<SecenekBalonu>();
         List<Vector2> hedefler = new List<Vector2>();
@@ -615,6 +644,10 @@ public class HarfSecmeYoneticisi : MonoBehaviour
             SecenekBalonu balon = go.GetComponent<SecenekBalonu>();
             if (balon == null)
                 balon = go.AddComponent<SecenekBalonu>();
+
+            // Her seçenek farklı, rastgele bir balon
+            if (i < balonSpritelari.Count)
+                balon.BalonGorseliniAyarla(balonSpritelari[i]);
 
             // Önce boyutu slot’a oturt, sonra animasyon Y’si
             balon.YerlesimiDuzenle(true);
@@ -709,6 +742,48 @@ public class HarfSecmeYoneticisi : MonoBehaviour
                 }
             }
         }
+    }
+
+    // Inspector listesi boşsa kullanılan balonlar (GorselKatalogu oyuncu derlemesinde de bulur)
+    static readonly string[] VarsayilanBalonYollari =
+    {
+        "Assets/_Art/Bolum2/Balon/Balon_05.png",
+        "Assets/_Art/Bolum2/Balon/Balon_06.png",
+        "Assets/_Art/Bolum2/Balon/Balon_07.png",
+        "Assets/_Art/Bolum2/Balon/Balon_08.png",
+        "Assets/_Art/Bolum1/Balon/Balon_01.png",
+        "Assets/_Art/Bolum1/Balon/Balon_02.png",
+        "Assets/_Art/Bolum1/Balon/Balon_03.png",
+        "Assets/_Art/Bolum1/Balon/Balon_04.png",
+    };
+
+    /// <summary>Balon havuzundan karıştırılmış, birbirinden farklı <paramref name="adet"/> balon.</summary>
+    List<Sprite> RastgeleBalonlar(int adet)
+    {
+        if (balonGorselleri == null || balonGorselleri.Length == 0)
+        {
+            List<Sprite> yuklenen = new List<Sprite>();
+            for (int i = 0; i < VarsayilanBalonYollari.Length; i++)
+            {
+                Sprite s = GorselKatalogu.SpriteBul(VarsayilanBalonYollari[i]);
+                if (s != null) yuklenen.Add(s);
+            }
+            balonGorselleri = yuklenen.ToArray();
+        }
+
+        List<Sprite> havuz = new List<Sprite>();
+        for (int i = 0; i < balonGorselleri.Length; i++)
+        {
+            if (balonGorselleri[i] != null && !havuz.Contains(balonGorselleri[i]))
+                havuz.Add(balonGorselleri[i]);
+        }
+        Karistir(havuz);
+
+        // Havuz adetten küçükse tekrar eder (yine karışık)
+        List<Sprite> sonuc = new List<Sprite>(adet);
+        for (int i = 0; i < adet && havuz.Count > 0; i++)
+            sonuc.Add(havuz[i % havuz.Count]);
+        return sonuc;
     }
 
     List<SecenekVerisi> SecenekListesiOlustur()

@@ -33,7 +33,9 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
 | | `SkorYoneticisi`, `SoruSecici`, `YildizHesaplayici`, `SeviyeIlerleme` | Score (`dogruPuan`), random letter w/o repeats, stars, best stars per level (`Yildiz_Seviye_N`) |
 | | `GeriBildirimYoneticisi`, `OyunKarakteri`, `AvatarKutlama` | Tick/cross + particles; corner avatar reacting happy/sad |
 | | `DuraklatmaMenusu` | In-level pause (Ana Menü | Yeniden Başla | Devam) |
-| | `SonucButonSatiri`, `SonucButonlari` | Shared end/pause button row (single builder, fixed order); 0 stars hides Next and enlarges Retry |
+| | `SonucButonSatiri`, `SonucButonlari` | Shared end/pause button row (single builder, fixed order, big ringed colour buttons); 0 stars hides Next, enlarges Retry and centres the two left |
+| | `SonucKarti`, `SonucEkraniAnimasyonu` | Shared end-of-level card for both mini games (built by `SepetDemoKurucu` / `HarfSecmeSahneKurucu`; keeps the child names `BitisKart`, `BitisTebrik`, `BitisSkor`, `Yildizlar`, `ButonSatiri`) and its idle/pop-in animation (unscaled time; rotation/position only) |
+| | `UiSekilleri` | Code-drawn crisp UI shapes: 9-sliced rounded rect (`YuvarlakKoseUygula`), circle, sun rays, plain white |
 | | `LevelEkraniKurucu`, `SeviyeSecimEkrani` | Level select builder: sun + 10 planets, each a chapter (no cards). `HedefSahne(1/2)` still maps mini game 1/2 to its scene; mini game 2 stays locked until mini game 1 has ≥1 star |
 | | `UzayBolumleri`, `HarfRenkPaleti`, `BolumOdakGorunumu` | Chapter data (stop 0 = sun "Sesli Harfler", stop 1 = Mercury "AN-ET-İL", rest locked); WCAG ≥4.5 letter colours per body colour; zoomed-in layer (scattered letters + orbiting mini-game satellites) |
 | | `GezegenSecimi`, `UzayAnimasyonu`, `UzaySpriteUretici` | Space theme of level select: drag/snap carousel over stops (0 = sun), zoom-in/out focus (`OdagaGir/OdaktanCik`, `DonusOdakDurak` re-opens the chapter after a mini game), opening animation state machine (A→E, unscaled time), PNG sprites from `_Art/Leveller/Uzay` with code-drawn fallback + starfield layers |
