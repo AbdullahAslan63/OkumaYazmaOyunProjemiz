@@ -30,6 +30,7 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
 | Ortak | `SesYoneticisi` | All audio: music per scene, `TiklamaSesiCal`, `DogruSesiCal`, `YanlisSesiCal`, `SoruPromptSesiCal`, `HarfSesiCal`, `ObjeSesiCal` (clip found by sprite name). Loaded from `Resources/SesYoneticisi` |
 | | `SahneGecisi` | Fade transitions |
 | | `GunesSayac` | 60 s timer: 15 rays × 4 s; `Baslat/Durdur/Duraklat/DevamEt`; shows seconds |
+| | `GunesSayacKurucu` | Shared builder: `BulVeyaKur` uses the scene-saved sayac (both game scenes), else builds it; sprites `Resources/UI/Sekiller/GunesSayac_{Gunes,Isin}.png` (baked by Oyun → UI Sekillerini PNG Olarak Yaz; scene placement: Oyun → Gunes Sayacini Sahnede Kur) |
 | | `SkorYoneticisi`, `SoruSecici`, `YildizHesaplayici`, `SeviyeIlerleme` | Score (`dogruPuan`), random letter w/o repeats, stars, best stars per level (`Yildiz_Seviye_N`) |
 | | `GeriBildirimYoneticisi`, `OyunKarakteri`, `AvatarKutlama` | Tick/cross + particles; corner avatar reacting happy/sad |
 | | `DuraklatmaMenusu` | In-level pause (Ana Menü | Yeniden Başla | Devam) |

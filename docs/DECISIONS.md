@@ -8,6 +8,7 @@ Biçim: tarih · karar · neden · sonuç.
 - **TMP konturları çalışma zamanında yeniden uygulanır.** Kontur örnek malzemesi (`fontMaterial`) sahneye kaydedilmez; `SonucKarti.KonturlariUygula` bağlama sırasında çağrılır.
 - **Kurucu bileşeni sahneye eklenmedi.** `HarfSecmeYoneticisi.Awake` onu ekliyor; Editor aracı geçici ekleyip kaldırır, sahnenin bileşen yapısı değişmez.
 - **Sepet adım adım sahneye taşınıyor.** Sepet sahnesinde neredeyse her şey koddan geliyordu; önce tuval, EventSystem ve bitiş kartı taşındı (oyun yöneticisi hâlâ çalışma zamanında doğuyor, ref'leri kurucu bağlıyor). Tek seferde tüm HUD'u taşımak Play'de karşılaştırması zor büyük bir değişiklik olurdu.
+- **Güneş sayacı ortak kurucuda, tek saydamlık eşiği.** İki oyunun kurucusunda aynı sayaç kodu iki kez vardı ve farklı siyah eşiği kullanıyordu (L1 yumuşak kenar, L2 sert). PNG bir kez yazıldığı için tek eşik seçildi: L1'inki (kenarda siyah hale bırakmıyor). [ARC-1, PERF-3]
 - **`OyunFontu.asset` değişikliği commit'lenmedi.** Unity Play/test sırasında dinamik TMP atlasına glif ekleyip dosyayı yeniden yazdı; içerik değişikliği değil.
 
 ## 2026-12-19 (ikinci denetim)

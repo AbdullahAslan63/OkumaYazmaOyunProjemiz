@@ -12,7 +12,7 @@ Son güncelleme: 2026-12-19 · Dal: `claude/denetim-20261219` → `gece-calismas
 - **/iyilestir (2026-12-19):** ARC-1/ARC-2 HarfSecme adımı yapıldı: bitiş kartı sahnede, Play'de silinip yeniden kurulmuyor. Kart şekilleri PNG asset oldu (ARC-14 kısmen). EditMode 96 test, 95 geçti, 1 Explicit; L1 ve L2 bitiş kartı Play'de görüldü. Sepet/Level/Avatar ve ARC-4/ARC-5 bekliyor.
 
 ## Sıradaki adım
-0. **ARC-1 sonraki adım (onaylı):** GunesSayac iki oyunda sahneye (PERF-3 ile birlikte: güneş/ışın JPEG'ini bir kez alfa PNG'ye çevir, `Blit+ReadPixels` kalksın), sonra Sepet PuanBari ve geri bildirim ikonları, ardından Level, Avatar.
+0. **ARC-1 sonraki adım (onaylı):** Sepet PuanBari (Doğru: N bandı) ve geri bildirim ikonları sahneye, ardından Level, Avatar. Sonra ARC-4/ARC-5.
 1. Aşağıdaki "Gözle kontrol" listesini oyna (özellikle yeni bitiş kartı ve Geri tuşu).
 2. `/iyilestir` çalıştır: ARC-1/ARC-2 (sahneye taşıma, sıra HarfSecme → Sepet → Level → Avatar), sonra ARC-4/ARC-5.
 
@@ -34,6 +34,13 @@ Sepet sahnesinde yalnız kamera, arkaplan, ölü `Balon` ve `SepetDemo` var; her
 Sonraki Sepet adımları (ayrı): PuanBari, GunesSayac (PERF-3), geri bildirim ikonları, yönetici nesnesi.
 **Geri alma:** `git revert`; sahnede kart/canvas olmasa da kod eskisi gibi kurar.
 
+## Plan: ARC-1 + PERF-3 — Güneş sayacı sahneye (2026-12-19, /iyilestir) — YAPILDI (9b3c9bb)
+1. Güneş ve ışın JPEG'leri bir kez, Editor'da (L1'in yumuşak kenarlı eşiğiyle) saydam PNG'ye yazılır: `Resources/UI/Sekiller/GunesSayac_Gunes.png`, `GunesSayac_Isin.png`. Çalışma zamanındaki `Blit+ReadPixels+SetPixels` (iki kopya) kalkar [PERF-3].
+2. İki kurucudaki kopya `GunesSayaciniKur` ortak `GunesSayacKurucu`'ya taşınır: `BulVeyaKur(canvas)` sahnede geçerli sayaç varsa onu kullanır, yoksa kurar.
+3. Editor menüsü (Oyun → Gunes Sayacini Sahnede Kur) açık sahnenin tuvaline sayacı kurar; iki sahnede çalıştırılıp kaydedilir. Ortadaki saniye yazısı kodda kalır (GunesSayac kendisi oluşturur).
+4. Test: iki sahnede sayaç var, 15 ışın, sprite'lar asset (PNG); PNG'ler saydam köşeli. Play: 60'tan geri sayım, ışınlar söner, görünüm aynı.
+**Geri alma:** `git revert`; sahnede sayaç yoksa kod kurar, PNG yoksa ham JPEG ile (siyah zeminli) çalışır ve uyarı yazar.
+
 ## Gözle kontrol (2026-12-19)
 - [ ] **L2 balonlar:** her soruda 4 farklı renkli balon; obje plakası balonun içinde.
 - [ ] **L2 soru bandı:** "Hangisinin baş harfi" turuncu çerçeveli krem hap içinde, büyük ve koyu; 20:9'da "Doğru: N" ile çakışmıyor (UX-29).
@@ -43,6 +50,7 @@ Sonraki Sepet adımları (ayrı): PuanBari, GunesSayac (PERF-3), geri bildirim i
 - [ ] **Duraklatınca** konuşma/müzik durur, Devam'da kaldığı yerden sürer; düğme tık sesi duyulur (ayrı kaynak, `ignoreListenerPause`).
 - [ ] L1 sayaç yazısı artık "Doğru: N".
 - [ ] **L1 bitiş kartı ve tuval sahneden geliyor:** Edit modda SepetOyunu → SepetCanvas/BitisPaneli görünür; Play'de HUD (güneş, Doğru, duraklat) ve kart öncekiyle aynı.
+- [ ] **Güneş sayacı:** iki oyunda sol üstte, siyah zemin yok, 60'tan sayar, 4 sn'de bir ışın söner; L2'de güneş kenarı önceki kadar keskin (artık L1'in yumuşak kenar eşiği).
 - [ ] **L2 bitiş kartı sahneden geliyor:** Edit modda HarfSecmeOyunu → HarfCanvas/BitisPaneli altında kart görünür ve düzenlenebilir (panel pasif; Inspector'da aç-kapat). Play'de görünüm öncekiyle aynı, konturlar var.
 - [ ] `Assets/Resources/Fonts/OyunFontu.asset` Unity'nin dinamik atlas yeniden yazımıyla değişmiş görünüyor (commit'lenmedi); istersen Unity'de bırak ya da `git checkout`'la geri al.
 
@@ -95,4 +103,5 @@ Onay kapısı 2026-12-16'da soruldu; 2026-12-19 turunda soru sorulmadı (kullan�
 - **2026-12-19:** birleştirme 628d1e6; Level 2 balon/soru/bitiş kartı 7c81415; denetim: UX-3 (1102970), SEC-5/8 (1f5d936), testler (49fe8aa), ARC-8 (11fc541), ARC-1/2 çift kart + ölü kod (edad4fb), UX-7/19 Geri + ses duraklatma (826c669), UX-15/20/27/28 yıldızlar + çınlama (7b95ee4), paket temizliği (847070c), doğrulayıcı düzeltmeleri: tık sesi ayrı kaynak, harf sesi sürerken tekrar yok, sahne geçişinde ses duraklatma sıfırlanır.
 - **2026-12-19 /iyilestir:** şekil PNG'leri + yükleme (b9eb289) [ARC-14 kısmen], HarfSecme bitiş kartı sahnede (7b9dcc8, 71c1b1b) [ARC-1, ARC-2]; doğrulayıcı onayladı (P3 notları düzeltildi).
 - **2026-12-19 /iyilestir (2):** Sepet tuvali + EventSystem + bitiş kartı sahnede, ölü `Balon` silindi (1bb2aaa) [ARC-1, ARC-2].
-- **İlk iş (yeni oturum):** MCP bağlıyken `/iyilestir`: ARC-1 GunesSayac + PERF-3 (iki oyunda ortak). AUDIT.md "Bake haritası".
+- **2026-12-19 /iyilestir (3):** güneş sayacı iki oyunda sahnede, saydam PNG'den, ortak `GunesSayacKurucu` (9b3c9bb) [ARC-1, PERF-3].
+- **İlk iş (yeni oturum):** MCP bağlıyken `/iyilestir`: ARC-1 Sepet PuanBari + geri bildirim ikonları. AUDIT.md "Bake haritası".
