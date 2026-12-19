@@ -196,6 +196,24 @@ public class SonucKartiTesti
     }
 
     [Test]
+    public void GunesSayaci_BulVeyaKur_GecerliyiKullanir_BozuguYeniler()
+    {
+        GameObject canvas = new GameObject("TestTuval", typeof(RectTransform));
+        olusturulanlar.Add(canvas);
+        Sprite sp = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f));
+        GunesSayac ilk = GunesSayacKurucu.Kur(canvas.transform, sp, sp);
+
+        Assert.AreSame(ilk, GunesSayacKurucu.BulVeyaKur(canvas.transform, null), "Geçerli sayaç yeniden kullanılmalı");
+        Assert.AreEqual(1, canvas.transform.childCount, "İkinci sayaç kurulmamalı");
+
+        ilk.isinlar[3].sprite = null;
+        GunesSayac yeni = GunesSayacKurucu.BulVeyaKur(canvas.transform, ad => sp);
+        Assert.AreNotSame(ilk, yeni);
+        Assert.AreEqual(1, canvas.transform.childCount, "Bozuk sayaç silinip yenisi kurulmalı");
+        Assert.AreEqual(GunesSayacKurucu.IsinAdet, yeni.isinlar.Length);
+    }
+
+    [Test]
     public void GunesSayaci_SiyahlikSeffaf_ParlakKalir()
     {
         Texture2D ham = new Texture2D(3, 1, TextureFormat.RGBA32, false);
