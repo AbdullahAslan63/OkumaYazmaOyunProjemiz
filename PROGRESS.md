@@ -12,7 +12,7 @@ Son güncelleme: 2026-12-19 · Dal: `claude/denetim-20261219` → `gece-calismas
 - **/iyilestir (2026-12-19):** ARC-1/ARC-2 HarfSecme adımı yapıldı: bitiş kartı sahnede, Play'de silinip yeniden kurulmuyor. Kart şekilleri PNG asset oldu (ARC-14 kısmen). EditMode 96 test, 95 geçti, 1 Explicit; L1 ve L2 bitiş kartı Play'de görüldü. Sepet/Level/Avatar ve ARC-4/ARC-5 bekliyor.
 
 ## Sıradaki adım
-0. **ARC-1 sonraki adım (onaylı):** Sepet bitiş kartı. `SepetDemoKurucu.BitisPaneliniKur` HarfSecme'deki gibi "sahnede varsa bağlan, yoksa kur" olacak; sahnede BitisPaneli yok, Editor aracıyla kurulup kaydedilir (`UiSekilleriBake` Sepet için genişletilir). Sonra GunesSayac (PERF-3 ile birlikte: güneş/ışın JPEG'ini bir kez alfa PNG'ye çevir), Level, Avatar.
+0. **ARC-1 sonraki adım (onaylı):** GunesSayac iki oyunda sahneye (PERF-3 ile birlikte: güneş/ışın JPEG'ini bir kez alfa PNG'ye çevir, `Blit+ReadPixels` kalksın), sonra Sepet PuanBari ve geri bildirim ikonları, ardından Level, Avatar.
 1. Aşağıdaki "Gözle kontrol" listesini oyna (özellikle yeni bitiş kartı ve Geri tuşu).
 2. `/iyilestir` çalıştır: ARC-1/ARC-2 (sahneye taşıma, sıra HarfSecme → Sepet → Level → Avatar), sonra ARC-4/ARC-5.
 
@@ -24,6 +24,16 @@ Son güncelleme: 2026-12-19 · Dal: `claude/denetim-20261219` → `gece-calismas
 5. Test: sahnedeki kartın tüm sprite'ları asset, adlar yöneticinin aradığı gibi; Play'de görünüm aynı, tek kart.
 **Geri alma:** commit'leri `git revert`; sahne dosyası tek commit'te. Yedek yol sayesinde sahnede kart olmasa da oyun çalışır.
 
+## Plan: ARC-1/ARC-2 — Sepet adımı 1 (2026-12-19, /iyilestir) — YAPILDI (1bb2aaa)
+Sepet sahnesinde yalnız kamera, arkaplan, ölü `Balon` ve `SepetDemo` var; her şey kodla kuruluyor. Bu adımda:
+1. Sahneye `SepetCanvas` (Overlay, 1920×1080, match 0.5, GraphicRaycaster), `EventSystem` (InputSystemUIInputModule) ve `SepetCanvas/BitisPaneli` altında ortak kart konur (Editor menüsü, HarfSecme deseni).
+2. `SepetDemoKurucu.BitisPaneliniKur`: canvas altında geçerli kart varsa adlarından bağlar (`SonucKarti.SahnedenBagla`), yoksa eskisi gibi kurar. Canvas ve EventSystem zaten "varsa kullan" ile aranıyor.
+3. Ölü `Balon` sahneden silinir (ARC-2; `EskiBalonuGizle` onu her açılışta gizliyordu).
+4. Ortak Editor yardımcısı: gömülü TMP malzemesi temizliği `SonucKarti`'ye taşınır (iki sahne de kullanır).
+5. Test: Sepet sahnesinde kart geçerli, sprite/malzemeler asset, bağlama başarılı; Play'de görünüm ve butonlar aynı.
+Sonraki Sepet adımları (ayrı): PuanBari, GunesSayac (PERF-3), geri bildirim ikonları, yönetici nesnesi.
+**Geri alma:** `git revert`; sahnede kart/canvas olmasa da kod eskisi gibi kurar.
+
 ## Gözle kontrol (2026-12-19)
 - [ ] **L2 balonlar:** her soruda 4 farklı renkli balon; obje plakası balonun içinde.
 - [ ] **L2 soru bandı:** "Hangisinin baş harfi" turuncu çerçeveli krem hap içinde, büyük ve koyu; 20:9'da "Doğru: N" ile çakışmıyor (UX-29).
@@ -32,6 +42,7 @@ Son güncelleme: 2026-12-19 · Dal: `claude/denetim-20261219` → `gece-calismas
 - [ ] **Geri tuşu (Android / Escape):** oyunda duraklatır, menüde devam ettirir, haritada önce uzaklaşır sonra geri gider. Avatar ekranında Android varsayılanı (çıkış).
 - [ ] **Duraklatınca** konuşma/müzik durur, Devam'da kaldığı yerden sürer; düğme tık sesi duyulur (ayrı kaynak, `ignoreListenerPause`).
 - [ ] L1 sayaç yazısı artık "Doğru: N".
+- [ ] **L1 bitiş kartı ve tuval sahneden geliyor:** Edit modda SepetOyunu → SepetCanvas/BitisPaneli görünür; Play'de HUD (güneş, Doğru, duraklat) ve kart öncekiyle aynı.
 - [ ] **L2 bitiş kartı sahneden geliyor:** Edit modda HarfSecmeOyunu → HarfCanvas/BitisPaneli altında kart görünür ve düzenlenebilir (panel pasif; Inspector'da aç-kapat). Play'de görünüm öncekiyle aynı, konturlar var.
 - [ ] `Assets/Resources/Fonts/OyunFontu.asset` Unity'nin dinamik atlas yeniden yazımıyla değişmiş görünüyor (commit'lenmedi); istersen Unity'de bırak ya da `git checkout`'la geri al.
 
@@ -83,4 +94,5 @@ Onay kapısı 2026-12-16'da soruldu; 2026-12-19 turunda soru sorulmadı (kullan�
 - Bilinen küçük artık: öğretici `Oynat` çağrısı try/catch'siz (istisna olursa süre başlamaz, pratikte olası değil).
 - **2026-12-19:** birleştirme 628d1e6; Level 2 balon/soru/bitiş kartı 7c81415; denetim: UX-3 (1102970), SEC-5/8 (1f5d936), testler (49fe8aa), ARC-8 (11fc541), ARC-1/2 çift kart + ölü kod (edad4fb), UX-7/19 Geri + ses duraklatma (826c669), UX-15/20/27/28 yıldızlar + çınlama (7b95ee4), paket temizliği (847070c), doğrulayıcı düzeltmeleri: tık sesi ayrı kaynak, harf sesi sürerken tekrar yok, sahne geçişinde ses duraklatma sıfırlanır.
 - **2026-12-19 /iyilestir:** şekil PNG'leri + yükleme (b9eb289) [ARC-14 kısmen], HarfSecme bitiş kartı sahnede (7b9dcc8, 71c1b1b) [ARC-1, ARC-2]; doğrulayıcı onayladı (P3 notları düzeltildi).
-- **İlk iş (yeni oturum):** MCP bağlıyken `/iyilestir`: ARC-1 Sepet adımı (bitiş kartı sahnede, HarfSecme deseni: `BitisPaneliniPariteKur` + `UiSekilleriBake`). AUDIT.md "Bake haritası".
+- **2026-12-19 /iyilestir (2):** Sepet tuvali + EventSystem + bitiş kartı sahnede, ölü `Balon` silindi (1bb2aaa) [ARC-1, ARC-2].
+- **İlk iş (yeni oturum):** MCP bağlıyken `/iyilestir`: ARC-1 GunesSayac + PERF-3 (iki oyunda ortak). AUDIT.md "Bake haritası".

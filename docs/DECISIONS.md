@@ -7,6 +7,7 @@ Biçim: tarih · karar · neden · sonuç.
 - **"Bağlan, yoksa kur".** `BitisPaneliniPariteKur` sahnedeki kartı adlarından bulup bağlar; kart yoksa ya da eksikse eskisi gibi kodla kurar. Böylece eski sahneler ve testler bozulmaz, sahne Inspector'dan düzenlenebilir.
 - **TMP konturları çalışma zamanında yeniden uygulanır.** Kontur örnek malzemesi (`fontMaterial`) sahneye kaydedilmez; `SonucKarti.KonturlariUygula` bağlama sırasında çağrılır.
 - **Kurucu bileşeni sahneye eklenmedi.** `HarfSecmeYoneticisi.Awake` onu ekliyor; Editor aracı geçici ekleyip kaldırır, sahnenin bileşen yapısı değişmez.
+- **Sepet adım adım sahneye taşınıyor.** Sepet sahnesinde neredeyse her şey koddan geliyordu; önce tuval, EventSystem ve bitiş kartı taşındı (oyun yöneticisi hâlâ çalışma zamanında doğuyor, ref'leri kurucu bağlıyor). Tek seferde tüm HUD'u taşımak Play'de karşılaştırması zor büyük bir değişiklik olurdu.
 - **`OyunFontu.asset` değişikliği commit'lenmedi.** Unity Play/test sırasında dinamik TMP atlasına glif ekleyip dosyayı yeniden yazdı; içerik değişikliği değil.
 
 ## 2026-12-19 (ikinci denetim)
