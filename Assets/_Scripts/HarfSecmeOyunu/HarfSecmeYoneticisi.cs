@@ -883,8 +883,11 @@ public class HarfSecmeYoneticisi : MonoBehaviour
             OyunKarakteri.Instance.NormalPoz();
 
         // Güneş, yeni balonlar yerleşene kadar duraklatık kalır
-        YeniSoru();
+        // Önce bayrağı bırak, sonra yeni soru: SecenekleriYerlestir bayrağı yeniden true yapar ve
+        // balonlar yerleşip öğretici bitene kadar tutar. (Eski sıra YeniSoru sonrasında false yazıyordu:
+        // yükseliş boyunca kilit kalkıyordu.) YeniSoru erken dönerse bayrak false kalır, oyun kilitlenmez.
         islemYapiliyor = false;
+        YeniSoru();
     }
 
     IEnumerator YanlisCevapSureci()
@@ -979,17 +982,10 @@ public class HarfSecmeYoneticisi : MonoBehaviour
             bitisSkorYazisi.gameObject.SetActive(true);
         }
 
-        Color sari = new Color(1f, 0.85f, 0.15f, 1f);
-        Color soluk = new Color(0.45f, 0.45f, 0.5f, 0.55f);
         if (bitisYildizlari != null)
         {
-            for (int i = 0; i < bitisYildizlari.Length; i++)
-            {
-                if (bitisYildizlari[i] == null) continue;
-                bitisYildizlari[i].enabled = true;
-                bitisYildizlari[i].color = i < yildiz ? sari : soluk;
-                bitisYildizlari[i].gameObject.SetActive(true);
-            }
+            // Yanan: kendi renkleri; sönük: küçük koyu siluet (yalnız renge bağlı değil) [UX-20]
+            SonucKarti.YildizlariBoya(bitisYildizlari, yildiz);
 
             // Yıldızlar sırayla büyür, her birinde patlama; 2+ yıldızda konfeti
             EfektYoneticisi efekt = EfektYoneticisi.GarantiEt();
