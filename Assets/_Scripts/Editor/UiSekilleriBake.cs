@@ -23,7 +23,47 @@ public static class UiSekilleriBake
             Yaz(ad, UiSekilleri.BakeIcinDoku(ad));
         Yaz(SonucButonSatiri.EvIkonuAdi, SonucButonSatiri.EvCiz(true).texture);
         Yaz(YumusakPariltiYardimcisi.ElipsAdi, YumusakPariltiYardimcisi.ElipsBakeDokusu());
+        // Güneş sayacı: JPEG siyahlığı bir kez saydam yapılır, çalışma zamanında işlenmez [PERF-3]
+        Yaz(GunesSayacKurucu.GunesAdi, SeffafJpeg(GunesSayacKurucu.GunesJpegYolu));
+        Yaz(GunesSayacKurucu.IsinAdi, SeffafJpeg(GunesSayacKurucu.IsinJpegYolu));
         AssetDatabase.Refresh();
+    }
+
+    static Texture2D SeffafJpeg(string yol)
+    {
+        if (!File.Exists(yol))
+        {
+            Debug.LogError("UiSekilleriBake: " + yol + " yok.");
+            return null;
+        }
+
+        // Dosyadan okunan doku okunabilir: içe aktarma ayarına dokunmadan
+        Texture2D ham = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+        ham.LoadImage(File.ReadAllBytes(yol));
+        Texture2D seffaf = GunesSayacKurucu.SiyahligiSeffafYap(ham);
+        Object.DestroyImmediate(ham);
+        return seffaf;
+    }
+
+    [MenuItem("Oyun/Gunes Sayacini Sahnede Kur")]
+    public static void GunesSayaciniSahnedeKur()
+    {
+        Canvas canvas = Application.isPlaying ? null : SahneGecisi.OyunCanvasiniBul();
+        Sprite gunes = Resources.Load<Sprite>(UiSekilleri.ResourcesKlasoru + GunesSayacKurucu.GunesAdi);
+        Sprite isin = Resources.Load<Sprite>(UiSekilleri.ResourcesKlasoru + GunesSayacKurucu.IsinAdi);
+        if (canvas == null || gunes == null || isin == null)
+        {
+            Debug.LogWarning("UiSekilleriBake: oyun sahnesini Edit modda açın ve önce Oyun → UI Sekillerini PNG Olarak Yaz.");
+            return;
+        }
+
+        Transform eski = canvas.transform.Find("GunesSayac");
+        if (eski != null) Object.DestroyImmediate(eski.gameObject);
+        GunesSayac sayac = GunesSayacKurucu.Kur(canvas.transform, gunes, isin);
+        // Çalışma zamanında da tuvale sonradan ekleniyordu: sahnedeki öğelerin üstünde kalsın
+        sayac.transform.SetAsLastSibling();
+        EditorUtility.SetDirty(sayac.gameObject);
+        EditorSceneManager.MarkSceneDirty(sayac.gameObject.scene);
     }
 
     static void Yaz(string ad, Texture2D tex)

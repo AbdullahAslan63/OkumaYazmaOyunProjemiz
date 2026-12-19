@@ -16,8 +16,6 @@ using UnityEditor;
 [DefaultExecutionOrder(-50)]
 public class HarfSecmeSahneKurucu : MonoBehaviour
 {
-    private const string GunesYolu = "Assets/_Art/Bolum1/UI/güneş.jpeg";
-    private const string IsinYolu = "Assets/_Art/Bolum1/UI/ışın.jpeg";
     private const string TekrarDeneYolu = "Assets/_Art/Bolum2/UI/Tekrar_Dene_Mavi.png";
     // Level 1 bitiş ekranındaki turuncu yeniden dene
     private const string TekrarDeneTuruncuYolu = "Assets/_Art/Bolum1/UI/Tekrar_Dene_Turuncu.png";
@@ -203,11 +201,8 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         // Güneş sayacı (15×4s = 60 sn)
         if (yonetici.gunesSayac == null)
         {
-            Transform mevcut = canvasT.Find("GunesSayac");
-            if (mevcut != null)
-                yonetici.gunesSayac = mevcut.GetComponent<GunesSayac>();
-            else
-                yonetici.gunesSayac = GunesSayaciniKur(canvasT);
+            // Sahnede kayıtlı sayaç varsa o [ARC-1]; görseller saydam PNG [PERF-3]
+            yonetici.gunesSayac = GunesSayacKurucu.BulVeyaKur(canvasT, ArtSpriteYukle);
         }
 
         if (yonetici.gunesSayac != null)
@@ -222,7 +217,7 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
 
             yonetici.gunesSayac.isinSuresi = 60f / adet;
             // Var olan sayaç da sol üste gelsin
-            GunesSayaciniSolaAl(yonetici.gunesSayac.GetComponent<RectTransform>());
+            GunesSayacKurucu.SolaAl(yonetici.gunesSayac.GetComponent<RectTransform>());
         }
 
         DuraklatmaMenusu.Kur(
@@ -523,73 +518,6 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         return go;
     }
 
-    /// <summary>Güneş sayacını sol üste yaslar.</summary>
-    static void GunesSayaciniSolaAl(RectTransform kokRt)
-    {
-        if (kokRt == null)
-            return;
-
-        kokRt.anchorMin = new Vector2(0f, 1f);
-        kokRt.anchorMax = new Vector2(0f, 1f);
-        kokRt.pivot = new Vector2(0f, 1f);
-        kokRt.anchoredPosition = new Vector2(28f, -12f);
-    }
-
-    GunesSayac GunesSayaciniKur(Transform canvas)
-    {
-        GameObject kok = new GameObject("GunesSayac", typeof(RectTransform));
-        kok.transform.SetParent(canvas, false);
-        RectTransform kokRt = kok.GetComponent<RectTransform>();
-        GunesSayaciniSolaAl(kokRt);
-        kokRt.sizeDelta = new Vector2(320f, 320f);
-
-        GunesSayac sayac = kok.AddComponent<GunesSayac>();
-        Sprite gunesSp = SiyahligiSeffafYap(ArtSpriteYukle(GunesYolu));
-        Sprite isinSp = SiyahligiSeffafYap(ArtSpriteYukle(IsinYolu));
-
-        GameObject gunesGo = new GameObject("Gunes", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        gunesGo.transform.SetParent(kok.transform, false);
-        RectTransform gRt = gunesGo.GetComponent<RectTransform>();
-        gRt.anchorMin = gRt.anchorMax = gRt.pivot = new Vector2(0.5f, 0.5f);
-        gRt.anchoredPosition = Vector2.zero;
-        gRt.sizeDelta = new Vector2(120f, 120f);
-        Image gImg = gunesGo.GetComponent<Image>();
-        gImg.sprite = gunesSp;
-        gImg.preserveAspect = true;
-        gImg.color = Color.white;
-        sayac.gunesGorsel = gImg;
-
-        const int isinAdet = 15;
-        Image[] isinlar = new Image[isinAdet];
-        float icYaricap = 70f;
-        float aciAdim = 360f / isinAdet;
-        for (int i = 0; i < isinAdet; i++)
-        {
-            GameObject isinGo = new GameObject("Isin_" + (i + 1), typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            isinGo.transform.SetParent(kok.transform, false);
-            RectTransform iRt = isinGo.GetComponent<RectTransform>();
-            iRt.anchorMin = iRt.anchorMax = new Vector2(0.5f, 0.5f);
-            iRt.pivot = new Vector2(0.5f, 0f);
-            iRt.sizeDelta = new Vector2(28f, 48f);
-            float aci = i * aciAdim;
-            float rad = aci * Mathf.Deg2Rad;
-            iRt.anchoredPosition = new Vector2(Mathf.Sin(rad) * icYaricap, Mathf.Cos(rad) * icYaricap);
-            iRt.localRotation = Quaternion.Euler(0f, 0f, -aci);
-            Image iImg = isinGo.GetComponent<Image>();
-            iImg.sprite = isinSp;
-            iImg.preserveAspect = true;
-            iImg.raycastTarget = false;
-            iImg.color = Color.white;
-            isinlar[i] = iImg;
-        }
-
-        sayac.isinlar = isinlar;
-        // 15 ışın × bu süre = 60 sn
-        sayac.isinSuresi = 60f / isinAdet;
-        gunesGo.transform.SetAsLastSibling();
-        return sayac;
-    }
-
     static GameObject FeedbackImage(Transform parent, string ad, string yol)
     {
         Transform eski = parent.Find(ad);
@@ -711,48 +639,5 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
 
         // Resources/UI dışındaki görseller (Bolum1, Avatar) katalogdan
         return GorselKatalogu.SpriteBul(assetYolu);
-    }
-
-    // JPEG siyah arka planı şeffaf yapar (UI sayaç için)
-    static Sprite SiyahligiSeffafYap(Sprite kaynak)
-    {
-        if (kaynak == null || kaynak.texture == null)
-            return kaynak;
-
-        Texture2D okunabilir = TextureOkunabilirKopyala(kaynak.texture);
-        if (okunabilir == null)
-            return kaynak;
-
-        Color[] pikseller = okunabilir.GetPixels();
-        for (int i = 0; i < pikseller.Length; i++)
-        {
-            Color c = pikseller[i];
-            if (c.r < 0.12f && c.g < 0.12f && c.b < 0.12f)
-                pikseller[i] = new Color(c.r, c.g, c.b, 0f);
-        }
-
-        okunabilir.SetPixels(pikseller);
-        okunabilir.Apply();
-        return Sprite.Create(okunabilir, new Rect(0, 0, okunabilir.width, okunabilir.height), new Vector2(0.5f, 0.5f), 100f);
-    }
-
-    static Texture2D TextureOkunabilirKopyala(Texture kaynak)
-    {
-        if (kaynak == null)
-            return null;
-
-        int w = kaynak.width;
-        int h = kaynak.height;
-        // Blit hedefi aktif kalabiliyor; önceki aktif dokuyu blit'ten önce sakla.
-        RenderTexture onceki = RenderTexture.active;
-        RenderTexture rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
-        Graphics.Blit(kaynak, rt);
-        RenderTexture.active = rt;
-        Texture2D kopya = new Texture2D(w, h, TextureFormat.RGBA32, false);
-        kopya.ReadPixels(new Rect(0, 0, w, h), 0, 0);
-        kopya.Apply();
-        RenderTexture.active = onceki != rt ? onceki : null;
-        RenderTexture.ReleaseTemporary(rt);
-        return kopya;
     }
 }

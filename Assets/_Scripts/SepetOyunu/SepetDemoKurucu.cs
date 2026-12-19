@@ -24,10 +24,8 @@ public class SepetDemoKurucu : MonoBehaviour
     private const string YanlisIkonYolu = "Assets/_Art/Bolum1/UI/wrong_x.png";
 
     // Güneş sayacı
-    private const string GunesYolu = "Assets/_Art/Bolum1/UI/güneş.jpeg";
 
     // Işın
-    private const string IsinYolu = "Assets/_Art/Bolum1/UI/ışın.jpeg";
 
     // Tekrar Dene butonu
     private const string TekrarDeneYolu = "Assets/_Art/Bolum1/UI/Tekrar_Dene_Turuncu.png";
@@ -257,7 +255,8 @@ public class SepetDemoKurucu : MonoBehaviour
         sureTmp.gameObject.SetActive(false);
 
         // Sol üst: güneş + ışınlar
-        GunesSayac gunes = GunesSayaciniKur(canvasGo.transform, yonetici);
+        // Sahnede kayıtlı sayaç varsa o [ARC-1]; görseller saydam PNG [PERF-3]
+        GunesSayac gunes = GunesSayacKurucu.BulVeyaKur(canvasGo.transform, ArtSpriteYukle);
 
         // Bitiş paneli: 3 yıldız + Tekrar Dene
         BitisPaneliniKur(canvasGo.transform, yonetici);
@@ -307,146 +306,6 @@ public class SepetDemoKurucu : MonoBehaviour
             ArtSpriteYukle(TekrarDeneYolu),
             yonetici.TekrarOyna,
             yonetici.AnaMenuyeDon);
-    }
-
-    // Sol üst güneş + çevresinde ışınlar (siyah arka plan silinir)
-    private GunesSayac GunesSayaciniKur(Transform canvas, SepetOyunYoneticisi yonetici)
-    {
-        GameObject kok = new GameObject("GunesSayac", typeof(RectTransform));
-        kok.transform.SetParent(canvas, false);
-        RectTransform kokRt = kok.GetComponent<RectTransform>();
-        kokRt.anchorMin = new Vector2(0f, 1f);
-        kokRt.anchorMax = new Vector2(0f, 1f);
-        kokRt.pivot = new Vector2(0f, 1f);
-        kokRt.anchoredPosition = new Vector2(28f, -12f);
-        // Daha büyük sayaç
-        kokRt.sizeDelta = new Vector2(320f, 320f);
-
-        GunesSayac sayac = kok.AddComponent<GunesSayac>();
-        // JPEG siyahlıkları şeffaf olsun
-        Sprite gunesSp = SiyahligiSeffafYap(ArtSpriteYukle(GunesYolu));
-        Sprite isinSp = SiyahligiSeffafYap(ArtSpriteYukle(IsinYolu));
-
-        // Ortadaki güneş
-        GameObject gunesGo = new GameObject("Gunes", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        gunesGo.transform.SetParent(kok.transform, false);
-        RectTransform gRt = gunesGo.GetComponent<RectTransform>();
-        gRt.anchorMin = gRt.anchorMax = gRt.pivot = new Vector2(0.5f, 0.5f);
-        gRt.anchoredPosition = Vector2.zero;
-        gRt.sizeDelta = new Vector2(120f, 120f);
-        Image gImg = gunesGo.GetComponent<Image>();
-        gImg.sprite = gunesSp;
-        gImg.preserveAspect = true;
-        gImg.color = Color.white;
-        sayac.gunesGorsel = gImg;
-
-        // 15 ışın: eşit aralık (her 24°), biraz küçük, dışa bakacak
-        const int isinAdet = 15;
-        Image[] isinlar = new Image[isinAdet];
-        // Güneş kenarı ile ışın tabanı arası boşluk
-        float icYaricap = 70f;
-        float aciAdim = 360f / isinAdet;
-        for (int i = 0; i < isinAdet; i++)
-        {
-            GameObject isinGo = new GameObject("Isin_" + (i + 1), typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            isinGo.transform.SetParent(kok.transform, false);
-            RectTransform iRt = isinGo.GetComponent<RectTransform>();
-            iRt.anchorMin = iRt.anchorMax = new Vector2(0.5f, 0.5f);
-            // Pivot alt orta: ışın güneşten dışarı uzansın
-            iRt.pivot = new Vector2(0.5f, 0f);
-            // Biraz daha küçük ışın
-            iRt.sizeDelta = new Vector2(28f, 48f);
-            // Saat yönünde eşit açı
-            float aci = i * aciAdim;
-            float rad = aci * Mathf.Deg2Rad;
-            iRt.anchoredPosition = new Vector2(Mathf.Sin(rad) * icYaricap, Mathf.Cos(rad) * icYaricap);
-            // Yukarı bakan kapsülü dışa çevir
-            iRt.localRotation = Quaternion.Euler(0f, 0f, -aci);
-            Image iImg = isinGo.GetComponent<Image>();
-            iImg.sprite = isinSp;
-            iImg.preserveAspect = true;
-            iImg.raycastTarget = false;
-            iImg.color = Color.white;
-            isinlar[i] = iImg;
-        }
-
-        sayac.isinlar = isinlar;
-        sayac.isinSuresi = 4f;
-        // Güneş ışınların üstünde
-        gunesGo.transform.SetAsLastSibling();
-        return sayac;
-    }
-
-    // JPEG siyah arka planı şeffaf yapar (UI sayaç için)
-    private Sprite SiyahligiSeffafYap(Sprite kaynak)
-    {
-        if (kaynak == null || kaynak.texture == null)
-        {
-            return kaynak;
-        }
-
-        Texture2D okunabilir = TextureOkunabilirKopyala(kaynak.texture);
-        if (okunabilir == null)
-        {
-            return kaynak;
-        }
-
-        // Sprite'ın textureRect alanını işle
-        Rect r = kaynak.textureRect;
-        int x0 = Mathf.FloorToInt(r.x);
-        int y0 = Mathf.FloorToInt(r.y);
-        int w = Mathf.FloorToInt(r.width);
-        int h = Mathf.FloorToInt(r.height);
-        if (w <= 0 || h <= 0)
-        {
-            return kaynak;
-        }
-
-        Color[] px = okunabilir.GetPixels(x0, y0, w, h);
-        for (int i = 0; i < px.Length; i++)
-        {
-            // Koyu / siyah pikselleri tamamen şeffaf yap
-            float parlak = (px[i].r + px[i].g + px[i].b) / 3f;
-            if (parlak < 0.18f)
-            {
-                px[i].a = 0f;
-            }
-            else if (parlak < 0.32f)
-            {
-                // Yumuşak kenar
-                px[i].a = Mathf.Clamp01((parlak - 0.18f) / 0.14f);
-            }
-        }
-
-        Texture2D yeni = new Texture2D(w, h, TextureFormat.RGBA32, false);
-        yeni.filterMode = FilterMode.Bilinear;
-        yeni.wrapMode = TextureWrapMode.Clamp;
-        yeni.SetPixels(px);
-        yeni.Apply();
-        return Sprite.Create(yeni, new Rect(0f, 0f, w, h), new Vector2(0.5f, 0.5f), 100f);
-    }
-
-    // GPU üzerinden okunabilir Texture2D kopyası
-    private Texture2D TextureOkunabilirKopyala(Texture kaynak)
-    {
-        if (kaynak == null)
-        {
-            return null;
-        }
-
-        int w = kaynak.width;
-        int h = kaynak.height;
-        // Blit hedefi aktif kalabiliyor; önceki aktif dokuyu blit'ten önce sakla.
-        RenderTexture onceki = RenderTexture.active;
-        RenderTexture rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
-        Graphics.Blit(kaynak, rt);
-        RenderTexture.active = rt;
-        Texture2D kopya = new Texture2D(w, h, TextureFormat.RGBA32, false);
-        kopya.ReadPixels(new Rect(0, 0, w, h), 0, 0);
-        kopya.Apply();
-        RenderTexture.active = onceki != rt ? onceki : null;
-        RenderTexture.ReleaseTemporary(rt);
-        return kopya;
     }
 
     // Ortada bitiş: ortak canlı kart (SonucKarti) — tebrik, 3 yıldız, Doğru: N, butonlar

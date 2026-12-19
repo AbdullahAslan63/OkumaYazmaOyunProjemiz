@@ -167,6 +167,49 @@ public class SonucKartiTesti
         Assert.AreEqual(128f, YumusakPariltiYardimcisi.ElipsSpriteAl().pixelsPerUnit, "Elips dünya boyutu 1 birim kalmalı");
     }
 
+    [TestCase("Assets/Scenes/SepetOyunu.unity")]
+    [TestCase("Assets/Scenes/HarfSecmeOyunu.unity")]
+    public void GunesSayaci_SahnedeGecerli_SaydamPngKullanir(string yol)
+    {
+        Scene sahne = EditorSceneManager.OpenScene(yol, OpenSceneMode.Additive);
+        try
+        {
+            GunesSayac sayac = null;
+            foreach (GameObject kok in sahne.GetRootGameObjects())
+            {
+                if (sayac == null) sayac = kok.GetComponentInChildren<GunesSayac>(true);
+            }
+            Assert.IsNotNull(sayac, "Sahnede GunesSayac yok: Oyun → Gunes Sayacini Sahnede Kur");
+            Assert.IsTrue(GunesSayacKurucu.GecerliMi(sayac), "Sayaç eksik (güneş/15 ışın)");
+            Assert.AreEqual(60f, sayac.isinSuresi * sayac.isinlar.Length, 0.01f, "Tur 60 sn olmalı");
+            Assert.AreEqual(GunesSayacKurucu.GunesAdi, sayac.gunesGorsel.sprite.name, "Ham JPEG değil saydam PNG (PERF-3)");
+            foreach (Image isin in sayac.isinlar)
+            {
+                Assert.AreEqual(GunesSayacKurucu.IsinAdi, isin.sprite.name);
+                Assert.IsTrue(EditorUtility.IsPersistent(isin.sprite));
+            }
+        }
+        finally
+        {
+            EditorSceneManager.CloseScene(sahne, true);
+        }
+    }
+
+    [Test]
+    public void GunesSayaci_SiyahlikSeffaf_ParlakKalir()
+    {
+        Texture2D ham = new Texture2D(3, 1, TextureFormat.RGBA32, false);
+        ham.SetPixels(new[] { Color.black, new Color(0.25f, 0.25f, 0.25f, 1f), new Color(1f, 0.8f, 0.1f, 1f) });
+        ham.Apply();
+        Texture2D seffaf = GunesSayacKurucu.SiyahligiSeffafYap(ham);
+        Color[] px = seffaf.GetPixels();
+        Object.DestroyImmediate(ham);
+        Object.DestroyImmediate(seffaf);
+        Assert.AreEqual(0f, px[0].a, 0.001f, "Siyah zemin saydam");
+        Assert.That(px[1].a, Is.InRange(0.01f, 0.99f), "Koyu kenar yarı saydam (yumuşak)");
+        Assert.AreEqual(1f, px[2].a, 0.001f, "Sarı güneş opak");
+    }
+
     [Test]
     public void SepetSahnesi_CanvasVeBitisKartiSahnede_BaglanirVeAssetKullanir()
     {
