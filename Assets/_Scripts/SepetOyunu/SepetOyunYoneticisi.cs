@@ -90,6 +90,9 @@ public class SepetOyunYoneticisi : MonoBehaviour
     // Doğru sonrası yeni tur hazırlanırken çift bırakmayı engelle
     private bool islemKilitli;
 
+    // Açılış öğreticisi bu sahne yüklemesinde gösterildi mi (Tekrar'da tekrarlanmaz)
+    private bool ogreticiGosterildi;
+
     // Singleton ata
     private void Awake()
     {
@@ -200,15 +203,59 @@ public class SepetOyunYoneticisi : MonoBehaviour
         yield return new WaitForSeconds(promptSure);
         yield return new WaitForSeconds(sesArasiBosluk);
 
-        // Süre prompt bitince başlar (Level 2 parity)
+        // İlk tur: harf + objeler gelir, süre henüz 60'ta bekler
+        YeniTurBaslat();
+
+        // Öğretici: sahne açılışında bir kez (Tekrar'da gösterilmez); süre ondan sonra başlar
+        if (!ogreticiGosterildi)
+        {
+            ogreticiGosterildi = true;
+            OgreticiAdimi adim;
+            if (OgreticiAdimiHazirla(out adim))
+            {
+                islemKilitli = true;
+                yield return OgreticiYoneticisi.GarantiEt().Oynat(adim);
+                islemKilitli = false;
+            }
+        }
+
+        // Süre öğretici bitince başlar (Level 2 parity)
         if (gunesSayac != null)
         {
             gunesSayac.SureBitti = OyunuBitir;
             gunesSayac.Baslat();
         }
+    }
 
-        islemKilitli = false;
-        YeniTurBaslat();
+    /// <summary>Öğretici adımı: doğru objeden balona sürükle-bırak. Obje veya balon yoksa false.</summary>
+    private bool OgreticiAdimiHazirla(out OgreticiAdimi adim)
+    {
+        adim = default(OgreticiAdimi);
+        GameObject balon = GameObject.FindGameObjectWithTag("Balon");
+        if (balon == null || aktifHarf == null)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < aktifObjeler.Count; i++)
+        {
+            GameObject nesne = aktifObjeler[i];
+            if (nesne == null)
+            {
+                continue;
+            }
+
+            ObjeSurukleme surukle = nesne.GetComponent<ObjeSurukleme>();
+            if (surukle != null && surukle.dogruHarf == aktifHarf.harf)
+            {
+                adim = OgreticiAdimi.Surukle(
+                    OgreticiYoneticisi.EkranNoktasi(nesne),
+                    OgreticiYoneticisi.EkranNoktasi(balon));
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // Her karede süre say (güneş yoksa yedek)
@@ -270,6 +317,7 @@ public class SepetOyunYoneticisi : MonoBehaviour
         }
 
         StopAllCoroutines();
+        if (OgreticiYoneticisi.Instance != null) OgreticiYoneticisi.Instance.Durdur();
         StartCoroutine(OyunBaslat());
     }
 
@@ -852,6 +900,13 @@ public class SepetOyunYoneticisi : MonoBehaviour
 
             bitisYildizlari[i].color = i < sariYildiz ? sari : soluk;
             bitisYildizlari[i].gameObject.SetActive(true);
+        }
+
+        // Yıldızlar sırayla büyür, her birinde patlama; 2+ yıldızda konfeti
+        EfektYoneticisi efekt = EfektYoneticisi.GarantiEt();
+        if (efekt != null)
+        {
+            efekt.YildizKutlamasi(bitisYildizlari, sariYildiz);
         }
     }
 

@@ -226,6 +226,12 @@ public class SecenekBalonu : MonoBehaviour
         objeArkaPlan.raycastTarget = false;
     }
 
+    /// <summary>Bu balon sorunun doğru cevabı mı (öğretici hangi balonu göstereceğini buradan bulur).</summary>
+    public bool DogruSecenekMi()
+    {
+        return dogruHarf == aktifSoruHarfi;
+    }
+
     public void SoruHarfiniGuncelle(char soruHarfi)
     {
         aktifSoruHarfi = soruHarfi;

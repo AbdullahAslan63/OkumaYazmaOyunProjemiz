@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <filter id="g" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5"/>
+      <feOffset dx="0" dy="6" result="b"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.35"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#g)" stroke="#3b2a66" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <!-- baş parmak -->
+    <path d="M62 128 C44 118 30 130 38 148 L66 196 C72 206 86 208 92 196 Z"/>
+    <!-- avuç -->
+    <rect x="68" y="108" width="136" height="112" rx="44"/>
+    <!-- işaret parmağı -->
+    <rect x="94" y="20" width="40" height="150" rx="20"/>
+    <!-- diğer parmaklar -->
+    <rect x="134" y="86" width="34" height="70" rx="17"/>
+    <rect x="166" y="94" width="32" height="66" rx="16"/>
+    <rect x="196" y="106" width="28" height="56" rx="14"/>
+  </g>
+  <!-- avuç örtüsü: ön plandaki çizgiler silinsin -->
+  <g fill="#ffffff">
+    <rect x="98" y="122" width="116" height="92" rx="38"/>
+    <rect x="98" y="40" width="32" height="100" rx="16"/>
+    <rect x="138" y="92" width="26" height="60" rx="13"/>
+    <rect x="170" y="100" width="24" height="56" rx="12"/>
+    <rect x="200" y="112" width="20" height="46" rx="10"/>
+  </g>
+  <!-- tırnak vurgusu -->
+  <ellipse cx="114" cy="48" rx="9" ry="12" fill="#ffd9e0"/>
+</svg>

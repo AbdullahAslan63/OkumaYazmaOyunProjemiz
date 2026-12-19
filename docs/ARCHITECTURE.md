@@ -18,7 +18,7 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
 - **Singletons**: `static Instance` + `GarantiEt()` (create-if-missing). Persistent (DontDestroyOnLoad): `SesYoneticisi`, `SahneGecisi`, `AvatarYoneticisi`. Per-scene: `SepetOyunYoneticisi`, `HarfSecmeYoneticisi`, `OyunKarakteri`.
 - **Editor menus** (`Oyun/...` in `_Scripts/Editor`, `_Scripts/Ortak/Editor`): one-shot scene setup, accessory auto-align, audio clip binding, TMP font creation.
 - No asmdefs, no namespaces (everything in Assembly-CSharp / Assembly-CSharp-Editor). Input: both legacy Input and Input System active.
-- **Tests**: EditMode tests in `_Scripts/Editor/Testler/` (63 total, 1 explicit screenshot test skipped). Run `tools/gece/unity-run.sh all` with the editor closed. `KorumaTesti` compares the project to `docs/gece/baseline.json` (build scenes, `ToplamSeviye`, playable level count); after an intentional change run `python3 tools/gece/baseline.py`.
+- **Tests**: EditMode tests in `_Scripts/Editor/Testler/` (~74 `[Test]`, 1 explicit screenshot test skipped). Run `tools/gece/unity-run.sh all` with the editor closed. Where Unity cannot run (sandbox, no licence) use `tools/gece/derle-kontrol.sh`: compiles the runtime code with Unity's own Roslyn (syntax/type/API errors only). `KorumaTesti` compares the project to `docs/gece/baseline.json` (build scenes, `ToplamSeviye`, playable level count); after an intentional change run `python3 tools/gece/baseline.py`.
 
 ## Scripts (`Assets/_Scripts/`)
 | Folder | Script | Responsibility |
@@ -43,6 +43,9 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
 | | `AyarlarMenusu`, `SesAcKapaButonu` | Gear + settings panel (music toggle; state in `SesYoneticisi`, PlayerPrefs `SesKapali`) |
 | | `HarfObjeVerisi` | ScriptableObject: letter + object sprites |
 | | `OrtamPariltilari`, `YumusakPariltiYardimcisi`, `ButonTiklamaSesi` | Ambient sparkles, halo sprites, button SFX |
+| | `OgreticiYoneticisi`, `OgreticiAdimi` | Opening tutorial: big hand cursor shows drag (L1) or tap (L2) after the voiced prompt and BEFORE the 60 s timer. Data-driven steps; any tap skips. See `docs/OGRETICI.md` |
+| | `EfektYoneticisi` | Pooled UI-`Image` particle effects (star burst, confetti, grey dust, star reveal) on the Overlay canvas. Not `ParticleSystem`: those render off-screen under Overlay canvases (`docs/DECISIONS.md`) |
+| | `PerformansAyari` | `RuntimeInitializeOnLoadMethod`: `targetFrameRate = 60`, VSync off |
 | SepetOyunu | `SepetOyunYoneticisi` | Mini game 1 logic: timer, letter, 4 objects, drop evaluation, end screen |
 | | `ObjeSurukleme` | Mouse/touch drag; returns to start if not dropped on balloon (tag `Balon`) |
 | | `BalonKuyrugu`, `EgimliYazi`, `SepetDemoKurucu` | Balloon queue (1 active + 3 waiting), arched TMP text, scene builder |
@@ -63,6 +66,8 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
 Runtime scripts load sprites by asset path (`"Assets/_Art/...png"`) through `GorselKatalogu.SpriteBul` / `TamSpriteBul`. In the Editor this uses `AssetDatabase`; in a player build it reads `Resources/GorselKatalogu.asset`, which `GorselKataloguGuncelleyici` refills before every build (or via menu `Oyun/Görsel Kataloğunu Güncelle`) from `_Art/Avatar`, `_Art/Bolum1`, `_Art/Bolum2`, `_Art/Leveller` and `Assets/volume-*.png`. Art in another folder needs that folder added to the updater.
 
 ## Known issues
+- Runtime-built UI is not yet baked into the scenes (`docs/AUDIT.md` ARC-1/ARC-2, with a bake map). `AvatarSahneKurucu.MevcutCanvasaDolapUygula` and `LevelEkraniKurucu.UiKur` still destroy their scene children at Play, so ~100 scene objects there are dead weight.
+- Old `ParticleSystem` effects under Overlay canvases (`OrtamPariltilari`) may be invisible; the new `EfektYoneticisi` covers the reward moments.
 - Several night-work visuals were verified by tests or static previews only; see `docs/gece/RAPOR.md` ("Sabah gözle kontrol").
 - `Resources/Fonts/OyunFontu.asset` is a dynamic atlas; Unity rewrites it on every run (do not commit the diff).
 - Landscape-only orientation (2026-12-10) needs a device check: launch with the phone held upright; it must open and stay landscape.

@@ -5,6 +5,8 @@ Unity **6000.5.3f1**, 2D URP, uGUI + TMP. Dev OS: CachyOS (Arch Linux). Solo pro
 ## Docs
 - `docs/ARCHITECTURE.md`: scene flow, script responsibilities, patterns, known issues.
 - `docs/GAME_DESIGN.md`: game rules.
+- `docs/OGRETICI.md`: opening tutorial (hand cursor) design and how to plan one for a new level.
+- `docs/AUDIT.md`, `docs/DECISIONS.md`, `CONTEXT.md`: audit findings (with IDs), decisions, glossary. Status and to-do: @PROGRESS.md
 - `docs/_archive/`: old team docs. Not authoritative; read only if asked.
 
 ## Unity MCP
@@ -14,14 +16,16 @@ Unity **6000.5.3f1**, 2D URP, uGUI + TMP. Dev OS: CachyOS (Arch Linux). Solo pro
 
 ## Build / test
 - Compile check: MCP `refresh_unity` + `read_console`.
+- No Unity licence/editor (sandbox, CI-like shell): `tools/gece/derle-kontrol.sh` compiles the runtime code with Unity's bundled Roslyn (prints `DERLEME TEMİZ`). It does not check Editor code, tests or Play behaviour.
 - Batchmode needs the editor closed: `~/Unity/Hub/Editor/6000.5.3f1/Editor/Unity -batchmode -quit -projectPath . -logFile -`
-- No automated tests yet. Use the manual Play checklist in `.claude/skills/build-and-test`.
+- EditMode tests (~74) in `Assets/_Scripts/Editor/Testler/`: `tools/gece/unity-run.sh all` with the editor closed (it cannot run inside the sandbox: licence/UPM sockets). Also use the manual Play checklist in `.claude/skills/build-and-test` and the checklist in PROGRESS.md.
 
 ## Rules
 - Scripts go in `Assets/_Scripts/{Avatar,Ortak,SepetOyunu,HarfSecmeOyunu}`; editor scripts go in an `Editor/` subfolder. Never put scripts in the `Assets/` root.
 - Names are Turkish. Never rename public fields/methods, scenes or prefabs: Inspector bindings and string scene names depend on them.
 - Much of the UI is built at runtime by `*Kurucu` scripts. Change layout there, not only in the scene.
 - Audio only through `SesYoneticisi`. Scene changes only through `SahneGecisi.Git`.
+- Reward/feedback effects go through `EfektYoneticisi` (pooled UI images). Do not add `ParticleSystem`s under Overlay canvases: they render off-screen. Level intros go through `OgreticiYoneticisi` (see `docs/OGRETICI.md`).
 - Do not edit `.meta` files, `Library/`, `Temp/`, `UserSettings/` or `ProjectSettings/`. Move or rename assets only inside Unity (or together with their `.meta`).
 
 ## Windows'ta çalıştırma

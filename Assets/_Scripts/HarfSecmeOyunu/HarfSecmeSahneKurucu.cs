@@ -128,6 +128,9 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
             CanvasScaler scaler = canvasGo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
+            // 0.5: geniş telefonda (20:9) ve 4:3'te üst/alt öğeler kırpılmasın (ui-canvas-rules)
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
             canvasGo.AddComponent<GraphicRaycaster>();
         }
         else

@@ -61,6 +61,9 @@ public class HarfSecmeYoneticisi : MonoBehaviour
     private readonly List<GameObject> aktifSecenekler = new List<GameObject>();
     private bool islemYapiliyor;
     private bool oyunBitti;
+
+    // Açılış öğreticisi bu sahne yüklemesinde gösterildi mi (Tekrar'da tekrarlanmaz)
+    private bool ogreticiGosterildi;
     // Intro + animasyon bitene kadar süre durur
     private bool sureAkiyor;
     private int dogruSayisi;
@@ -479,6 +482,7 @@ public class HarfSecmeYoneticisi : MonoBehaviour
     public void TekrarOyna()
     {
         StopAllCoroutines();
+        if (OgreticiYoneticisi.Instance != null) OgreticiYoneticisi.Instance.Durdur();
         SecenekleriTemizle();
 
         if (bitisPaneli != null)
@@ -662,6 +666,22 @@ public class HarfSecmeYoneticisi : MonoBehaviour
             if (rt != null) rt.anchoredPosition = hedefler[i];
         }
 
+        // Öğretici: sahne açılışındaki ilk soruda (Tekrar'da gösterilmez). Süre ondan sonra başlar;
+        // balonlar öğretici boyunca tıklanamaz.
+        if (!ogreticiGosterildi)
+        {
+            ogreticiGosterildi = true;
+            for (int i = 0; i < balonlar.Count; i++)
+            {
+                if (balonlar[i] != null && balonlar[i].DogruSecenekMi())
+                {
+                    yield return OgreticiYoneticisi.GarantiEt().Oynat(
+                        OgreticiAdimi.Dokun(OgreticiYoneticisi.EkranNoktasi(balonlar[i].gameObject)));
+                    break;
+                }
+            }
+        }
+
         for (int i = 0; i < balonlar.Count; i++)
         {
             balonlar[i].YerlesimiDuzenle(true);
@@ -816,6 +836,7 @@ public class HarfSecmeYoneticisi : MonoBehaviour
         sureAkiyor = false;
         DuraklatmaMenusu.OyunuKapatti();
         StopAllCoroutines();
+        if (OgreticiYoneticisi.Instance != null) OgreticiYoneticisi.Instance.Durdur();
         SecenekleriTemizle();
 
         if (gunesSayac != null)
@@ -876,6 +897,11 @@ public class HarfSecmeYoneticisi : MonoBehaviour
                 bitisYildizlari[i].color = i < yildiz ? sari : soluk;
                 bitisYildizlari[i].gameObject.SetActive(true);
             }
+
+            // Yıldızlar sırayla büyür, her birinde patlama; 2+ yıldızda konfeti
+            EfektYoneticisi efekt = EfektYoneticisi.GarantiEt();
+            if (efekt != null)
+                efekt.YildizKutlamasi(bitisYildizlari, yildiz);
         }
 
         // Butonlar görünür kalsın (sahne/kurucu pasif bıraktıysa)
@@ -888,6 +914,10 @@ public class HarfSecmeYoneticisi : MonoBehaviour
 
     void SecenekleriTemizle()
     {
+        // Tik/çarpı balonun çocuğu olarak taşınır: balonlarla birlikte yok olmasın diye önce geri al
+        if (geriBildirim != null)
+            geriBildirim.GizleHepsi();
+
         for (int i = 0; i < aktifSecenekler.Count; i++)
         {
             if (aktifSecenekler[i] != null)
