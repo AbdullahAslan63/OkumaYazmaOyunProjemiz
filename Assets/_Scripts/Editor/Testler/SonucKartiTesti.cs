@@ -154,6 +154,50 @@ public class SonucKartiTesti
     }
 
     [Test]
+    public void SepetSahnesi_CanvasVeBitisKartiSahnede_BaglanirVeAssetKullanir()
+    {
+        Scene sahne = EditorSceneManager.OpenScene("Assets/Scenes/SepetOyunu.unity", OpenSceneMode.Additive);
+        try
+        {
+            Canvas canvas = null;
+            int eventSystem = 0;
+            foreach (GameObject kok in sahne.GetRootGameObjects())
+            {
+                if (canvas == null) canvas = kok.GetComponentInChildren<Canvas>(true);
+                eventSystem += kok.GetComponentsInChildren<UnityEngine.EventSystems.EventSystem>(true).Length;
+                Assert.AreNotEqual("Balon", kok.name, "Ölü sahne balonu silinmiş olmalı (kuyruk kendi balonlarını kurar)");
+            }
+            Assert.IsNotNull(canvas, "SepetCanvas sahnede yok");
+            Assert.AreEqual(1, eventSystem, "Tek EventSystem");
+            CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+            Assert.AreEqual(new Vector2(1920f, 1080f), scaler.referenceResolution);
+            Assert.AreEqual(0.5f, scaler.matchWidthOrHeight);
+
+            Transform panelT = canvas.transform.Find("BitisPaneli");
+            Assert.IsNotNull(panelT, "BitisPaneli yok: Oyun → Bitis Kartini Sahnede Kur (Sepet)");
+            Assert.IsFalse(panelT.gameObject.activeSelf, "Bitiş paneli pasif başlamalı");
+            SonucKarti.Parcalar p;
+            Assert.IsTrue(SonucKarti.SahnedenBagla(panelT.gameObject, out p), "Kart adları bağlamayla uyuşmuyor");
+
+            foreach (Image im in panelT.GetComponentsInChildren<Image>(true))
+            {
+                Assert.IsNotNull(im.sprite, im.name + " sprite'ı boş");
+                Assert.IsTrue(EditorUtility.IsPersistent(im.sprite), im.name + " asset olmayan sprite'a başvuruyor");
+            }
+            foreach (TMPro.TMP_Text yazi in panelT.GetComponentsInChildren<TMPro.TMP_Text>(true))
+            {
+                Assert.IsTrue(EditorUtility.IsPersistent(yazi.fontSharedMaterial), yazi.name + " sahneye gömülü malzeme");
+                Object onbellek = new SerializedObject(yazi).FindProperty("m_fontMaterial").objectReferenceValue;
+                Assert.IsTrue(onbellek == null || EditorUtility.IsPersistent(onbellek), yazi.name + " örnek malzemesi kaydedilmiş");
+            }
+        }
+        finally
+        {
+            EditorSceneManager.CloseScene(sahne, true);
+        }
+    }
+
+    [Test]
     public void HarfSecmeSahnesi_BitisKartiSahnede_SpritelarAsset_RefsBagli()
     {
         Scene sahne = EditorSceneManager.OpenScene("Assets/Scenes/HarfSecmeOyunu.unity", OpenSceneMode.Additive);

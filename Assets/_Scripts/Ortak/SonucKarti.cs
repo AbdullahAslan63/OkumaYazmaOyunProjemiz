@@ -176,6 +176,70 @@ public static class SonucKarti
     }
 
     /// <summary>
+    /// Sahneye kaydedilmiş kartın parçalarını adlarından bulur (kurulumdaki adlar: BitisKart, BitisTebrik,
+    /// BitisSkor, Yildizlar/Yildiz1..3, ButonSatiri/AnaMenu|AnaMenuButon, TekrarDene, SonrakiLevel).
+    /// Eksik parça varsa false: çağıran kartı yeniden kurar. Dinleyici bağlamaz.
+    /// </summary>
+    public static bool SahnedenBagla(GameObject panel, out Parcalar p)
+    {
+        p = default(Parcalar);
+        if (panel == null) return false;
+        Transform kart = panel.transform.Find("BitisKart");
+        if (kart == null) return false;
+
+        Transform tebrikT = kart.Find("BitisTebrik");
+        Transform skorT = kart.Find("BitisSkor");
+        Transform grup = kart.Find("Yildizlar");
+        Transform satir = kart.Find("ButonSatiri");
+        if (tebrikT == null || skorT == null || grup == null || satir == null) return false;
+
+        p.tebrik = tebrikT.GetComponent<TextMeshProUGUI>();
+        p.skor = skorT.GetComponent<TextMeshProUGUI>();
+        p.yildizlar = new Image[3];
+        for (int i = 0; i < 3; i++)
+        {
+            Transform y = grup.Find("Yildiz" + (i + 1));
+            p.yildizlar[i] = y != null ? y.GetComponent<Image>() : null;
+            if (p.yildizlar[i] == null) return false;
+        }
+
+        Transform ana = satir.Find("AnaMenu");
+        if (ana == null) ana = satir.Find("AnaMenuButon");
+        Transform tekrar = satir.Find("TekrarDene");
+        Transform sonraki = satir.Find("SonrakiLevel");
+        p.dugmeler.anaMenu = ana != null ? ana.GetComponent<Button>() : null;
+        p.dugmeler.tekrar = tekrar != null ? tekrar.GetComponent<Button>() : null;
+        p.dugmeler.sonraki = sonraki != null ? sonraki.GetComponent<Button>() : null;
+
+        return p.tebrik != null && p.skor != null && p.dugmeler.anaMenu != null && p.dugmeler.tekrar != null &&
+               p.dugmeler.sonraki != null && panel.GetComponent<SonucEkraniAnimasyonu>() != null;
+    }
+
+#if UNITY_EDITOR
+    /// <summary>
+    /// Editor: sahneye kaydetmeden önce TMP kontur örnek malzemelerini (Kontur'un fontMaterial kopyası)
+    /// paylaşılan font malzemesine döndürür; yoksa kopya sahneye gömülür ve OyunFontu değişikliklerini almaz.
+    /// </summary>
+    public static void EditorGomuluMalzemeleriTemizle(GameObject kok)
+    {
+        foreach (TMP_Text yazi in kok.GetComponentsInChildren<TMP_Text>(true))
+        {
+            if (yazi.font != null && yazi.font.material != null)
+                yazi.fontSharedMaterial = yazi.font.material;
+            UnityEditor.SerializedObject so = new UnityEditor.SerializedObject(yazi);
+            UnityEditor.SerializedProperty fm = so.FindProperty("m_fontMaterial");
+            if (fm != null && fm.objectReferenceValue != null && !UnityEditor.EditorUtility.IsPersistent(fm.objectReferenceValue))
+            {
+                Object kopya = fm.objectReferenceValue;
+                fm.objectReferenceValue = null;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                Object.DestroyImmediate(kopya);
+            }
+        }
+    }
+#endif
+
+    /// <summary>
     /// Tebrik ve skor konturları. TMP örnek malzemesi sahneye kaydedilmediği için sahnede hazır duran
     /// kartta da çalışma zamanında yeniden çağrılır.
     /// </summary>

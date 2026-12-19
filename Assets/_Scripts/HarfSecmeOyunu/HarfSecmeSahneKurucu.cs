@@ -449,22 +449,8 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
             DestroyImmediate(panel.transform.GetChild(i).gameObject);
         BitisKartiniLevel1TarziKur(panel);
 
-        // Kontur örnek malzemesi sahneye gömülmesin: paylaşılan font malzemesine dön (Play'de KonturlariUygula)
-        foreach (TMP_Text yazi in panel.GetComponentsInChildren<TMP_Text>(true))
-        {
-            if (yazi.font != null && yazi.font.material != null)
-                yazi.fontSharedMaterial = yazi.font.material;
-            // TMP örnek önbelleği (m_fontMaterial) de boşalsın, yoksa kopya sahneye yine yazılır
-            UnityEditor.SerializedObject so = new UnityEditor.SerializedObject(yazi);
-            UnityEditor.SerializedProperty fm = so.FindProperty("m_fontMaterial");
-            if (fm != null && fm.objectReferenceValue != null && !UnityEditor.EditorUtility.IsPersistent(fm.objectReferenceValue))
-            {
-                Object kopya = fm.objectReferenceValue;
-                fm.objectReferenceValue = null;
-                so.ApplyModifiedPropertiesWithoutUndo();
-                DestroyImmediate(kopya);
-            }
-        }
+        // Kontur örnek malzemesi sahneye gömülmesin (Play'de KonturlariUygula)
+        SonucKarti.EditorGomuluMalzemeleriTemizle(panel);
 
         panel.SetActive(false);
         return panel;

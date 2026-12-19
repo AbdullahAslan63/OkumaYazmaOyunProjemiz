@@ -230,23 +230,10 @@ public class SepetDemoKurucu : MonoBehaviour
         // Geçiş perdesinin canvas'ı değil; oyun canvas'ı
         Canvas canvas = SahneGecisi.OyunCanvasiniBul();
         GameObject canvasGo;
+        // Sahnede kaydedilmiş SepetCanvas varsa o kullanılır [ARC-1]
         if (canvas == null)
-        {
-            canvasGo = new GameObject("SepetCanvas");
-            canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            CanvasScaler scaler = canvasGo.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            // 0.5: geniş telefonda (20:9) ve 4:3'te üst/alt öğeler kırpılmasın (ui-canvas-rules)
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
-            canvasGo.AddComponent<GraphicRaycaster>();
-        }
-        else
-        {
-            canvasGo = canvas.gameObject;
-        }
+            canvas = SepetCanvasiKur();
+        canvasGo = canvas.gameObject;
 
         // Sol üst, güneşin sağında küçük puan barı
         GameObject bar = new GameObject("PuanBari", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -465,18 +452,14 @@ public class SepetDemoKurucu : MonoBehaviour
     // Ortada bitiş: ortak canlı kart (SonucKarti) — tebrik, 3 yıldız, Doğru: N, butonlar
     private void BitisPaneliniKur(Transform canvas, SepetOyunYoneticisi yonetici)
     {
-        GameObject panel = new GameObject("BitisPaneli", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        panel.transform.SetParent(canvas, false);
-
-        // Butonları yönetici kendisi bağlar (eylemler null)
-        SonucKarti.Parcalar p = SonucKarti.Kur(
-            panel,
-            ArtSpriteYukle(YildizYolu),
-            ArtSpriteYukle(TekrarDeneYolu),
-            ArtSpriteYukle(SonrakiIkonYolu),
-            null,
-            null,
-            null);
+        // Sahnede kaydedilmiş kart varsa ona bağlan [ARC-1]; yoksa (ya da eksikse) kodla kur
+        Transform mevcut = canvas.Find("BitisPaneli");
+        GameObject panel = mevcut != null ? mevcut.gameObject : null;
+        SonucKarti.Parcalar p;
+        if (panel == null || !SonucKarti.SahnedenBagla(panel, out p))
+            p = BitisKartiniKur(canvas, ref panel);
+        else
+            SonucKarti.KonturlariUygula(p.tebrik, p.skor);
 
         panel.SetActive(false);
         yonetici.bitisPaneli = panel;
@@ -488,6 +471,77 @@ public class SepetDemoKurucu : MonoBehaviour
         yonetici.sonrakiLevelButonu = p.dugmeler.sonraki;
         yonetici.anaMenuSahneAdi = "LevelEkranı";
         yonetici.sonrakiSahneAdi = "HarfSecmeOyunu";
+    }
+
+    // Kartı (yeniden) kurar; butonları yönetici kendisi bağlar (eylemler null)
+    private SonucKarti.Parcalar BitisKartiniKur(Transform canvas, ref GameObject panel)
+    {
+        if (panel == null)
+        {
+            panel = new GameObject("BitisPaneli", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            panel.transform.SetParent(canvas, false);
+        }
+        else
+        {
+            for (int i = panel.transform.childCount - 1; i >= 0; i--)
+                DestroyImmediate(panel.transform.GetChild(i).gameObject);
+        }
+
+        return SonucKarti.Kur(
+            panel,
+            ArtSpriteYukle(YildizYolu),
+            ArtSpriteYukle(TekrarDeneYolu),
+            ArtSpriteYukle(SonrakiIkonYolu),
+            null,
+            null,
+            null);
+    }
+
+#if UNITY_EDITOR
+    /// <summary>
+    /// Editor (Edit modu): SepetCanvas + EventSystem yoksa kurar, BitisPaneli altında ortak kartı yeniden
+    /// kurar. Çağıran sahneyi kaydeder. Menü: Oyun → Bitis Kartini Sahnede Kur (Sepet). [ARC-1]
+    /// </summary>
+    public GameObject BitisKartiniSahnedeKur()
+    {
+        if (FindAnyObjectByType<EventSystem>() == null)
+        {
+            GameObject es = new GameObject("EventSystem");
+            es.AddComponent<EventSystem>();
+#if ENABLE_INPUT_SYSTEM
+            es.AddComponent<InputSystemUIInputModule>();
+#else
+            es.AddComponent<StandaloneInputModule>();
+#endif
+        }
+
+        Canvas canvas = SahneGecisi.OyunCanvasiniBul();
+        if (canvas == null)
+            canvas = SepetCanvasiKur();
+
+        Transform mevcut = canvas.transform.Find("BitisPaneli");
+        GameObject panel = mevcut != null ? mevcut.gameObject : null;
+        BitisKartiniKur(canvas.transform, ref panel);
+        SonucKarti.EditorGomuluMalzemeleriTemizle(panel);
+        panel.SetActive(false);
+        return panel;
+    }
+#endif
+
+    // Oyun tuvali: Overlay, 1920×1080, match 0.5 (ui-canvas-rules)
+    private static Canvas SepetCanvasiKur()
+    {
+        GameObject canvasGo = new GameObject("SepetCanvas");
+        Canvas canvas = canvasGo.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        CanvasScaler scaler = canvasGo.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        // 0.5: geniş telefonda (20:9) ve 4:3'te üst/alt öğeler kırpılmasın
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.matchWidthOrHeight = 0.5f;
+        canvasGo.AddComponent<GraphicRaycaster>();
+        return canvas;
     }
 
     // UI Image geri bildirim ikonu

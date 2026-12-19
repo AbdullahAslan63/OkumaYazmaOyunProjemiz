@@ -72,6 +72,24 @@ public static class UiSekilleriBake
     }
 }
 
+public static class SepetKartiBake
+{
+    [MenuItem("Oyun/Bitis Kartini Sahnede Kur (Sepet)")]
+    public static void SepetKartiniKur()
+    {
+        SepetDemoKurucu kurucu = Object.FindAnyObjectByType<SepetDemoKurucu>(FindObjectsInactive.Include);
+        if (kurucu == null || Application.isPlaying)
+        {
+            Debug.LogWarning("SepetKartiBake: SepetOyunu sahnesini Edit modda açın.");
+            return;
+        }
+
+        GameObject panel = kurucu.BitisKartiniSahnedeKur();
+        EditorUtility.SetDirty(panel);
+        EditorSceneManager.MarkSceneDirty(kurucu.gameObject.scene);
+    }
+}
+
 /// <summary>Sekiller klasöründeki PNG'ler: tek Sprite, mipmap yok, sıkıştırmasız; yuvarlak dörtgen 9 dilimli.</summary>
 public class UiSekilleriDokuAyari : AssetPostprocessor
 {
