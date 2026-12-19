@@ -127,3 +127,19 @@ InitTestScene*.unity*
 __pycache__/
 docs/gece/capture/
 docs/gece/state/
+
+# İmzalama anahtarları ve sırlar (asla commit'lenmez) [SEC-5]
+*.jks
+*.keystore
+*.p12
+*.pem
+key.properties
+.env
+.env.*
+!.env.example
+google-services.json
+*service-account*.json
+*adminsdk*.json
+
+# Makineye özel Claude Code ayarı [SEC-8]
+.claude/settings.local.json
