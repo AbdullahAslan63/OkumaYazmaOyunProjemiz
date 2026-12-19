@@ -15,6 +15,8 @@ public class SonucEkraniAnimasyonu : MonoBehaviour
     public RectTransform butonSatiri;
     public RectTransform[] yildizlar;
 
+    [Tooltip("Baştan kaç yıldız sallanır (yalnız yananlar; SonucKarti.YildizlariBoya ayarlar)")]
+    public int sallananYildizSayisi = 3;
     [Tooltip("Işınların dönüş hızı (derece/sn)")]
     public float isinHizi = 12f;
     [Tooltip("Kurdele ve tebrik yazısının süzülme genliği (UI birimi)")]
@@ -84,7 +86,7 @@ public class SonucEkraniAnimasyonu : MonoBehaviour
             for (int i = 0; i < yildizlar.Length; i++)
             {
                 if (yildizlar[i] == null) continue;
-                float aci = Mathf.Sin(t * 3f + i * 1.3f) * yildizSallanma;
+                float aci = i < sallananYildizSayisi ? Mathf.Sin(t * 3f + i * 1.3f) * yildizSallanma : 0f;
                 yildizlar[i].localRotation = Quaternion.Euler(0f, 0f, aci);
             }
         }

@@ -897,25 +897,14 @@ public class SepetOyunYoneticisi : MonoBehaviour
                 OyunKarakteri.Instance.NormalPoz();
         }
 
-        // Soluk / sarı
-        Color sari = new Color(1f, 0.85f, 0.15f, 1f);
-        Color soluk = new Color(0.45f, 0.45f, 0.5f, 0.55f);
 
         if (bitisYildizlari == null)
         {
             return;
         }
 
-        for (int i = 0; i < bitisYildizlari.Length; i++)
-        {
-            if (bitisYildizlari[i] == null)
-            {
-                continue;
-            }
-
-            bitisYildizlari[i].color = i < sariYildiz ? sari : soluk;
-            bitisYildizlari[i].gameObject.SetActive(true);
-        }
+        // Yanan: kendi renkleri; sönük: küçük koyu siluet (yalnız renge bağlı değil) [UX-20]
+        SonucKarti.YildizlariBoya(bitisYildizlari, sariYildiz);
 
         // Yıldızlar sırayla büyür, her birinde patlama; 2+ yıldızda konfeti
         EfektYoneticisi efekt = EfektYoneticisi.GarantiEt();
@@ -997,8 +986,8 @@ public class SepetOyunYoneticisi : MonoBehaviour
         // Üst orta bar
         if (skorYazisi != null)
         {
-            // Puan: N
-            skorYazisi.text = "Puan: " + skor;
+            // Doğru: N (Level 2 ve bitiş kartıyla aynı terim) [UX-15]
+            skorYazisi.text = "Doğru: " + skor;
         }
 
         // Geri bildirimdeki yazı (varsa)

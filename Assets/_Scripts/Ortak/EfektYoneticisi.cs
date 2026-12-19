@@ -175,6 +175,9 @@ public class EfektYoneticisi : MonoBehaviour
 
             sonYildiz = yildizlar[i].gameObject;
             Patlat(EkranNoktasi(sonYildiz), EfektTuru.Yildiz);
+            // Her yıldız bir çınlama: okuyamayan çocuk sonucu sesle de duyar
+            if (SesYoneticisi.Instance != null)
+                SesYoneticisi.Instance.DogruSesiCal();
             const float sure = 0.35f;
             for (float t = 0f; t < sure; t += Time.unscaledDeltaTime)
             {

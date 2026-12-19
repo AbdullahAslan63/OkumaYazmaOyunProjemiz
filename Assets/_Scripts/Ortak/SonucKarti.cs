@@ -22,7 +22,7 @@ public static class SonucKarti
         public SonucButonSatiri.Dugmeler dugmeler;
     }
 
-    public static readonly Vector2 KartBoyutu = new Vector2(860f, 640f);
+    public static readonly Vector2 KartBoyutu = new Vector2(860f, 680f);
 
     // Renkler (doygun, sıcak; koyu arka planda net)
     static readonly Color PerdeRengi = new Color(0.24f, 0.09f, 0.40f, 0.66f);
@@ -33,7 +33,6 @@ public static class SonucKarti
     static readonly Color KurdeleRengi = new Color(1f, 0.32f, 0.50f, 1f);
     static readonly Color KurdeleKuyrukRengi = new Color(0.82f, 0.18f, 0.38f, 1f);
     static readonly Color RozetRengi = new Color(0.10f, 0.70f, 0.64f, 1f);
-    static readonly Color SonukYildiz = new Color(0.55f, 0.55f, 0.6f, 0.5f);
 
     static readonly Color[] KonfetiRenkleri =
     {
@@ -106,7 +105,7 @@ public static class SonucKarti
         // Kurdele: iki kuyruk arkada, bant önde; hepsi birlikte süzülür
         GameObject kurdele = new GameObject("Kurdele", typeof(RectTransform));
         kurdele.transform.SetParent(k, false);
-        RectTransform kurRt = Ortala(kurdele.GetComponent<RectTransform>(), new Vector2(0f, 312f), new Vector2(660f, 140f));
+        RectTransform kurRt = Ortala(kurdele.GetComponent<RectTransform>(), new Vector2(0f, 332f), new Vector2(660f, 140f));
         Image kuyrukSol = Resim(kurdele.transform, "KuyrukSol", null, new Vector2(-285f, -26f), new Vector2(170f, 104f), KurdeleKuyrukRengi);
         UiSekilleri.YuvarlakKoseUygula(kuyrukSol, 22f);
         kuyrukSol.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 14f);
@@ -142,7 +141,7 @@ public static class SonucKarti
         RectTransform[] yildizRt = new RectTransform[3];
         for (int i = 0; i < 3; i++)
         {
-            Image y = Resim(yildizGrup.transform, "Yildiz" + (i + 1), yildizSprite, konum[i], new Vector2(boy[i], boy[i]), SonukYildiz);
+            Image y = Resim(yildizGrup.transform, "Yildiz" + (i + 1), yildizSprite, konum[i], new Vector2(boy[i], boy[i]), SonukYildizRengi);
             y.preserveAspect = true;
             yildizlar[i] = y;
             yildizRt[i] = y.rectTransform;
@@ -159,7 +158,7 @@ public static class SonucKarti
             anaMenuEylemi, tekrarEylemi, sonrakiEylemi);
         RectTransform satir = dugmeler.tekrar != null ? dugmeler.tekrar.transform.parent as RectTransform : null;
         if (satir != null)
-            satir.anchoredPosition = new Vector2(0f, -212f);
+            satir.anchoredPosition = new Vector2(0f, -228f);
 
         // Kontur en sonda: font malzemesi sorun çıkarsa kart yarım kalmasın
         OyunFontu.Kontur(tebrik, 0.26f, new Color32(150, 25, 70, 255));
@@ -175,6 +174,36 @@ public static class SonucKarti
         p.yildizlar = yildizlar;
         p.dugmeler = dugmeler;
         return p;
+    }
+
+    // Sönük yıldız: koyu, yarı saydam siluet; yanan yıldızdan küçük
+    public static readonly Color SonukYildizRengi = new Color(0.26f, 0.22f, 0.36f, 0.55f);
+    public const float SonukYildizOlcegi = 0.82f;
+
+    /// <summary>
+    /// İlk <paramref name="yanik"/> yıldız kendi renkleriyle (sprite olduğu gibi), kalanı küçük koyu siluet.
+    /// Yalnızca yananlar sallanır. Yanık yıldızların büyüme animasyonu EfektYoneticisi'nde.
+    /// </summary>
+    public static void YildizlariBoya(Image[] yildizlar, int yanik)
+    {
+        if (yildizlar == null)
+            return;
+
+        for (int i = 0; i < yildizlar.Length; i++)
+        {
+            if (yildizlar[i] == null) continue;
+            bool yaniyor = i < yanik;
+            yildizlar[i].enabled = true;
+            yildizlar[i].color = yaniyor ? Color.white : SonukYildizRengi;
+            yildizlar[i].rectTransform.localScale = Vector3.one * (yaniyor ? 1f : SonukYildizOlcegi);
+            yildizlar[i].gameObject.SetActive(true);
+        }
+
+        SonucEkraniAnimasyonu anim = yildizlar.Length > 0 && yildizlar[0] != null
+            ? yildizlar[0].GetComponentInParent<SonucEkraniAnimasyonu>(true)
+            : null;
+        if (anim != null)
+            anim.sallananYildizSayisi = Mathf.Clamp(yanik, 0, yildizlar.Length);
     }
 
     static Image Resim(Transform parent, string ad, Sprite sprite, Vector2 konum, Vector2 boyut, Color renk)
