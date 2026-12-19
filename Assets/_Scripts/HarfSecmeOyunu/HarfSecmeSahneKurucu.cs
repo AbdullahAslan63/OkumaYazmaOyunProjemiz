@@ -291,7 +291,7 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
 
     /// <summary>
     /// Bitiş paneli: sahnede kaydedilmiş ortak kart (SonucKarti) varsa bağlanır; yoksa kodla kurulur.
-    /// Sahnedeki kartı yeniden üretmek için Editor menüsü: Araçlar → Okuma Yazma → Bitiş kartını sahnede kur.
+    /// Sahnedeki kartı yeniden üretmek için Editor menüsü: Oyun → Bitis Kartini Sahnede Kur (HarfSecme).
     /// </summary>
     void BitisPaneliniPariteKur(Transform canvasT)
     {
@@ -444,9 +444,28 @@ public class HarfSecmeSahneKurucu : MonoBehaviour
         if (panel == null)
             return null;
 
+        // Undo'suz: yarım geri alma eski ve yeni kartı birlikte bırakırdı (sahne kaydedilmeden kapatılarak geri alınır)
         for (int i = panel.transform.childCount - 1; i >= 0; i--)
-            UnityEditor.Undo.DestroyObjectImmediate(panel.transform.GetChild(i).gameObject);
+            DestroyImmediate(panel.transform.GetChild(i).gameObject);
         BitisKartiniLevel1TarziKur(panel);
+
+        // Kontur örnek malzemesi sahneye gömülmesin: paylaşılan font malzemesine dön (Play'de KonturlariUygula)
+        foreach (TMP_Text yazi in panel.GetComponentsInChildren<TMP_Text>(true))
+        {
+            if (yazi.font != null && yazi.font.material != null)
+                yazi.fontSharedMaterial = yazi.font.material;
+            // TMP örnek önbelleği (m_fontMaterial) de boşalsın, yoksa kopya sahneye yine yazılır
+            UnityEditor.SerializedObject so = new UnityEditor.SerializedObject(yazi);
+            UnityEditor.SerializedProperty fm = so.FindProperty("m_fontMaterial");
+            if (fm != null && fm.objectReferenceValue != null && !UnityEditor.EditorUtility.IsPersistent(fm.objectReferenceValue))
+            {
+                Object kopya = fm.objectReferenceValue;
+                fm.objectReferenceValue = null;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                DestroyImmediate(kopya);
+            }
+        }
+
         panel.SetActive(false);
         return panel;
     }

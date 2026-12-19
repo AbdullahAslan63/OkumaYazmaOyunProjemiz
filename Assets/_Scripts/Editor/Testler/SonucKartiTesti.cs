@@ -173,6 +173,28 @@ public class SonucKartiTesti
             Assert.IsTrue((bool)gecerli.Invoke(null, new object[] { y.bitisPaneli }), "Sahnedeki kart eksik: Oyun → Bitis Kartini Sahnede Kur");
             Assert.AreEqual(1, y.bitisPaneli.GetComponentsInChildren<SonucEkraniAnimasyonu>(true).Length, "Tek animasyon bileşeni");
 
+            // Play'deki bağlama yolu: adlar BitisRefleriniBagla ile de tutmalı, yoksa kart sessizce yeniden kurulur
+            int cocuk = y.bitisPaneli.transform.childCount;
+            HarfSecmeSahneKurucu kurucu = y.gameObject.AddComponent<HarfSecmeSahneKurucu>();
+            try
+            {
+                kurucu.yonetici = y;
+                MethodInfo bagla = typeof(HarfSecmeSahneKurucu).GetMethod("BitisRefleriniBagla", BindingFlags.NonPublic | BindingFlags.Instance);
+                Assert.IsTrue((bool)bagla.Invoke(kurucu, new object[] { y.bitisPaneli }), "BitisRefleriniBagla sahnedeki karta bağlanamadı");
+                Assert.AreEqual(cocuk, y.bitisPaneli.transform.childCount, "Bağlama kartı değiştirmemeli");
+            }
+            finally
+            {
+                Object.DestroyImmediate(kurucu);
+            }
+
+            foreach (TMPro.TMP_Text yazi in y.bitisPaneli.GetComponentsInChildren<TMPro.TMP_Text>(true))
+            {
+                Assert.IsTrue(EditorUtility.IsPersistent(yazi.fontSharedMaterial), yazi.name + " sahneye gömülü malzeme kullanıyor");
+                Object onbellek = new SerializedObject(yazi).FindProperty("m_fontMaterial").objectReferenceValue;
+                Assert.IsTrue(onbellek == null || EditorUtility.IsPersistent(onbellek), yazi.name + " örnek malzemesi sahneye kaydedilmiş");
+            }
+
             foreach (Image im in y.bitisPaneli.GetComponentsInChildren<Image>(true))
             {
                 Assert.IsNotNull(im.sprite, im.name + " sprite'ı boş (kayıtta kaybolmuş olabilir)");

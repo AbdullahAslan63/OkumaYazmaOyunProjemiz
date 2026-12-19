@@ -910,6 +910,8 @@ public class SepetOyunYoneticisi : MonoBehaviour
 
         // Yanan: kendi renkleri; sönük: küçük koyu siluet (yalnız renge bağlı değil) [UX-20]
         SonucKarti.YildizlariBoya(bitisYildizlari, sariYildiz);
+        // Konturlar gösterirken: sahnedeki kartta font ataması önceki konturu sıfırlayabiliyor
+        SonucKarti.KonturlariUygula(bitisTebrikYazisi, bitisSkorYazisi);
 
         // Yıldızlar sırayla büyür, her birinde patlama; 2+ yıldızda konfeti
         EfektYoneticisi efekt = EfektYoneticisi.GarantiEt();
