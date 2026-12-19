@@ -211,8 +211,13 @@ public static class SonucKarti
         p.dugmeler.tekrar = tekrar != null ? tekrar.GetComponent<Button>() : null;
         p.dugmeler.sonraki = sonraki != null ? sonraki.GetComponent<Button>() : null;
 
-        return p.tebrik != null && p.skor != null && p.dugmeler.anaMenu != null && p.dugmeler.tekrar != null &&
-               p.dugmeler.sonraki != null && panel.GetComponent<SonucEkraniAnimasyonu>() != null;
+        // Animasyonun parçaları da dolu olmalı (elle silinen kurdele vb. sessizce atlanmasın)
+        SonucEkraniAnimasyonu anim = panel.GetComponent<SonucEkraniAnimasyonu>();
+        bool animTamam = anim != null && anim.kart != null && anim.isinlar != null && anim.kurdele != null &&
+                         anim.tebrik != null && anim.butonSatiri != null && anim.yildizlar != null && anim.yildizlar.Length == 3;
+
+        return animTamam && p.tebrik != null && p.skor != null && p.dugmeler.anaMenu != null &&
+               p.dugmeler.tekrar != null && p.dugmeler.sonraki != null;
     }
 
 #if UNITY_EDITOR

@@ -55,6 +55,20 @@ public class SonucKartiTesti
     }
 
     [Test]
+    public void SahnedenBagla_KurulanKartaBaglanir_EksikParcadaReddeder()
+    {
+        GameObject panel = new GameObject("BitisPaneli", typeof(RectTransform));
+        olusturulanlar.Add(panel);
+        SonucKarti.Kur(panel, null, null, null, null, null, null);
+        SonucKarti.Parcalar p;
+        Assert.IsTrue(SonucKarti.SahnedenBagla(panel, out p));
+        Assert.IsNotNull(p.dugmeler.tekrar);
+
+        Object.DestroyImmediate(panel.transform.Find("BitisKart/Kurdele").gameObject);
+        Assert.IsFalse(SonucKarti.SahnedenBagla(panel, out p), "Kurdelesi silinmiş kart yeniden kurulmalı");
+    }
+
+    [Test]
     public void Kart_PerdeDokunusuYakalar_SuslerYakalamaz()
     {
         GameObject panel = Panel();
@@ -178,6 +192,7 @@ public class SonucKartiTesti
             Assert.IsFalse(panelT.gameObject.activeSelf, "Bitiş paneli pasif başlamalı");
             SonucKarti.Parcalar p;
             Assert.IsTrue(SonucKarti.SahnedenBagla(panelT.gameObject, out p), "Kart adları bağlamayla uyuşmuyor");
+            Assert.IsNotNull(canvas.GetComponent<GraphicRaycaster>(), "Tuvalde GraphicRaycaster yok (dokunuş çalışmaz)");
 
             foreach (Image im in panelT.GetComponentsInChildren<Image>(true))
             {
