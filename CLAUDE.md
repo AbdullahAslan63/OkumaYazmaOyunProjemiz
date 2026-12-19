@@ -18,7 +18,7 @@ Unity **6000.5.3f1**, 2D URP, uGUI + TMP. Dev OS: CachyOS (Arch Linux). Solo pro
 - Compile check: MCP `refresh_unity` + `read_console`.
 - No Unity licence/editor (sandbox, CI-like shell): `tools/gece/derle-kontrol.sh` compiles the runtime code with Unity's bundled Roslyn (prints `DERLEME TEMİZ`). It does not check Editor code, tests or Play behaviour.
 - Batchmode needs the editor closed: `~/Unity/Hub/Editor/6000.5.3f1/Editor/Unity -batchmode -quit -projectPath . -logFile -`
-- EditMode tests (~74) in `Assets/_Scripts/Editor/Testler/`: `tools/gece/unity-run.sh all` with the editor closed (it cannot run inside the sandbox: licence/UPM sockets). Also use the manual Play checklist in `.claude/skills/build-and-test` and the checklist in PROGRESS.md.
+- EditMode tests (~94) in `Assets/_Scripts/Editor/Testler/`: `tools/gece/unity-run.sh all` with the editor closed (it cannot run inside the sandbox: licence/UPM sockets). Also use the manual Play checklist in `.claude/skills/build-and-test` and the checklist in PROGRESS.md.
 
 ## Rules
 - Scripts go in `Assets/_Scripts/{Avatar,Ortak,SepetOyunu,HarfSecmeOyunu}`; editor scripts go in an `Editor/` subfolder. Never put scripts in the `Assets/` root.

@@ -1,21 +1,31 @@
 # PROGRESS
 
-Son güncelleme: 2026-12-16 · Dal: `claude/denetim-20261216` (merge'i sen yaparsın; hiçbir şey push edilmedi)
+Son güncelleme: 2026-12-19 · Dal: `claude/denetim-20261219` → `gece-calismasi`'na birleştirildi
 
 ## Durum
-- Denetim tamamlandı: bulgular `docs/AUDIT.md` içinde. P0 yok.
-- Yapıldı: açılış öğreticisi (L1/L2), havuzlu UI efektleri (doğru/yanlış/bitiş), tuval ölçekleme düzeltmesi, I/İ ses eşleşmesi, ~760 satır ölü kod silindi, performans ayarları (60 FPS, URP sadeleştirme), lisanssız derleme kontrolü.
-- **Doğrulanmadı:** Unity editörü bu ortamda çalıştırılamadı ve UnityMCP bağlı değildi. Çalışma zamanı kodu `tools/gece/derle-kontrol.sh` ile temiz derlendi; Editor kodu, testler ve Play davranışı denenmedi.
-- **Yapılamadı:** çalışma zamanı kurulan nesnelerin sahneye taşınması ve ölü sahne nesnelerinin temizliği (ARC-1/ARC-2). Canlı Unity gerektirir; ayrıntı AUDIT.md "Bake haritası".
+- 2026-12-16 öğretici/efekt işi `gece-calismasi`'na birleştirildi (628d1e6); Play'de iki seviyede doğrulandı.
+- 2026-12-19: Level 2 rastgele balonlar + büyük soru bandı + canlı ortak bitiş kartı (7c81415); ikinci denetim (AUDIT.md en üst bölüm) ve güvenli düzeltmeler. P0 yok.
+- **Doğrulandı (UnityMCP bağlıyken):** derleme temiz; EditMode 94 test, 93 geçti, 1 Explicit atlandı; L1/L2 soru tekrarı, ARC-8 kilidi, duraklat + ses duraklatma, bitiş kartı 0 ve 2 yıldızla Play'de denendi.
+- **Doğrulanmadı:** paket temizliği (847070c). Unity lock dosyasını yeniden yazdı, ama MCP paketinin URL'si değiştiği için paket yeniden kuruldu ve MCP köprüsü yeniden bağlanmadı; Unity konsolunu göremedim. Statik tarama temiz (ne proje kodu ne sahneler ne MCP kaynağı çıkarılan modülleri kullanıyor). Geri tuşunun gerçek klavye/Android tuşuyla tetiklenmesi de denenmedi (buton yolu denendi).
+- **Yapılamadı:** `/iyilestir` (yalnız kullanıcı başlatabiliyor). ARC-1/ARC-2 sahneye taşıma ve ARC-4/ARC-5 hâlâ bekliyor.
 
 ## Sıradaki adım
-1. `tools/gece/unity-run.sh all` çalıştır (editör kapalıyken, sandbox dışında); sonuç ve `OgreticiTesti` raporda yeşil olmalı. Yeni dosyaların `.meta`'ları üretildi ve commit'lendi.
-2. Aşağıdaki "Sabah gözle kontrol" listesini oyna.
-3. UnityMCP'yi bağla (`Window → MCP for Unity → Start Server`, Claude Code'da `/mcp` ile yeniden bağlan) ve yeni oturumda `/iyilestir` ile ARC-1/ARC-2/ARC-4'ü canlı editörle yap. Sıra: HarfSecme → Sepet → Level → Avatar.
+1. Unity'ye bak: Console'da kırmızı hata var mı? `Window → MCP for Unity → Start Server`, Claude Code'da `/mcp`. Hata paket temizliğinden geliyorsa `git revert 847070c`.
+2. Aşağıdaki "Gözle kontrol" listesini oyna (özellikle yeni bitiş kartı ve Geri tuşu).
+3. `/iyilestir` çalıştır: ARC-1/ARC-2 (sahneye taşıma, sıra HarfSecme → Sepet → Level → Avatar), sonra ARC-4/ARC-5.
 
-## Sabah gözle kontrol (yeni özellikler)
-- [ ] **Öğretici L1:** sahne açılır → "Hangisinin baş harfi" sesi → harf + objeler gelir, sayaç 60'ta bekler → el doğru objeden balona kayıp bırakır (halka) → ≤ 3 tur sonra ya da dokunuşla biter → sayaç başlar. Yeniden Başla'da tekrarlanmaz.
-- [ ] **Öğretici L2:** balonlar yükselir → el doğru balona iki kez ileri-geri dokunur → sayaç başlar. Öğretici boyunca balonlar tıklanmaz.
+## Gözle kontrol (2026-12-19)
+- [ ] **L2 balonlar:** her soruda 4 farklı renkli balon; obje plakası balonun içinde.
+- [ ] **L2 soru bandı:** "Hangisinin baş harfi" turuncu çerçeveli krem hap içinde, büyük ve koyu; 20:9'da "Doğru: N" ile çakışmıyor (UX-29).
+- [ ] **Soru tekrarı:** L2'de büyük harfe, L1'de ortadaki ana balona dokununca harf sesi; öğretici, geri bildirim ve duraklat sırasında çalmıyor; balon zıplamıyor (L1), harf hafif zıplıyor (L2).
+- [ ] **Bitiş kartı:** ışınlar döner, kurdele ve "Süper!/Aferin!/Güzel!/Tekrar dene!" süzülür; yanan yıldızlar kendi renginde ve her biri çınlar; sönükler küçük, koyu, sallanmıyor; 0 yıldızda iki buton ortada.
+- [ ] **Geri tuşu (Android / Escape):** oyunda duraklatır, menüde devam ettirir, haritada önce uzaklaşır sonra geri gider. Avatar ekranında Android varsayılanı (çıkış).
+- [ ] **Duraklatınca** konuşma/müzik durur, Devam'da kaldığı yerden sürer; menü düğme sesleri duyuluyor mu bak (duyulmuyorsa `ignoreListenerPause` gerekir).
+- [ ] L1 sayaç yazısı artık "Doğru: N".
+
+## Gözle kontrol (2026-12-16'dan kalan)
+- [x] **Öğretici L1:** (2026-12-19 Play'de doğrulandı) sahne açılır → "Hangisinin baş harfi" sesi → harf + objeler gelir, sayaç 60'ta bekler → el doğru objeden balona kayıp bırakır (halka) → ≤ 3 tur sonra ya da dokunuşla biter → sayaç başlar. Yeniden Başla'da tekrarlanmaz.
+- [x] **Öğretici L2:** (2026-12-19 Play'de doğrulandı) balonlar yükselir → el doğru balona iki kez ileri-geri dokunur → sayaç başlar. Öğretici boyunca balonlar tıklanmaz.
 - [ ] El görseli doğru yerde ve boyutta (260 px, parmak ucu hedefte). İlk açılışta Unity `el_imleci.png`'yi Sprite olarak içe aktarmalı (`OgreticiDokuAyari`); `OgreticiTesti.ElSprite_ResourcesTanYuklenir` bunu doğrular.
 - [ ] **Efektler:** doğru cevapta tik üzerinde yıldız patlaması + halka; yanlışta gri-mavi toz (altın değil); bitişte yıldızlar sırayla büyür, 2+ yıldızda konfeti. Efektler butonların/panellerin ÜSTÜNDE görünmeli.
 - [ ] **Tuval:** HarfSecme'de 20:9 (ör. 2400×1080) ve 4:3'te "Hangisinin baş harfi" bandı ve büyük harf kırpılmıyor; 16:9 değişmedi.
@@ -26,10 +36,10 @@ Son güncelleme: 2026-12-16 · Dal: `claude/denetim-20261216` (merge'i sen yapar
 - [ ] Yıldızların pivotu 0.5 mi (bitiş ekranı efekt konumu) ve El hedefi balon/obje merkezinde mi: Play'de bak (doğrulayıcı notu).
 
 ## Onay bekleyenler
-Onay kapısı 2026-12-16'da soruldu; yanıtlar:
+Onay kapısı 2026-12-16'da soruldu; 2026-12-19 turunda soru sorulmadı (kullanıcı "tam yetki, soru sorma" dedi), yeni köklü madde açılmadı. Yanıtlar:
 - **ONAYLANDI — ARC-1/ARC-2:** Kodla kurulan UI sahneye taşınacak, ölü sahne nesneleri silinecek. **Koşul: UnityMCP bağlı olmalı.** Sıra: HarfSecme → Sepet → Level → Avatar. Yeni oturumda `/iyilestir`.
 - **ONAYLANDI — ARC-4 + ARC-5 (+ARC-6 ön hazırlık):** Önce ölü kod (`SolPaneliKur`, 4 eski seçici betik; sahne bağları ARC-2 ile birlikte), sonra `MiniOyunTaban`. Sahne adları, prefab adları ve `Yildiz_Seviye_N` anahtarı korunur; `docs/gece/baseline.json` güncellenir.
-- **ONAYLANDI — SEC-1/SEC-2 (paket/izin):** `manifest.json` temizliği + MCP paketini commit'e sabitleme + release'ten çıkarma. Unity Package Manager çözümlemesi ve derleme gerektiği için Unity açıkken yapılacak (burada doğrulanamaz). INTERNET izni ve diğer ProjectSettings adımları senin Unity'den yapacağın listede.
+- **YAPILDI (2026-12-19) — SEC-1/SEC-2 (paket/izin):** 11 paket + 19 modül çıkarıldı, MCP `81542a7e`'ye sabitlendi (847070c). Kalan: MCP'yi yayın derlemesinden çıkarma ve APK'da INTERNET izni kontrolü (DEP-6).
 - **REDDEDİLDİ — LFS:** `.gitattributes` değiştirilmeyecek (yeni ttf/otf/mp4 dosyaları normal git'e gider; kararı sonra yeniden aç).
 - **Yanıt verilmedi / sorulmadı:** DEP-PS (ProjectSettings değerleri), SEC-4 (Play Families belgeleri), PERF-6 (`GorselKatalogu`): zaten senin yapacağın ya da profil sonrası karar verilecek maddeler.
 
@@ -45,14 +55,12 @@ Onay kapısı 2026-12-16'da soruldu; yanıtlar:
 - Android `applicationIdentifier` ve `companyName` belirle (yayından sonra değişmez); `AndroidTargetSdkVersion` sabitle (Play'in güncel şartı); release için keystore üret (repo dışında), `AndroidBundleVersionCode` artır, AAB aç, `AndroidMinifyRelease` 1.
 - Kalite: 6 seviyeyi 2'ye indir (Mobil/Masaüstü). İkisinde: `pixelLightCount 0`, gölge kapalı, `realtimeReflectionProbes` kapalı, `skinWeights 1`, `anisotropicTextures` kapalı, `antiAliasing 0`, `softParticles` kapalı, `particleRaycastBudget 4`. Android → Mobil, Standalone → Masaüstü. (VSync/FPS artık kodda: `PerformansAyari`.)
 - Grafik API: Android'de Auto'yu kapat → `OpenGLES3` + `Vulkan` (ya da yalnız modern cihaz hedefliyorsan Vulkan); Windows → `Direct3D11`. Windows Build Profile ekle (`StandaloneWindows64`, IL2CPP + Managed Stripping Medium; Windows'ta "Desktop development with C++" gerekir, yoksa Mono + Low). Android: `SetManagedStrippingLevel(Medium)`.
-- `Packages/manifest.json` temizliği ve MCP sabitleme (AUDIT.md SEC-1/SEC-2) — onayına bağlı.
-- `.gitattributes`: `*.ttf *.otf *.mp4 *.scenetemplate filter=lfs diff=lfs merge=lfs -text` ekle; geçmişi yeniden yazan `git lfs migrate` yalnız bilinçli kararla.
-- `TMP Settings` varsayılan fontunu `OyunFontu` yap (Window → TextMeshPro).
+- Paket temizliğinden sonra Android derlemesinde `aapt dump permissions` ile INTERNET iznine bak (DEP-6). Güvenli sürüm yükseltmeleri (DEP-4: rider 3.1.3, visualstudio 2.0.30, inputsystem 1.20.2) Play ile denenerek yapılabilir.
+- `Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF*` artık kullanılmıyor (varsayılan font OyunFontu); Unity içinden silinebilir (DEP-7, 2.3 MB).
 - Repo kökündeki build çöplerini sil (`android.apk`, `linux_Data`, `UnityPlayer.so`, `mono_crash*`); build çıktısını `Builds/` altına yönlendir. `Assets/_Recovery/0.unity` Unity içinden silinebilir (baseline.json'dan da çıkar: `python3 tools/gece/baseline.py`).
 - `Assets/_Art/Bolum1/Objeler/I/isik,.png` → `isik.png` (yalnız Unity içinden, `.meta` ile).
 - **Yayın (Play Families / KVKK):** gizlilik politikası URL'si, hedef yaş grubu beyanı, IARC derecelendirmesi, Veri Güvenliği formu ("veri toplanmıyor"), veli iletişim e-postası.
-- `.claude/settings.json` izin listesi çok geniş (`Bash(python3 *)`, `cp`, `find`, `WebFetch`); daraltmak istersen sen karar ver.
-- Bu oturumda UnityMCP araçları bağlanmadı: Unity'de Window → MCP for Unity → Start Server, sonra Claude Code'da `/mcp`.
+- `.claude/settings.json` izin listesi çok geniş (`Bash(python3 *)`, `cp`, `find`, `WebFetch`); daraltmak istersen sen karar ver (SEC-3).
 
 ## Yol haritası (öğretici ve efektler)
 - Öğretici: yeni seviyede `docs/OGRETICI.md` "Yeni seviye için öğretici planlama". Planlı: UX-11 (8 sn boşta el ipucu), harita için "kaydır" eli, hece eşleştirme (Bölüm 2).
@@ -60,5 +68,6 @@ Onay kapısı 2026-12-16'da soruldu; yanıtlar:
 
 ## Oturum günlüğü
 - **2026-12-16 denetim:** öğretici (9b754fa, ac94290), efektler (fff37b7) [UX-1/5/6/10], tuval ölçeği (c8b15b6) [UX-2], performans (7a94a33), derle-kontrol (85660dd) [TST-1], ölü kod (db2532a) [ARC-3], I/İ sesi (992ab1d) [UX-14], ikon geri alma (1d31404) [ARC-7], bırakma payı (7434dc7) [UX-4], belgeler (75fb9d1, 85f2f9e). Onay: sahneye taşıma, MiniOyunTaban, paket temizliği; LFS reddedildi.
-- Bilinen küçük artık: `SepetDemoKurucu.turuncuDaireSprite` alanı kullanılmıyor; öğretici `Oynat` çağrısı try/catch'siz (istisna olursa süre başlamaz, pratikte olası değil).
-- **İlk iş (yeni oturum):** UnityMCP bağlıyken `/iyilestir`: HarfSecmeSahneKurucu'nun BitisPaneli çocuklarını silmesini kaldır, sahnede kur, `BitisRefleriniBagla` ile bağla (AUDIT.md "Bake haritası").
+- Bilinen küçük artık: öğretici `Oynat` çağrısı try/catch'siz (istisna olursa süre başlamaz, pratikte olası değil).
+- **2026-12-19:** birleştirme 628d1e6; Level 2 balon/soru/bitiş kartı 7c81415; denetim: UX-3 (1102970), SEC-5/8 (1f5d936), testler (49fe8aa), ARC-8 (11fc541), ARC-1/2 çift kart + ölü kod (edad4fb), UX-7/19 Geri + ses duraklatma (826c669), UX-15/20/27/28 yıldızlar + çınlama (7b95ee4), paket temizliği (847070c, doğrulanmadı).
+- **İlk iş (yeni oturum):** Unity konsolunu kontrol et, MCP'yi bağla, `/iyilestir`. HarfSecme için başlangıç: `BitisPaneliniPariteKur` BitisPaneli çocuklarını silip yeniden kuruyor; sahnede kur, `BitisRefleriniBagla` ile bağla (AUDIT.md "Bake haritası").

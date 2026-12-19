@@ -2,6 +2,16 @@
 
 Biçim: tarih · karar · neden · sonuç.
 
+## 2026-12-19 (ikinci denetim)
+- **Onay kapısı sorulmadı.** Kullanıcı "tam yetki, bana asla soru sorma" dedi. Yalnızca 2026-12-16'da onaylanmış köklü işler yapıldı (paket temizliği); yeni köklü madde açılmadı, LFS reddi korundu.
+- **Level 2 balonları 8 balonluk havuzdan tekrarsız rastgele.** `GorselKatalogu` zaten 8 balonu içeriyor; yükleme oyuncu derlemesinde de çalışır. Inspector'dan `balonGorselleri` verilirse o kullanılır.
+- **Bitiş kartı iki seviyede ortak (`SonucKarti`) ve kodla çiziliyor.** Yuvarlak köşe, daire, ışın şekilleri `UiSekilleri`'nde bir kez üretilip önbellekleniyor; yeni PNG eklenmedi. Bedeli ilk açılışta küçük bir CPU işi (ARC-14, açık).
+- **Yanan yıldız sarıyla boyanmıyor.** `Dogru_Yildiz.png` zaten renkli; sarı çarpımı yüzü çamurlaştırıyordu. Sönük yıldız küçük koyu siluet: fark yalnız renge bağlı değil.
+- **Soru tekrarı ayrı düğme değil, büyük harfe / ana balona dokunmak.** Çocuk zaten oraya bakıyor; yeni düğme ekranı kalabalıklaştırırdı. 1 sn bekleme, öğretici ve geri bildirim sırasında kapalı.
+- **Geri tuşu bir buton bileşeni (`GeriTusu`), merkezî yönetici değil.** Görünür ve tıklanabilir butonun davranışını tekrarlar; yeni ekranlar yalnız butonlarına `GeriTusu.Ekle` der. Avatar ekranında çıkış onayı (UX-12) olmadığından oraya eklenmedi: Android'de Geri varsayılan davranışında kalır.
+- **Paket temizliği statik tarama + Unity çözümlemesiyle yapıldı.** Unity lock dosyasını yeniden yazdı; ardından MCP köprüsü (paket URL'si değiştiği için yeniden kuruldu) bağlanmadı ve derleme sonucu gözle görülemedi. Tek commit (847070c): sorun çıkarsa `git revert 847070c`.
+- **`/iyilestir` çalıştırılmadı.** Bu komut yalnızca kullanıcı tarafından başlatılabiliyor (model çağıramaz); adımları elle taklit edilmedi.
+
 ## 2026-12-16 (denetim)
 - **Efektler `ParticleSystem` değil UI `Image` havuzu.** Overlay (ScreenSpaceOverlay) tuvalinin altındaki `ParticleSystem` dünya uzayında (piksel koordinatında) çizilir, ortografik kameranın dışında kalır; üstelik Overlay UI her zaman kamera çıktısının üstüne biner. Denetçinin önerdiği "ScreenSpace-Camera tuvaline taşı" çözümü de işe yaramaz (Overlay yine üstte kalır). `EfektYoneticisi` en fazla 80 `Image` havuzlar, `unscaledDeltaTime` kullanır. Eski `parlıltıEfekti` dokunulmadan bırakıldı. Sonuç: efektler her zaman en üstte ve ekran boyutundan bağımsız.
 - **Öğretici metinsiz, el hareketiyle; her sahne açılışında bir kez, Yeniden Başla'da yok.** Çocuklar okuyamaz. Kalıcı "görüldü" bayrağı yok: tahtada her oturumda farklı çocuk olabilir. Herhangi bir dokunuş atlatır, en fazla 3 tur oynar, süre mutlaka başlar. Veri tabanlı (`OgreticiAdimi`), yeni seviye yalnızca adım listesi verir.

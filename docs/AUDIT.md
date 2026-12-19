@@ -1,4 +1,53 @@
-# Proje denetimi (2026-12-16)
+# Proje denetimi (2026-12-19, ikinci tur)
+
+Kapsam: bu turda değişen alanlar (Level 2 rastgele balonlar, büyük soru bandı, ortak bitiş kartı `SonucKarti`) + 2026-12-16 denetiminden açık kalanlar. Beş denetçi (mimari/performans, UX, bağımlılık, test, güvenlik) çalıştı; P1'ler kodda doğrulandı. Bu turda **UnityMCP bağlıydı**: değişiklikler derlendi, EditMode testleri koşuldu (94 test: 93 geçti, 1 Explicit atlandı) ve Play'de MCP ile denendi.
+
+Onay kapısı: kullanıcı "soru sorma, tam yetki" dedi. 2026-12-16'da onaylanan köklü maddeler (paket temizliği, sahneye taşıma, ölü kod) bu onayla yürütüldü; yeni köklü madde açılmadı. Ayrıntı `docs/DECISIONS.md`.
+
+## Özet (2026-12-19)
+| Önem | Yeni/yeniden doğrulanan | Bu turda çözüldü | Açık |
+|---|---|---|---|
+| P0 | 0 | – | – |
+| P1 | 8 | UX-3, TST-2, TST-3 (seçenek üretimi), DEP-1, DEP-3/SEC-2, UX-27 (bitiş sesi) | PERF-1, PERF-2, PERF-3, PERF-5, SEC-4 (yayın belgeleri), TST-4 (`GunesSayac`) |
+| P2 | ~20 | ARC-1 (çift kart), ARC-8, UX-7, UX-20, DEP-2, SEC-5, SEC-8 | UX-8, UX-11, UX-12/13, UX-18, ARC-13 (HUD yerleşimi 3 yerde), ARC-14 (kart grafikleri Awake'te), PERF-4/7/9, SEC-3, DEP-6 |
+| P3 | ~15 | ARC-2 (ölü yardımcılar), UX-15, UX-19, UX-28 (rozet-buton boşluğu), DEP-5, TST-1 (balon havuzu kenar durumları) | ARC-15, ARC-16, UX-17, UX-21, UX-26, UX-29, DEP-4, DEP-7, DEP-8, DEP-9 |
+
+P0 yok: depoda ve geçmişte sır yok (`git log --all -S'PRIVATE KEY'` boş), yeni kodda ağ, kalıcı dosya yazımı ya da kişisel veri yok.
+
+## Çözüldü (2026-12-19)
+| ID | Konu | Commit |
+|---|---|---|
+| UX-3 | Büyük harfe (L2) / ana balona (L1) dokununca harf sesi yeniden çalar (`DokununcaTekrarla`, 1 sn bekleme, öğretici/duraklat/geri bildirimde kapalı) | 1102970 |
+| SEC-5, SEC-8 | `.gitignore`: keystore, `.jks`, `.p12`, `.pem`, `key.properties`, `.env*`, servis hesabı JSON'ları, `.claude/settings.local.json` | 1f5d936 |
+| TST-1/2/3/5 | `OyunMantigiTesti`: seçenek üretimi (1 doğru + 3 farklı çeldirici, kısa liste, boş liste), balon havuzu kenar durumları, `SoruSecici`, yıldız sınırları, sahne bütünlüğü (eksik script, ≤1 AudioListener, ≤1 EventSystem) | 49fe8aa |
+| ARC-8 | Doğru cevaptan sonra `islemYapiliyor` balonlar yükselirken kalkıyordu (sıra düzeltildi; Play'de doğrulandı) | 11fc541 |
+| ARC-1, ARC-2 | L2 bitiş kartı iki kez kuruluyordu; `DoluBeyazSprite`, `Panel`, `KonturUygula`, `turuncuDaireSprite` silindi. `BitisRefleriniBagla`/`BitisKartGecerliMi` sahneye taşıma için bırakıldı | edad4fb |
+| UX-7, UX-19 | Android Geri / Escape: oyunda duraklat, menüde devam, haritada geri (`GeriTusu`). Duraklatınca `AudioListener.pause` | 826c669 |
+| UX-20, UX-27, UX-28, UX-15 | Yanan yıldız kendi renginde (sarı çarpımı yüzü bozuyordu), sönük küçük koyu siluet ve sallanmıyor; yıldız başına çınlama; kart 40 birim uzadı (rozet-buton boşluğu); L1 "Puan" → "Doğru" | 7b95ee4 |
+| DEP-1, DEP-2, DEP-3, DEP-5 (= SEC-1/SEC-2) | 11 kullanılmayan paket + 19 modül (`unityanalytics`, `unitywebrequest*` dahil) çıkarıldı; MCP paketi `81542a7e` commit'ine sabitlendi; URP 17.5.0 | (paket commit'i) |
+
+## Açık (2026-12-19, yeni ya da değişmiş)
+**P1**
+- **TST-4** `GunesSayac` geri sayımı testsiz; `Ilerle(float dt)` ayıklanıp test edilmeli. M.
+- PERF-1, PERF-2, PERF-3, PERF-5: hâlâ geçerli (aşağıdaki 2026-12-16 listesi). PERF-5 rastgele balon dokuları ve balon başına `Mask` ile biraz ağırlaştı.
+- SEC-4: yayın belgeleri, Android paket kimliği, hedef SDK (Unity/Play Console işi).
+
+**P2**
+- **ARC-13** Soru başlığı/büyük harf/sayaç yerleşimi üç yerde: `HarfSecmeYoneticisi.SoruUiHazirla`, `HarfSecmeSahneKurucu` ve `Bolum1KurulumEditor`. Yönetici kurucunun değerlerini eziyor. Tek `HudKur()`a topla. M.
+- **ARC-14** `SonucKarti.Kur` sahne `Awake`'inde 512² ışın + 256² daire + ev dokusunu CPU'da üretiyor (önbellekli, uygulama başına bir kez). Kartı ilk bitişe ertele ya da PNG'ye bake et; `EvSpriteAl`'a `Apply(false,true)`. M.
+- **DEP-6** INTERNET izni: MCP `unitywebrequest`'e bağlı olduğu sürece APK'ya girebilir. Android derlemesinde `aapt dump permissions` ile bak; gerekirse yayın derlemesinde MCP'yi çıkar. M.
+- UX-8 (safeArea), UX-11 (boşta ipucu), UX-12/13 (küçük çıkış/duraklat düğmeleri, onaysız yıkıcı eylemler), UX-18 (veri yoksa boş ekran), PERF-4/7/9, SEC-3: değişmedi.
+
+**P3**
+- **ARC-15** `SonucEkraniAnimasyonu.Update` kart açık kaldıkça her kare canvas'ı kirletiyor; 1700² ışın quad'ı fill-rate yer. Canlı parçaları alt `Canvas`'a al ya da açılıştan sonra yavaşlat. S.
+- **ARC-16** Kaynak metni grep'leyen testler (`ButonDuzeniTesti`) ve adla dal seçimi (`ad == "TekrarDene"`, `satir.name != "ButonSatiri"`). S.
+- **UX-29** 20:9'da "Doğru: N" ile soru bandı yatayda ≈20 birim yakın (hesap; Play'de bak). S.
+- UX-17 (hareketi azalt), UX-21, UX-26 (L2'de ev ve "›" aynı yere gider), DEP-4 (rider 3.1.3, visualstudio 2.0.30, inputsystem 1.20.2: Play ile dene), DEP-7 (`LiberationSans SDF` hâlâ `Resources`'ta, 2.3 MB; varsayılan font artık OyunFontu), DEP-8 (uzay sprite'ları sıkıştırmasız, büyük arka planlarda platform override yok), DEP-9 (CI yok; 6000.5 yama sürümü doğrulanamadı).
+- **Kapandı:** UX-9 (L1 harf artık beyaz + koyu kontur), UX-16 (balon aralığı görselde yeterli), DEP-tmp (varsayılan font).
+
+---
+
+# Proje denetimi (2026-12-16, birinci tur)
 
 Kapsam: Unity 6000.5.3f1, 4 sahne, ~16 bin satır C#. Altı denetçi (mimari/performans, UX/erişilebilirlik, bağımlılık/ayarlar, test, güvenlik, envanter) çalıştı; P0/P1 bulgular kodda tek tek doğrulandı.
 
