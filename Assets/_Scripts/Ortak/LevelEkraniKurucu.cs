@@ -147,6 +147,8 @@ public class LevelEkraniKurucu : MonoBehaviour
             else secim.GeriDon();
         });
         TiklamaSesiEkle(geri.gameObject);
+        // Android Geri / Escape: yakınlaşmışsa uzaklaş, değilse önceki ekran [UX-7]
+        GeriTusu.Ekle(geri.gameObject);
 
         // Banner
         Image banner = ImageOlustur(canvasRoot, "BaslikBanner", new Vector2(0f, -90f), new Vector2(420f, 88f));

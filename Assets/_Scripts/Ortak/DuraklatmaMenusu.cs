@@ -69,6 +69,7 @@ public class DuraklatmaMenusu : MonoBehaviour
     public static void OyunuKapatti()
     {
         Time.timeScale = 1f;
+        AudioListener.pause = false;
         Acik = false;
         if (aktif == null)
         {
@@ -90,6 +91,7 @@ public class DuraklatmaMenusu : MonoBehaviour
     public static void ButonuGoster()
     {
         Time.timeScale = 1f;
+        AudioListener.pause = false;
         Acik = false;
         if (aktif == null)
         {
@@ -114,6 +116,7 @@ public class DuraklatmaMenusu : MonoBehaviour
             aktif = null;
             Acik = false;
             Time.timeScale = 1f;
+            AudioListener.pause = false;
         }
     }
 
@@ -136,6 +139,8 @@ public class DuraklatmaMenusu : MonoBehaviour
         Cubuk(go.transform, 16f);
 
         go.GetComponent<Button>().onClick.AddListener(Duraklat);
+        // Android Geri / Escape oyunu duraklatır [UX-7]
+        GeriTusu.Ekle(go);
         return go;
     }
 
@@ -148,8 +153,9 @@ public class DuraklatmaMenusu : MonoBehaviour
 
         TikSesi();
         Acik = true;
-        // Sayaç, animasyon ve bekleme dursun
+        // Sayaç, animasyon ve bekleme dursun; konuşma/müzik de yarıda beklesin [UX-19]
         Time.timeScale = 0f;
+        AudioListener.pause = true;
         if (buton != null)
         {
             buton.SetActive(false);
@@ -167,6 +173,7 @@ public class DuraklatmaMenusu : MonoBehaviour
         TikSesi();
         Acik = false;
         Time.timeScale = 1f;
+        AudioListener.pause = false;
         if (panel != null)
         {
             panel.SetActive(false);
@@ -183,6 +190,7 @@ public class DuraklatmaMenusu : MonoBehaviour
         TikSesi();
         Acik = false;
         Time.timeScale = 1f;
+        AudioListener.pause = false;
         if (panel != null)
         {
             panel.SetActive(false);
@@ -204,6 +212,7 @@ public class DuraklatmaMenusu : MonoBehaviour
         TikSesi();
         Acik = false;
         Time.timeScale = 1f;
+        AudioListener.pause = false;
         if (anaMenuEylemi != null)
         {
             anaMenuEylemi.Invoke();
@@ -234,6 +243,8 @@ public class DuraklatmaMenusu : MonoBehaviour
         GameObject devam = DaireButon("Devam", kok.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 160f, renk);
         OyunIkonu(devam.transform, UcgenSpriteAl(), new Vector2(78f, 78f), new Vector2(6f, 0f));
         devam.GetComponent<Button>().onClick.AddListener(DevamEt);
+        // Duraklatılmışken Geri / Escape devam ettirir [UX-7]
+        GeriTusu.Ekle(devam);
 
         GameObject tekrar = DaireButon("Tekrar", kok.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 160f, renk);
         if (tekrarSprite != null)
