@@ -1,46 +1,19 @@
 # PROGRESS
 
 Son güncelleme: 2026-12-23 · Dal: `claude/gardirop` (`gece-calismasi`'ndan; birleştirilmedi, push yok)
+Eski durum notları, bitmiş planlar ve oturum günlüğü: `docs/progress-arsiv.md`.
 
-## Durum
-- **2026-12-23 gardırop:** 8 karakter + giydirme menüsü + "Karakterlerim" rafı; seçim oyun köşesine ve seviye ekranına taşınıyor. Eski 4 hayvanlık sistem silindi [ARC-2, ARC-4 avatar kısmı]. EditMode 120 test, 119 geçti, 1 Explicit. Play'de menü (2:1, 20:9, 4:3), raf, Play yeniden başlatınca kayıt, seviye ekranı ve iki oyun köşesi görüldü. **Cihazda denenmedi.**
-- 2026-12-16 öğretici/efekt işi `gece-calismasi`'na birleştirildi (628d1e6); Play'de iki seviyede doğrulandı.
-- 2026-12-19: Level 2 rastgele balonlar + büyük soru bandı + canlı ortak bitiş kartı (7c81415); ikinci denetim (AUDIT.md en üst bölüm) ve güvenli düzeltmeler. P0 yok.
-- **Doğrulandı (UnityMCP bağlıyken):** derleme temiz; EditMode 94 test, 93 geçti, 1 Explicit atlandı; L1/L2 soru tekrarı, ARC-8 kilidi, duraklat + ses duraklatma, bitiş kartı 0 ve 2 yıldızla Play'de denendi.
-- **Paket temizliği (847070c) doğrulandı:** MCP köprüsü yeniden kurulumdan ~25 dk sonra kendiliğinden bağlandı; derleme hatasız, 94 test (93 geçti, 1 Explicit). Yeniden içe aktarma 3 eski uyarıyı gösterdi: `Assets/_Art/Avatar/Profiller/{kus,kedi,tavsan}.png` sprite dikdörtgeni dokunun dışında (Sprite Editor'dan düzelt). Kullanılmayan `Assets/Videolar/Level1/level1-tavşan.mp4` video modülü kalktığı için artık içe aktarılmıyor; Unity içinden silinebilir.
-- **Denenmedi:** Geri tuşunun gerçek klavye/Android tuşuyla tetiklenmesi (buton yolu denendi).
-- **Bilinen:** 11fc541, edad4fb, 826c669 ara commit'leri tek başına derlenmez (`SonucKarti.YildizlariBoya` 7b95ee4'te geliyor); bisect yaparken bu üçünü atla. Geçmiş yeniden yazılmadı.
-- **/iyilestir (2026-12-19):** ARC-1/ARC-2 HarfSecme adımı yapıldı: bitiş kartı sahnede, Play'de silinip yeniden kurulmuyor. Kart şekilleri PNG asset oldu (ARC-14 kısmen). EditMode 96 test, 95 geçti, 1 Explicit; L1 ve L2 bitiş kartı Play'de görüldü. Sepet/Level/Avatar ve ARC-4/ARC-5 bekliyor.
+## Kullanıcı notu (2026-12-23)
+"Şimdilik bu branchte kalsın zira düzeltilmesi gereken epey nokta var." **`gece-calismasi`'na birleştirme.** Düzeltilecek noktalar henüz söylenmedi.
 
-## Sıradaki adım
-0. **ARC-1 sonraki adım (onaylı):** Sepet PuanBari (Doğru: N bandı) ve geri bildirim ikonları sahneye, ardından Level, Avatar. Sonra ARC-4/ARC-5.
-1. Aşağıdaki "Gözle kontrol" listesini oyna (özellikle yeni bitiş kartı ve Geri tuşu).
-2. `/iyilestir` çalıştır: ARC-1/ARC-2 (sahneye taşıma, sıra HarfSecme → Sepet → Level → Avatar), sonra ARC-4/ARC-5.
+## Şu an
+Gardırop sistemi `claude/gardirop` dalında çalışıyor: 8 karakter (3 kız, 5 erkek, cinsiyet düğmesi yok), yeni giydirme menüsü, 8 yerlik "Karakterlerim" rafı; seçilen görünüm seviye ekranına ve iki mini oyuna taşınıyor. Eski 4 hayvanlık sistem silindi. Derleme temiz; EditMode 120 test, 119 geçti, 1 Explicit. Play'de menü (2:1, 20:9, 4:3), raf, kayıt kalıcılığı, seviye ekranı ve iki oyun görüldü. **Cihazda ve parmakla denenmedi; kullanıcı düzeltilecek çok nokta olduğunu söylüyor.**
 
-## Plan: ARC-1/ARC-2 — HarfSecme bitiş kartı sahneye (2026-12-19, /iyilestir) — YAPILDI (b9eb289, 7b9dcc8)
-1. Kart şekilleri (yuvarlak dörtgen, daire, ışın, düz beyaz, ev ikonu) PNG olarak `Assets/_Art/Ortak/Resources/UI/Sekiller/` altına yazılır (Editor menüsü + `AssetPostprocessor`, `.meta` elle yazılmaz). `UiSekilleri` önce bunları yükler, yoksa eskisi gibi kodla çizer. Sahneye kaydedilen sprite'lar böylece gerçek asset olur.
-2. `SonucEkraniAnimasyonu` taban konumları serileştirilir; konturlar (TMP örnek malzemesi sahneye kaydedilmez) çalışma zamanında yeniden uygulanır.
-3. `HarfSecmeSahneKurucu.BitisPaneliniPariteKur`: sahnede geçerli kart varsa bağlar (`BitisKartGecerliMi` + `BitisRefleriniBagla`), silmez; yoksa eskisi gibi kurar (yedek yol).
-4. MCP ile Edit modda HarfSecmeOyunu sahnesindeki eski BitisPaneli çocukları (ARC-2: her Play'de siliniyordu) silinir, kart `SonucKarti.Kur` ile sahnede kurulup kaydedilir.
-5. Test: sahnedeki kartın tüm sprite'ları asset, adlar yöneticinin aradığı gibi; Play'de görünüm aynı, tek kart.
-**Geri alma:** commit'leri `git revert`; sahne dosyası tek commit'te. Yedek yol sayesinde sahnede kart olmasa da oyun çalışır.
-
-## Plan: ARC-1/ARC-2 — Sepet adımı 1 (2026-12-19, /iyilestir) — YAPILDI (1bb2aaa)
-Sepet sahnesinde yalnız kamera, arkaplan, ölü `Balon` ve `SepetDemo` var; her şey kodla kuruluyor. Bu adımda:
-1. Sahneye `SepetCanvas` (Overlay, 1920×1080, match 0.5, GraphicRaycaster), `EventSystem` (InputSystemUIInputModule) ve `SepetCanvas/BitisPaneli` altında ortak kart konur (Editor menüsü, HarfSecme deseni).
-2. `SepetDemoKurucu.BitisPaneliniKur`: canvas altında geçerli kart varsa adlarından bağlar (`SonucKarti.SahnedenBagla`), yoksa eskisi gibi kurar. Canvas ve EventSystem zaten "varsa kullan" ile aranıyor.
-3. Ölü `Balon` sahneden silinir (ARC-2; `EskiBalonuGizle` onu her açılışta gizliyordu).
-4. Ortak Editor yardımcısı: gömülü TMP malzemesi temizliği `SonucKarti`'ye taşınır (iki sahne de kullanır).
-5. Test: Sepet sahnesinde kart geçerli, sprite/malzemeler asset, bağlama başarılı; Play'de görünüm ve butonlar aynı.
-Sonraki Sepet adımları (ayrı): PuanBari, GunesSayac (PERF-3), geri bildirim ikonları, yönetici nesnesi.
-**Geri alma:** `git revert`; sahnede kart/canvas olmasa da kod eskisi gibi kurar.
-
-## Plan: ARC-1 + PERF-3 — Güneş sayacı sahneye (2026-12-19, /iyilestir) — YAPILDI (9b3c9bb)
-1. Güneş ve ışın JPEG'leri bir kez, Editor'da (L1'in yumuşak kenarlı eşiğiyle) saydam PNG'ye yazılır: `Resources/UI/Sekiller/GunesSayac_Gunes.png`, `GunesSayac_Isin.png`. Çalışma zamanındaki `Blit+ReadPixels+SetPixels` (iki kopya) kalkar [PERF-3].
-2. İki kurucudaki kopya `GunesSayaciniKur` ortak `GunesSayacKurucu`'ya taşınır: `BulVeyaKur(canvas)` sahnede geçerli sayaç varsa onu kullanır, yoksa kurar.
-3. Editor menüsü (Oyun → Gunes Sayacini Sahnede Kur) açık sahnenin tuvaline sayacı kurar; iki sahnede çalıştırılıp kaydedilir. Ortadaki saniye yazısı kodda kalır (GunesSayac kendisi oluşturur).
-4. Test: iki sahnede sayaç var, 15 ışın, sprite'lar asset (PNG); PNG'ler saydam köşeli. Play: 60'tan geri sayım, ışınlar söner, görünüm aynı.
-**Geri alma:** `git revert`; sahnede sayaç yoksa kod kurar, PNG yoksa ham JPEG ile (siyah zeminli) çalışır ve uyarı yazar.
+## Sıradaki işler
+0. `claude/gardirop` dalında kal; kullanıcıdan gardıropta düzeltilmesini istediği noktaların listesini al, her birini ayrı madde olarak buraya yaz, sonra sırayla düzelt. Menü kodu: `Assets/_Scripts/Avatar/AvatarSahneKurucu.cs` (yerleşim), `AvatarSecimEkrani.cs` (davranış), `Gardirop.cs` (giyim kuralları); testler `Editor/Testler/Gardirop*Testi.cs`.
+1. Aşağıdaki "Gözle kontrol (gardırop)" listesi.
+2. Öneri (onaylanmadı): menüde sesli yönerge ya da el öğreticisi; çocuk "Kaydet" ve "Karakterlerim" yazılarını okuyamaz.
+3. ARC-1 devamı (onaylı): Sepet PuanBari + geri bildirim ikonları sahneye, ardından Level (`AUDIT.md` "Bake haritası"). Sonra ARC-5.
 
 ## Gözle kontrol (2026-12-23, gardırop)
 - [ ] Telefonda ok ve portre boyutu; çocuk satır mantığını (ok, parça, ok) anlıyor mu; soluk satırlar anlaşılıyor mu.
@@ -82,8 +55,8 @@ Sonraki Sepet adımları (ayrı): PuanBari, GunesSayac (PERF-3), geri bildirim i
 
 ## Onay bekleyenler
 Onay kapısı 2026-12-16'da soruldu; 2026-12-19 turunda soru sorulmadı (kullanıcı "tam yetki, soru sorma" dedi), yeni köklü madde açılmadı. Yanıtlar:
-- **ONAYLANDI — ARC-1/ARC-2:** Kodla kurulan UI sahneye taşınacak, ölü sahne nesneleri silinecek. **Koşul: UnityMCP bağlı olmalı.** Sıra: HarfSecme → Sepet → Level → Avatar. Yeni oturumda `/iyilestir`.
-- **ONAYLANDI — ARC-4 + ARC-5 (+ARC-6 ön hazırlık):** Önce ölü kod (`SolPaneliKur`, 4 eski seçici betik; sahne bağları ARC-2 ile birlikte), sonra `MiniOyunTaban`. Sahne adları, prefab adları ve `Yildiz_Seviye_N` anahtarı korunur; `docs/gece/baseline.json` güncellenir.
+- **ONAYLANDI — ARC-1/ARC-2:** Kodla kurulan UI sahneye taşınacak, ölü sahne nesneleri silinecek. **Koşul: UnityMCP bağlı olmalı.** Kalan: Sepet (PuanBari, ikonlar), Level. Avatar menüsü gardırop işiyle yeniden yazıldı; kodla kuruluyor.
+- **ONAYLANDI — ARC-4 + ARC-5 (+ARC-6 ön hazırlık):** Ölü menü kodu ve 4 seçici betik silindi (e820894); kalan `MiniOyunTaban`. Sahne adları, prefab adları ve `Yildiz_Seviye_N` anahtarı korunur; `docs/gece/baseline.json` güncellenir.
 - **YAPILDI (2026-12-19) — SEC-1/SEC-2 (paket/izin):** 11 paket + 19 modül çıkarıldı, MCP `81542a7e`'ye sabitlendi (847070c). Kalan: MCP'yi yayın derlemesinden çıkarma ve APK'da INTERNET izni kontrolü (DEP-6).
 - **REDDEDİLDİ — LFS:** `.gitattributes` değiştirilmeyecek (yeni ttf/otf/mp4 dosyaları normal git'e gider; kararı sonra yeniden aç).
 - **Yanıt verilmedi / sorulmadı:** DEP-PS (ProjectSettings değerleri), SEC-4 (Play Families belgeleri), PERF-6 (`GorselKatalogu`): zaten senin yapacağın ya da profil sonrası karar verilecek maddeler.
@@ -92,7 +65,9 @@ Onay kapısı 2026-12-16'da soruldu; 2026-12-19 turunda soru sorulmadı (kullan�
 - Öğretici her sahne açılışında bir kez gösterilir, Yeniden Başla'da gösterilmez; kalıcı "bir kez gör" bayrağı eklenmedi (tahtada her oturumda yeni çocuk olabilir).
 - Overlay tuvalde `ParticleSystem` görünmeyeceği için efektler `Image` havuzuyla yapıldı (`docs/DECISIONS.md`). Eski `parlıltıEfekti` ParticleSystem'i olduğu gibi bırakıldı.
 - `Physics2D` simülasyon modu değiştirilmedi (sürükle-bırak `OverlapPoint`'e bağlı).
-- Ölü kod silmede ölçüt: tüm `Assets` (`.cs/.unity/.prefab`, Editor dahil) taramasında başvuru yok + derleme temiz. Eski seçici betikler ve `SolPaneliKur` zinciri sahne bağlarına dokunduğu için silinmedi (ARC-4, onay).
+- Ölü kod silmede ölçüt: tüm `Assets` (`.cs/.unity/.prefab`, Editor dahil) taramasında başvuru yok + derleme temiz. Eski seçici betikler ve `SolPaneliKur` zinciri gardırop işinde sahne bağlarıyla birlikte silindi (e820894).
+- Gardırop: `.claude/settings.json`, `OyunFontu.asset` ve `Minik_Gardirop_Tam_Paket_V2/` bilerek commit edilmedi.
+- Gardırop: elbise satırı sağ panelde en altta (erkek karakterde diğer satırlar yerinden oynamasın).
 - `.wav` dosyalarının 62 "değişmiş" görünmesi sandbox kaynaklı (okuma yasağı yüzünden git hash'leyemiyor); gerçek değişiklik değil, commit'lere alınmadı.
 
 ## Senin yapman gerekenler
@@ -112,10 +87,4 @@ Onay kapısı 2026-12-16'da soruldu; 2026-12-19 turunda soru sorulmadı (kullan�
 - Efekt: menü ortam tozu, harita gezegen tozu, düğme basma dalgası, sayaçta son 10 sn kıvılcım, balon patlama konfetisi (`EfektYoneticisi.Patlat`'a yeni `EfektTuru` eklenir).
 
 ## Oturum günlüğü
-- **2026-12-16 denetim:** öğretici (9b754fa, ac94290), efektler (fff37b7) [UX-1/5/6/10], tuval ölçeği (c8b15b6) [UX-2], performans (7a94a33), derle-kontrol (85660dd) [TST-1], ölü kod (db2532a) [ARC-3], I/İ sesi (992ab1d) [UX-14], ikon geri alma (1d31404) [ARC-7], bırakma payı (7434dc7) [UX-4], belgeler (75fb9d1, 85f2f9e). Onay: sahneye taşıma, MiniOyunTaban, paket temizliği; LFS reddedildi.
-- Bilinen küçük artık: öğretici `Oynat` çağrısı try/catch'siz (istisna olursa süre başlamaz, pratikte olası değil).
-- **2026-12-19:** birleştirme 628d1e6; Level 2 balon/soru/bitiş kartı 7c81415; denetim: UX-3 (1102970), SEC-5/8 (1f5d936), testler (49fe8aa), ARC-8 (11fc541), ARC-1/2 çift kart + ölü kod (edad4fb), UX-7/19 Geri + ses duraklatma (826c669), UX-15/20/27/28 yıldızlar + çınlama (7b95ee4), paket temizliği (847070c), doğrulayıcı düzeltmeleri: tık sesi ayrı kaynak, harf sesi sürerken tekrar yok, sahne geçişinde ses duraklatma sıfırlanır.
-- **2026-12-19 /iyilestir:** şekil PNG'leri + yükleme (b9eb289) [ARC-14 kısmen], HarfSecme bitiş kartı sahnede (7b9dcc8, 71c1b1b) [ARC-1, ARC-2]; doğrulayıcı onayladı (P3 notları düzeltildi).
-- **2026-12-19 /iyilestir (2):** Sepet tuvali + EventSystem + bitiş kartı sahnede, ölü `Balon` silindi (1bb2aaa) [ARC-1, ARC-2].
-- **2026-12-19 /iyilestir (3):** güneş sayacı iki oyunda sahnede, saydam PNG'den, ortak `GunesSayacKurucu` (9b3c9bb) [ARC-1, PERF-3].
-- **İlk iş (yeni oturum):** MCP bağlıyken `/iyilestir`: ARC-1 Sepet PuanBari + geri bildirim ikonları. AUDIT.md "Bake haritası".
+- **2026-12-23 gardırop:** sanat + giyim kuralları + kayıt defteri (36c228c); menü, raf, oyun köşesi, seviye portresi, eski avatar sistemi silindi [ARC-2, ARC-4] (e820894); belgeler (1fbdc78). Bağımsız gözden geçirme yapılmadı. Kullanıcı: birleştirme yok, düzeltilecek çok nokta var.

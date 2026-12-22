@@ -27,6 +27,7 @@ P0 yok: depoda ve geçmişte sır yok (`git log --all -S'PRIVATE KEY'` boş), ye
 | ARC-1, ARC-2 (HarfSecme) | Bitiş kartı HarfSecmeOyunu sahnesinde; Play'de silinip yeniden kurulmuyor, sahnedeki karta bağlanıyor (yoksa kodla kurar). Eski, her Play'de silinen BitisPaneli çocukları kaldırıldı | çözüldü (7b9dcc8, doğrulayıcı düzeltmeleri 71c1b1b) |
 | ARC-1, ARC-2 (Sepet adım 1) | SepetCanvas + EventSystem + bitiş kartı sahnede (yoksa kodla kurulur); ölü sahne `Balon`'u silindi | çözüldü (1bb2aaa) |
 | ARC-1 + PERF-3 (güneş sayacı) | İki oyunda sayaç sahnede (`GunesSayacKurucu.BulVeyaKur`), güneş/ışın saydam PNG; çalışma zamanı Blit+ReadPixels kalktı | çözüldü (9b3c9bb) |
+| ARC-2 (Avatar), ARC-4 | Eski menü kataloğu (`SolPaneliKur`), 4 seçici betik, 2 editör aracı ve sahnedeki `SolPanel` ağacı silindi (gardırop işi, `claude/gardirop` dalında) | çözüldü (e820894) |
 | ARC-14 (kısmen) | Kart/buton şekilleri PNG asset (`Resources/UI/Sekiller`); açılışta CPU'da doku çizimi yok. Kartın ilk bitişe ertelenmesi gerekmedi (HarfSecme'de sahnede hazır) | çözüldü (b9eb289) |
 | DEP-1, DEP-2, DEP-3, DEP-5 (= SEC-1/SEC-2) | 11 kullanılmayan paket + 19 modül (`unityanalytics`, `unitywebrequest*` dahil) çıkarıldı; MCP paketi `81542a7e` commit'ine sabitlendi; URP 17.5.0 | 847070c |
 
@@ -92,9 +93,11 @@ P0 yok: depoda sır, keystore, ağ çağrısı, çocuk verisi toplayan kod bulun
 - **Neden yapılmadı:** Canlı Unity gerekir (Play karşılaştırması, çift nesne denetimi). Elle sahne YAML'ı düzenlemek veya doğrulanamayan bir Editor aracı yazmak bozuk sahne riski taşıyor. **Efor:** L.
 
 ### ARC-2 — Sahnede yüklenip anında silinen ölü nesneler (P2)
+- **Durum (2026-12-23):** `AvatarOlusturmaEkrani` temizlendi (e820894, `claude/gardirop`). Kalan: `LevelEkranı`.
 `AvatarOlusturmaEkrani`: SolPanel/KarakterPaneli/RenkPaneli/AksesuarPaneli/Karakter0-3/Renk0-3/Aksesuar0-10/SekmeCubugu/DevamButon/Scrollbar (≈60 nesne, `MevcutCanvasaDolapUygula` Play'de hepsini `DestroyImmediate` eder). `LevelEkranı`: SeviyeKart1-3, KartSatiri, Nokta1-3, Yildizlar vb. (`UiKur` siler). `HarfSecmeOyunu`: BitisPaneli çocukları. `SepetOyunu`: `Balon`. **Öneri:** ARC-1'den sonra (yeniden kurma buna bağlı) sahnelerden sil. Sahne boyutu ve yükleme süresi düşer. **Efor:** M.
 
 ### ARC-4 — Ölü menü kataloğu ve 4 eski seçici betik (P2)
+- **Durum (2026-12-23):** çözüldü (e820894, `claude/gardirop`).
 `AvatarSahneKurucu.cs:598-1160` (~560 satır, `SolPaneliKur` zinciri hiçbir yerden çağrılmıyor; Editor'daki `Bolum1KurulumEditor` çağırıyor), `HayvanSecici/RenkSecici/AksesuarSecici/SecimVurgusu` (+`.meta`, yalnızca bu sahnede). **Öneri:** ARC-2 sonrası, Unity içinden sil. **Efor:** M.
 
 ### ARC-5 / ARC-6 — İki mini oyunda kopya mantık; Level 3+ ekleme maliyeti (P1/P2)
