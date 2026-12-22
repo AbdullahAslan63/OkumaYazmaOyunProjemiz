@@ -16,17 +16,19 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
   `AvatarSahneKurucu`, `LevelEkraniKurucu`, `SepetDemoKurucu`, `HarfSecmeSahneKurucu` (added at runtime by `HarfSecmeYoneticisi` if missing).
   Change layout in these scripts; scene edits may be overwritten at Play.
 - **Singletons**: `static Instance` + `GarantiEt()` (create-if-missing). Persistent (DontDestroyOnLoad): `SesYoneticisi`, `SahneGecisi`, `AvatarYoneticisi`. Per-scene: `SepetOyunYoneticisi`, `HarfSecmeYoneticisi`, `OyunKarakteri`.
-- **Editor menus** (`Oyun/...` in `_Scripts/Editor`, `_Scripts/Ortak/Editor`): one-shot scene setup, accessory auto-align, audio clip binding, TMP font creation.
+- **Editor menus** (`Oyun/...` in `_Scripts/Editor`, `_Scripts/Ortak/Editor`): one-shot scene setup, audio clip binding, TMP font creation.
 - No asmdefs, no namespaces (everything in Assembly-CSharp / Assembly-CSharp-Editor). Input: both legacy Input and Input System active.
-- **Tests**: EditMode tests in `_Scripts/Editor/Testler/` (~74 `[Test]`, 1 explicit screenshot test skipped). Run `tools/gece/unity-run.sh all` with the editor closed. Where Unity cannot run (sandbox, no licence) use `tools/gece/derle-kontrol.sh`: compiles the runtime code with Unity's own Roslyn (syntax/type/API errors only). `KorumaTesti` compares the project to `docs/gece/baseline.json` (build scenes, `ToplamSeviye`, playable level count); after an intentional change run `python3 tools/gece/baseline.py`.
+- **Tests**: EditMode tests in `_Scripts/Editor/Testler/` (~120 tests, 1 explicit screenshot test skipped). Run `tools/gece/unity-run.sh all` with the editor closed. Where Unity cannot run (sandbox, no licence) use `tools/gece/derle-kontrol.sh`: compiles the runtime code with Unity's own Roslyn (syntax/type/API errors only). `KorumaTesti` compares the project to `docs/gece/baseline.json` (build scenes, `ToplamSeviye`, playable level count); after an intentional change run `python3 tools/gece/baseline.py`.
 
 ## Scripts (`Assets/_Scripts/`)
 | Folder | Script | Responsibility |
 |---|---|---|
-| Avatar | `AvatarYoneticisi` | Selected animal/colour/accessory; PlayerPrefs `Avatar_*`; DDOL |
-| | `AvatarGorunumu` (+Editor) | Renders animal + accessory with per-animal scale/offset |
-| | `AvatarSecimEkrani`, `AvatarSahneKurucu` | Main menu: arrows to pick animal, Oyna, Çıkış |
-| | `HayvanSecici`, `RenkSecici`, `AksesuarSecici`, `SecimVurgusu` | Legacy customization buttons (still referenced in scene; menu no longer customizes) |
+| Avatar | `Gardirop` | Plain static rules: 8 characters, catalog, gender / headscarf / dress rules, layer order, lion cap fix. Returns Resources paths |
+| | `GardiropDefteri` | Per-character clothes + 8 saved looks; one JSON string in PlayerPrefs `Gardirop_Defter` |
+| | `AvatarYoneticisi` | Selected character (`Avatar_Hayvan`), expression, the defter; DDOL |
+| | `AvatarGorunumu` | World-space layered `SpriteRenderer`s under a `SortingGroup` (menu 10, games 7) |
+| | `KarakterResmi` | Same layers as UI `Image`s (portraits, shelf, level screen head) |
+| | `AvatarSecimEkrani`, `AvatarSahneKurucu`, `KayitRafi` | Main menu: clothing rows, portrait strip, save heart, shelf panel, BAŞLA, Çıkış |
 | Ortak | `SesYoneticisi` | All audio: music per scene, `TiklamaSesiCal`, `DogruSesiCal`, `YanlisSesiCal`, `SoruPromptSesiCal`, `HarfSesiCal`, `ObjeSesiCal` (clip found by sprite name). Loaded from `Resources/SesYoneticisi` |
 | | `SahneGecisi` | Fade transitions |
 | | `GunesSayac` | 60 s timer: 15 rays × 4 s; `Baslat/Durdur/Duraklat/DevamEt`; shows seconds |
@@ -61,6 +63,7 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
 - Letter data: 8 `HarfObjeVerisi` (A E I İ O Ö U Ü). Loaded at runtime from `Resources/Harfler`; an identical copy in `_Data/Harfler` is referenced by `HarfSecmeOyunu.unity` (keep in sync or unify).
 - Audio: `_Audio/Objeler/<Harf>/` object names, `_Audio/SFX`, music in `Resources/Muzik`.
 - Art: `_Art/Bolum1` = Sepet (level 1), `_Art/Bolum2` = HarfSecme (level 2), `_Art/Avatar`, `_Art/Leveller`.
+- Character layers and icons: `_Art/Gardirop/Resources/Gardirop/<character>/<slot>/…` (512×512, aligned, loaded with `Resources.Load`), icons under `Ikon/`; import settings by `Editor/GardiropDokuAyari.cs`. The old single-picture animals in `_Art/Avatar` are no longer used (not deleted yet).
 
 ## Night-work tooling (`tools/gece/`, `docs/gece/`)
 - `unity-run.sh [compile|edit|all]` (build + tests summary), `unity-capture.sh <scene> <png> [wait] [WxH]` (screenshot; needs a display). Logs in `docs/gece/logs`.
@@ -71,7 +74,7 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
 Runtime scripts load sprites by asset path (`"Assets/_Art/...png"`) through `GorselKatalogu.SpriteBul` / `TamSpriteBul`. In the Editor this uses `AssetDatabase`; in a player build it reads `Resources/GorselKatalogu.asset`, which `GorselKataloguGuncelleyici` refills before every build (or via menu `Oyun/Görsel Kataloğunu Güncelle`) from `_Art/Avatar`, `_Art/Bolum1`, `_Art/Bolum2`, `_Art/Leveller` and `Assets/volume-*.png`. Art in another folder needs that folder added to the updater.
 
 ## Known issues
-- Runtime-built UI is not yet baked into the scenes (`docs/AUDIT.md` ARC-1/ARC-2, with a bake map). `AvatarSahneKurucu.MevcutCanvasaDolapUygula` and `LevelEkraniKurucu.UiKur` still destroy their scene children at Play, so ~100 scene objects there are dead weight.
+- Runtime-built UI is not yet baked into the scenes (`docs/AUDIT.md` ARC-1/ARC-2, with a bake map). `AvatarSahneKurucu` builds the whole menu at Play (the menu canvas is empty in the scene); `LevelEkraniKurucu.UiKur` still destroys its scene children at Play.
 - Old `ParticleSystem` effects under Overlay canvases (`OrtamPariltilari`) may be invisible; the new `EfektYoneticisi` covers the reward moments.
 - Several night-work visuals were verified by tests or static previews only; see `docs/gece/RAPOR.md` ("Sabah gözle kontrol").
 - `Resources/Fonts/OyunFontu.asset` is a dynamic atlas; Unity rewrites it on every run (do not commit the diff).

@@ -1,8 +1,9 @@
 # PROGRESS
 
-Son güncelleme: 2026-12-19 · Dal: `claude/denetim-20261219` → `gece-calismasi`'na birleştirildi
+Son güncelleme: 2026-12-23 · Dal: `claude/gardirop` (`gece-calismasi`'ndan; birleştirilmedi, push yok)
 
 ## Durum
+- **2026-12-23 gardırop:** 8 karakter + giydirme menüsü + "Karakterlerim" rafı; seçim oyun köşesine ve seviye ekranına taşınıyor. Eski 4 hayvanlık sistem silindi [ARC-2, ARC-4 avatar kısmı]. EditMode 120 test, 119 geçti, 1 Explicit. Play'de menü (2:1, 20:9, 4:3), raf, Play yeniden başlatınca kayıt, seviye ekranı ve iki oyun köşesi görüldü. **Cihazda denenmedi.**
 - 2026-12-16 öğretici/efekt işi `gece-calismasi`'na birleştirildi (628d1e6); Play'de iki seviyede doğrulandı.
 - 2026-12-19: Level 2 rastgele balonlar + büyük soru bandı + canlı ortak bitiş kartı (7c81415); ikinci denetim (AUDIT.md en üst bölüm) ve güvenli düzeltmeler. P0 yok.
 - **Doğrulandı (UnityMCP bağlıyken):** derleme temiz; EditMode 94 test, 93 geçti, 1 Explicit atlandı; L1/L2 soru tekrarı, ARC-8 kilidi, duraklat + ses duraklatma, bitiş kartı 0 ve 2 yıldızla Play'de denendi.
@@ -40,6 +41,19 @@ Sonraki Sepet adımları (ayrı): PuanBari, GunesSayac (PERF-3), geri bildirim i
 3. Editor menüsü (Oyun → Gunes Sayacini Sahnede Kur) açık sahnenin tuvaline sayacı kurar; iki sahnede çalıştırılıp kaydedilir. Ortadaki saniye yazısı kodda kalır (GunesSayac kendisi oluşturur).
 4. Test: iki sahnede sayaç var, 15 ışın, sprite'lar asset (PNG); PNG'ler saydam köşeli. Play: 60'tan geri sayım, ışınlar söner, görünüm aynı.
 **Geri alma:** `git revert`; sahnede sayaç yoksa kod kurar, PNG yoksa ham JPEG ile (siyah zeminli) çalışır ve uyarı yazar.
+
+## Gözle kontrol (2026-12-23, gardırop)
+- [ ] Telefonda ok ve portre boyutu; çocuk satır mantığını (ok, parça, ok) anlıyor mu; soluk satırlar anlaşılıyor mu.
+- [ ] Parmakla: oklar, portreler, Kaydet, raf, X ve Android Geri tuşu; tık sesleri.
+- [ ] BAŞLA zıplaması, karakter değişiminde kayma, kaydetme parıltısı ve sesi.
+- [ ] Başörtüsü, elbise, aslan şapkaları, tavşan/rakun kulakları her parçayla göze düzgün mü.
+- [ ] L2'de en sağdaki balonun sepeti köşedeki karakterin sol kenarına biniyor (2:1'de görüldü); rahatsız ediyorsa karakteri küçült ya da balonları içeri al.
+- [ ] Cihaz derlemesi: gardırop dokuları Android hedefinde içe aktarılmış 128 MB (362 katman ETC2, 38 simge sıkıştırmasız). APK boyutunu ölç; büyükse Crunch ya da mipmap kapatma.
+
+## Gardıroptan kalan
+- `_Art/Avatar` eski karakter/aksesuar resimleri artık kullanılmıyor; `GorselKatalogu` hâlâ belleğe alıyor. Unity içinden silinebilir (ok, logo ve UI görselleri kalmalı).
+- `SesYoneticisi.HayvanMuziginiCal` / `hayvanMuzikleri` hiçbir yerden çağrılmıyor (bu işten önce de böyleydi).
+- `.claude/skills` içinde eski anlatım kaldı: build-and-test "Arrows switch the animal; menu music changes per animal", ui-canvas-rules "10 / 11 Avatar body / accessory" (artık tek `SortingGroup`: menü 10, oyun 7).
 
 ## Gözle kontrol (2026-12-19)
 - [ ] **L2 balonlar:** her soruda 4 farklı renkli balon; obje plakası balonun içinde.

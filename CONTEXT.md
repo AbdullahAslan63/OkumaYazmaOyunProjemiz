@@ -16,9 +16,12 @@
 | Güneş sayacı | 60 sn'lik süre göstergesi, 15 ışın × 4 sn (`GunesSayac`) |
 | Öğretici | Süre başlamadan önce oynayan el imleci animasyonu (`docs/OGRETICI.md`) |
 | Balon | L1'de harfi gösteren hedef; L2'de nesne taşıyan seçenek |
+| Karakter | 8 hayvan çocuktan biri; cinsiyeti sabittir (Kedi, Kuş, Penguen kız; diğerleri erkek) |
+| Yuva | Giyim kategorisi: başlık, gözlük, atkı, eldiven, üst, alt, elbise, ayakkabı |
+| Karakterlerim | Kaydedilen karakter + kıyafetlerin 8 yerlik rafı |
 
 ## İş kuralları
 Oyun kuralları (süre, puan, yıldız eşikleri, kilit açma, bitiş ekranı) `docs/GAME_DESIGN.md` içindedir. Kısaca: 60 sn; 0 doğru = 0 yıldız, 1 = 1, 2-4 = 2, 5+ = 3; bir seviye öncekinde ≥ 1 yıldız varsa açılır; ilerleme `PlayerPrefs` (`Yildiz_Seviye_N`).
 
 ## Gizlilik duruşu
-Çevrimdışı; kişisel veri toplanmaz (PlayerPrefs: seçilen hayvan, renk, aksesuar, yıldızlar, ses tercihi). Reklam/analitik yok. Mağaza yayını için gizlilik politikası ve Play Families beyanları gerekir (PROGRESS.md).
+Çevrimdışı; kişisel veri toplanmaz (PlayerPrefs: seçilen karakter, kıyafetler, kayıtlı karakterler, yıldızlar, ses tercihi). Reklam/analitik yok. Mağaza yayını için gizlilik politikası ve Play Families beyanları gerekir (PROGRESS.md).
