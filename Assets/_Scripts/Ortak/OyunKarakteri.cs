@@ -22,11 +22,11 @@ public class OyunKarakteri : MonoBehaviour
     // Zıplama yüksekliği (dünya birimi) — menü BAŞLA ile aynı
     public float ziplamaYuksekligi = AvatarKutlama.VarsayilanYukseklik;
 
-    // Gövde çizim sırası
+    // Karakterin tüm katmanlarıyla sahnede kapladığı çizim sırası
     public int sortingOrderGovde = 7;
 
-    // Aksesuar çizim sırası
-    public int sortingOrderAksesuar = 8;
+    // Katmanların (0-11) üstünde kalan parıltı sırası; SortingGroup içinde geçerlidir
+    private const int PariltiSirasi = 20;
 
     // Seçim ekranı ile aynı normalize yüksekliği; kök scale küçültür
     private const float SablonGovdeYuksekligi = 4.5f;
@@ -43,9 +43,6 @@ public class OyunKarakteri : MonoBehaviour
     /// <summary>Sahnede yoksa oluşturur; konumu kameraya göre ayarlar.</summary>
     public static OyunKarakteri GarantiEt(Camera kamera)
     {
-        // Şablon sprite listesi hazır olsun
-        SablonuGarantiEt();
-
         OyunKarakteri mevcut = Instance;
         if (mevcut == null)
         {
@@ -57,7 +54,6 @@ public class OyunKarakteri : MonoBehaviour
             GameObject go = new GameObject("OyunKarakteri");
             mevcut = go.AddComponent<OyunKarakteri>();
             mevcut.HiyerarsiKur();
-            mevcut.SablonuUygula();
         }
 
         if (kamera != null)
@@ -84,7 +80,6 @@ public class OyunKarakteri : MonoBehaviour
         Instance = this;
         // Child'lar yoksa kur
         HiyerarsiKur();
-        SablonuUygula();
         PariltiyiGarantiEt();
     }
 
@@ -129,19 +124,16 @@ public class OyunKarakteri : MonoBehaviour
         float olcek = sablonH > 0.001f ? hedefWorldH / sablonH : 0.2f;
         transform.localScale = new Vector3(olcek, olcek, 1f);
         kokOlcek = transform.localScale;
-        SortingAyarla();
         PariltiyiGarantiEt();
     }
 
-    /// <summary>Seçime göre sprite/renk/aksesuar yeniler.</summary>
+    /// <summary>Seçili karakter, kıyafet ve ifadeyi yeniden çizer.</summary>
     public void GorunumuYenile()
     {
         HiyerarsiKur();
-        SablonuUygula();
         if (gorunum != null)
         {
             gorunum.Guncelle();
-            SortingAyarla();
         }
     }
 
@@ -222,12 +214,18 @@ public class OyunKarakteri : MonoBehaviour
         ziplaRutin = null;
     }
 
-    // Govde + Aksesuar + AvatarGorunumu
+    // Govde + AvatarGorunumu
     private void HiyerarsiKur()
     {
         if (gorunum != null)
         {
             return;
+        }
+
+        gorunum = GetComponent<AvatarGorunumu>();
+        if (gorunum == null)
+        {
+            gorunum = gameObject.AddComponent<AvatarGorunumu>();
         }
 
         Transform govdeT = transform.Find("Govde");
@@ -239,58 +237,10 @@ public class OyunKarakteri : MonoBehaviour
             govdeGo.AddComponent<SpriteRenderer>();
         }
 
-        Transform aksT = transform.Find("Aksesuar");
-        if (aksT == null)
-        {
-            GameObject aksGo = new GameObject("Aksesuar");
-            aksGo.transform.SetParent(transform, false);
-            aksT = aksGo.transform;
-            aksGo.AddComponent<SpriteRenderer>();
-        }
-
-        gorunum = GetComponent<AvatarGorunumu>();
-        if (gorunum == null)
-        {
-            gorunum = gameObject.AddComponent<AvatarGorunumu>();
-        }
-
         gorunum.govdeRenderer = govdeT.GetComponent<SpriteRenderer>();
-        gorunum.aksesuarRenderer = aksT.GetComponent<SpriteRenderer>();
         gorunum.hedefGovdeYuksekligi = SablonGovdeYuksekligi;
         gorunum.hedefZeminY = 0f;
-    }
-
-    private void SablonuUygula()
-    {
-        if (gorunum == null)
-        {
-            return;
-        }
-
-        SablonuGarantiEt();
-        if (AvatarGorunumu.SablonHazir)
-        {
-            gorunum.hayvanlar = AvatarGorunumu.SablonHayvanlar;
-            gorunum.aksesuarlar = AvatarGorunumu.SablonAksesuarlar;
-        }
-    }
-
-    private void SortingAyarla()
-    {
-        if (gorunum == null)
-        {
-            return;
-        }
-
-        if (gorunum.govdeRenderer != null)
-        {
-            gorunum.govdeRenderer.sortingOrder = sortingOrderGovde;
-        }
-
-        if (gorunum.aksesuarRenderer != null)
-        {
-            gorunum.aksesuarRenderer.sortingOrder = sortingOrderAksesuar;
-        }
+        gorunum.siralama = sortingOrderGovde;
     }
 
     /// <summary>Gövde arkasına soft halo + hafif ambient sparkle.</summary>
@@ -308,7 +258,7 @@ public class OyunKarakteri : MonoBehaviour
             YumusakPariltiYardimcisi.ObjeHalosuEkle(
                 govdeSr,
                 "KarakterPariltisi",
-                1.35f,
+                1.05f,
                 Color.white);
         }
         else
@@ -317,7 +267,7 @@ public class OyunKarakteri : MonoBehaviour
                 haloParent,
                 "KarakterPariltisi",
                 5.2f,
-                sortingOrderGovde - 1,
+                -1,
                 Color.white,
                 true,
                 false);
@@ -329,47 +279,10 @@ public class OyunKarakteri : MonoBehaviour
             "KarakterOrtamPariltilari",
             0.7f,
             3f,
-            sortingOrderAksesuar + 1,
+            PariltiSirasi,
             false);
 
         // Doğru cevap burst'ü hazır dursun
         AvatarKutlama.BurstGarantiEt(transform);
-    }
-
-    /// <summary>Şablon boşsa Editor'da Karakterler art'ından doldurur.</summary>
-    public static void SablonuGarantiEt()
-    {
-        if (AvatarGorunumu.SablonHazir)
-        {
-            return;
-        }
-
-        HayvanGorseli[] hayvanlar = new HayvanGorseli[4];
-        hayvanlar[0] = HayvanSpriteYukle("Kedi", "kedi");
-        hayvanlar[1] = HayvanSpriteYukle("Tavşan", "tavsan");
-        hayvanlar[2] = HayvanSpriteYukle("Kuş", "kus");
-        hayvanlar[3] = HayvanSpriteYukle("Rakun", "rakun");
-        AvatarGorunumu.SablonHayvanlar = hayvanlar;
-        AvatarGorunumu.SablonAksesuarlar = new AksesuarGorseli[0];
-    }
-
-    private static HayvanGorseli HayvanSpriteYukle(string ad, string prefix)
-    {
-        string klasor = "Assets/_Art/Avatar/Karakterler";
-        return new HayvanGorseli
-        {
-            hayvanAdi = ad,
-            normalPoz = ArtSpriteYukle(klasor + "/" + prefix + "_normal.png"),
-            mutluPoz = ArtSpriteYukle(klasor + "/" + prefix + "_mutlu.png"),
-            uzgunPoz = ArtSpriteYukle(klasor + "/" + prefix + "_uzgun.png"),
-            govdeOlcekCarpani = 1f,
-            aksesuarOfset = new Vector2(0f, 1.8f)
-        };
-    }
-
-    private static Sprite ArtSpriteYukle(string yol)
-    {
-        // Editor: AssetDatabase, build: Resources/GorselKatalogu
-        return GorselKatalogu.SpriteBul(yol);
     }
 }

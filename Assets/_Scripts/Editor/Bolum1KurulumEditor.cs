@@ -15,7 +15,7 @@ using UnityEngine.InputSystem.UI;
 #endif
 
 /// <summary>
-/// Avatar + HarfSecme sahnelerini, prefab'ı ve HarfObjeVerisi asset'lerini kurar.
+/// HarfSecme sahnesini, prefab'ı ve HarfObjeVerisi asset'lerini kurar.
 /// Menü: Oyun > Bolum1 Kurulumu (Avatar + HarfSecme)
 /// </summary>
 public static class Bolum1KurulumEditor
@@ -24,7 +24,6 @@ public static class Bolum1KurulumEditor
     private const string PrefabYol = "Assets/_Prefabs/HarfSecmeOyunu/SecenekBalonu.prefab";
     private const string AvatarSahne = "Assets/Scenes/AvatarOlusturmaEkrani.unity";
     private const string HarfSahne = "Assets/Scenes/HarfSecmeOyunu.unity";
-    private const string EskiAvatarSahne = "Assets/Scenes/AbdullahScene.unity";
 
     [MenuItem("Oyun/Bolum1 Kurulumu (Avatar + HarfSecme)")]
     public static void HepsiniKur()
@@ -43,13 +42,12 @@ public static class Bolum1KurulumEditor
         }
 
         SecenekPrefabOlustur();
-        AvatarSahnesiniKur();
         HarfSahnesiniKur();
         BuildSettingsGuncelle();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         EditorPrefs.SetBool("Bolum1Kurulum_v1_done", true);
-        Debug.Log("Bolum1 kurulumu tamamlandı: AvatarOlusturmaEkrani + HarfSecmeOyunu + Harf verileri + prefab.");
+        Debug.Log("Bolum1 kurulumu tamamlandı: HarfSecmeOyunu + Harf verileri + prefab.");
     }
 
     // Script derlenince eski düz Hierarchy varsa otomatik kur
@@ -69,33 +67,6 @@ public static class Bolum1KurulumEditor
             Debug.Log("Bolum1 otomatik kurulum başlıyor (eski HarfSecme Hierarchy tespit edildi)…");
             HepsiniKur();
         };
-    }
-
-    /// <summary>
-    /// Sahnedeki eski ok/renk barını silip Roblox tipi dolap UI'sini kaydeder.
-    /// Hayvan ve aksesuar listesine dokunmaz.
-    /// </summary>
-    [MenuItem("Oyun/Avatar Dolap Ekranini Kur")]
-    public static void AvatarDolapEkraniniKur()
-    {
-        if (!File.Exists(AvatarSahne))
-        {
-            Debug.LogError("Avatar sahnesi yok: " + AvatarSahne);
-            return;
-        }
-
-        Scene scene = EditorSceneManager.OpenScene(AvatarSahne, OpenSceneMode.Single);
-        AvatarSecimEkrani secim = Object.FindAnyObjectByType<AvatarSecimEkrani>();
-        if (secim == null)
-        {
-            Debug.LogError("AvatarCanvas üzerinde AvatarSecimEkrani yok.");
-            return;
-        }
-
-        AvatarSahneKurucu.MevcutCanvasaDolapUygula(secim);
-        EditorSceneManager.MarkSceneDirty(scene);
-        EditorSceneManager.SaveScene(scene, AvatarSahne);
-        Debug.Log("Avatar dolap UI sahneye kaydedildi. Karakter/aksesuar ofsetleri aynı kaldı.");
     }
 
     private static void KlasorleriGarantiEt()
@@ -274,291 +245,6 @@ public static class Bolum1KurulumEditor
             if (s != null) return s;
         }
         return null;
-    }
-
-    // ---------- Avatar sahnesi ----------
-
-    private static void AvatarSahnesiniKur()
-    {
-        // Eski adı yeniden adlandır
-        if (File.Exists(EskiAvatarSahne) && !File.Exists(AvatarSahne))
-        {
-            AssetDatabase.MoveAsset(EskiAvatarSahne, AvatarSahne);
-        }
-
-        Scene scene;
-        if (File.Exists(AvatarSahne))
-            scene = EditorSceneManager.OpenScene(AvatarSahne, OpenSceneMode.Single);
-        else
-            scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-
-        // Mevcut AvatarYoneticisi / Avatar bul veya oluştur
-        AvatarYoneticisi yonetici = Object.FindAnyObjectByType<AvatarYoneticisi>();
-        GameObject yoneticiGo;
-        if (yonetici == null)
-        {
-            yoneticiGo = new GameObject("AvatarYoneticisi");
-            yonetici = yoneticiGo.AddComponent<AvatarYoneticisi>();
-        }
-        else
-        {
-            yoneticiGo = yonetici.gameObject;
-        }
-
-        AvatarGorunumu gorunum = Object.FindAnyObjectByType<AvatarGorunumu>();
-        GameObject avatarGo;
-        if (gorunum == null)
-        {
-            avatarGo = new GameObject("Avatar");
-            avatarGo.transform.SetParent(yoneticiGo.transform, false);
-            GameObject govde = new GameObject("Govde");
-            govde.transform.SetParent(avatarGo.transform, false);
-            SpriteRenderer govdeSr = govde.AddComponent<SpriteRenderer>();
-            GameObject aksesuar = new GameObject("Aksesuar");
-            aksesuar.transform.SetParent(avatarGo.transform, false);
-            SpriteRenderer aksSr = aksesuar.AddComponent<SpriteRenderer>();
-            aksSr.sortingOrder = 1;
-            gorunum = avatarGo.AddComponent<AvatarGorunumu>();
-            gorunum.govdeRenderer = govdeSr;
-            gorunum.aksesuarRenderer = aksSr;
-        }
-        else
-        {
-            avatarGo = gorunum.gameObject;
-        }
-
-        // Karakter UI panellerinin üstünde dursun
-        avatarGo.transform.position = new Vector3(0f, 0.5f, 0f);
-
-        // Hayvan sprite'larını doldur
-        gorunum.hayvanlar = new HayvanGorseli[4];
-        // Yüz merkezli 512px kırpıma göre kafa / şapka varsayılan Y
-        // Landmark tabanlı varsayılan Y (Oyun > Avatar Aksesuar Otomatik Hizala ile yenilenebilir)
-        gorunum.hayvanlar[0] = HayvanYukle("Kedi", "kedi", "kedi", 2.25f, 1.64f);
-        // Uzun kulak: yüz daha aşağıda (göz ~1.21, taç ~1.56)
-        gorunum.hayvanlar[1] = HayvanYukle("Tavşan", "tavsan", "tavsan", 1.56f, 1.21f);
-        gorunum.hayvanlar[2] = HayvanYukle("Kuş", "kus", "kus", 2.30f, 1.75f);
-        gorunum.hayvanlar[3] = HayvanYukle("Rakun", "rakun", "rakun", 2.38f, 1.88f);
-        gorunum.hedefGovdeYuksekligi = 4.5f;
-        gorunum.hedefZeminY = -1.5f;
-        // UI katalog ikonları kedi klasöründen (sabit sıra)
-        gorunum.aksesuarlar = AksesuarGorselleriniYukle();
-        EditorUtility.SetDirty(gorunum);
-
-        // Canvas UI
-        Canvas eskiCanvas = Object.FindAnyObjectByType<Canvas>();
-        if (eskiCanvas == null || eskiCanvas.name != "AvatarCanvas")
-        {
-            // Eski UI varsa silme — yeni AvatarCanvas oluştur
-            GameObject canvasGo = new GameObject("AvatarCanvas");
-            Canvas canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            CanvasScaler scaler = canvasGo.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
-            canvasGo.AddComponent<GraphicRaycaster>();
-
-            if (Object.FindAnyObjectByType<EventSystem>() == null)
-                EventSystemOlustur();
-
-            AvatarSecimEkrani secim = canvasGo.AddComponent<AvatarSecimEkrani>();
-            secim.avatarGorunumu = gorunum;
-            secim.sonrakiSahneAdi = "LevelEkranı";
-
-            // Geri / İleri butonları
-            Sprite okSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Art/Avatar/UI/ui_icon_sag_ok.png");
-            if (okSprite == null)
-            {
-                Object[] okAll = AssetDatabase.LoadAllAssetsAtPath("Assets/_Art/Avatar/UI/ui_icon_sag_ok.png");
-                okSprite = okAll.OfType<Sprite>().FirstOrDefault();
-            }
-
-            Button geri = UiButonOlustur(canvasGo.transform, "GeriButon", new Vector2(-700, 0), new Vector2(100, 100), okSprite);
-            if (geri != null)
-            {
-                geri.transform.localScale = new Vector3(-1, 1, 1);
-                UnityEventTools.AddPersistentListener(geri.onClick, secim.OncekiHayvan);
-            }
-            Button ileri = UiButonOlustur(canvasGo.transform, "IleriButon", new Vector2(700, 0), new Vector2(100, 100), okSprite);
-            if (ileri != null)
-                UnityEventTools.AddPersistentListener(ileri.onClick, secim.SonrakiHayvan);
-
-            // Renk paneli
-            GameObject renkPanel = new GameObject("RenkPaneli", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-            renkPanel.transform.SetParent(canvasGo.transform, false);
-            RectTransform renkRt = renkPanel.GetComponent<RectTransform>();
-            renkRt.anchoredPosition = new Vector2(0, -350);
-            renkRt.sizeDelta = new Vector2(600, 80);
-            Color[] renkler = { Color.white, new Color(1f, 0.55f, 0.2f), new Color(1f, 0.6f, 0.8f), new Color(0.4f, 0.75f, 1f) };
-            Sprite renkSprite = SpriteYukle("Assets/_Art/Avatar/UI/ui_buton_renk_secili.png");
-            for (int i = 0; i < renkler.Length; i++)
-            {
-                Button rb = UiButonOlustur(renkPanel.transform, "Renk" + i, Vector2.zero, new Vector2(80, 80), renkSprite);
-                Image img = rb.GetComponent<Image>();
-                img.color = renkler[i];
-                RenkSecici rs = rb.gameObject.AddComponent<RenkSecici>();
-                rs.avatarGorunumu = gorunum;
-                rs.builtinRenk = renkler[i];
-                UnityEventTools.AddPersistentListener(rb.onClick, rs.BuButonunRenginiSec);
-            }
-
-            // Aksesuar paneli — eşit hücre, okunaklı ikonlar
-            GameObject aksPanel = new GameObject("AksesuarPaneli", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-            aksPanel.transform.SetParent(canvasGo.transform, false);
-            RectTransform aksRt = aksPanel.GetComponent<RectTransform>();
-            aksRt.anchoredPosition = new Vector2(0, -480);
-            aksRt.sizeDelta = new Vector2(1100, 140);
-            HorizontalLayoutGroup aksLayout = aksPanel.GetComponent<HorizontalLayoutGroup>();
-            aksLayout.spacing = 16f;
-            aksLayout.childAlignment = TextAnchor.MiddleCenter;
-            aksLayout.childControlWidth = true;
-            aksLayout.childControlHeight = true;
-            aksLayout.childForceExpandWidth = false;
-            aksLayout.childForceExpandHeight = false;
-            // Yok butonu
-            Button yokBtn = UiButonOlustur(aksPanel.transform, "AksesuarYok", Vector2.zero, new Vector2(110, 110), null);
-            LayoutElementEkle(yokBtn.gameObject, 110f, 110f);
-            AksesuarSecici yokSec = yokBtn.gameObject.AddComponent<AksesuarSecici>();
-            yokSec.avatarGorunumu = gorunum;
-            yokSec.aksesuarIndex = -1;
-            UnityEventTools.AddPersistentListener(yokBtn.onClick, yokSec.BuAksesuariSec);
-            Text yokText = new GameObject("Text").AddComponent<Text>();
-            yokText.transform.SetParent(yokBtn.transform, false);
-            yokText.text = "Yok";
-            yokText.alignment = TextAnchor.MiddleCenter;
-            yokText.color = Color.black;
-            RectTransform yt = yokText.GetComponent<RectTransform>();
-            yt.anchorMin = Vector2.zero; yt.anchorMax = Vector2.one;
-            yt.offsetMin = Vector2.zero; yt.offsetMax = Vector2.zero;
-
-            AksesuarGorseli[] aks = gorunum.aksesuarlar;
-            for (int i = 0; i < aks.Length && i < 8; i++)
-            {
-                Sprite aksSprite = aks[i] != null ? aks[i].sprite : null;
-                Button ab = UiButonOlustur(aksPanel.transform, "Aksesuar" + i, Vector2.zero, new Vector2(110, 110), aksSprite);
-                LayoutElementEkle(ab.gameObject, 110f, 110f);
-                AksesuarSecici asec = ab.gameObject.AddComponent<AksesuarSecici>();
-                asec.avatarGorunumu = gorunum;
-                asec.aksesuarIndex = i;
-                UnityEventTools.AddPersistentListener(ab.onClick, asec.BuAksesuariSec);
-            }
-
-            // Devam — panelin altında net boşluk
-            Sprite devamSprite = SpriteYukle("Assets/_Art/Avatar/UI/ui_buton_devam_et.png");
-            Button devam = UiButonOlustur(canvasGo.transform, "DevamButon", new Vector2(0, -600), new Vector2(280, 90), devamSprite);
-            UnityEventTools.AddPersistentListener(devam.onClick, secim.DevamEt);
-        }
-
-        EditorSceneManager.SaveScene(scene, AvatarSahne);
-        Debug.Log("Avatar sahnesi kaydedildi: " + AvatarSahne);
-    }
-
-    // Aksesuar/kedi|kus|tavsan|rakun altındaki sabit dosya sırası (UI index ile aynı)
-    private static readonly string[] AksesuarDosyaAdlari =
-    {
-        "gozluk_kus",
-        "kaplan_arkadan_takmali_sapka",
-        "kaplan_gozluk",
-        "kaplan_gunes_gozlugu",
-        "kaplan_kova_sapka",
-        "kaplan_kulakli_sapka",
-        "kaplan_logolu_sapka",
-        "kaplan_sapka",
-        "kaplan_yuvarlak_gozluk",
-        "kulaklik_maymun",
-        "sapka_kus"
-    };
-
-    private static HayvanGorseli HayvanYukle(
-        string ad,
-        string prefix,
-        string aksesuarKlasorAdi,
-        float sapkaY,
-        float gozlukY)
-    {
-        string klasor = "Assets/_Art/Avatar/Karakterler";
-        HayvanGorseli hayvan = new HayvanGorseli
-        {
-            hayvanAdi = ad,
-            normalPoz = SpritePrefixBul(klasor, prefix + "_normal"),
-            mutluPoz = SpritePrefixBul(klasor, prefix + "_mutlu"),
-            uzgunPoz = SpritePrefixBul(klasor, prefix + "_uzgun"),
-            govdeOlcekCarpani = 1f,
-            aksesuarOfset = new Vector2(0f, sapkaY)
-        };
-        hayvan.aksesuarAyarlari = HayvanAksesuarAyarlariniYukle(aksesuarKlasorAdi, sapkaY, gozlukY);
-        return hayvan;
-    }
-
-    /// <summary>Bu hayvan klasöründen 11 aksesuar sprite + ofset satırı üretir.</summary>
-    private static HayvanAksesuarAyari[] HayvanAksesuarAyarlariniYukle(
-        string aksesuarKlasorAdi,
-        float sapkaY,
-        float gozlukY)
-    {
-        string klasor = "Assets/_Art/Avatar/Aksesuar/" + aksesuarKlasorAdi;
-        HayvanAksesuarAyari[] satirlar = new HayvanAksesuarAyari[AksesuarDosyaAdlari.Length];
-        for (int i = 0; i < AksesuarDosyaAdlari.Length; i++)
-        {
-            string ad = AksesuarDosyaAdlari[i];
-            bool gozluk = ad.Contains("gozluk") || ad.Contains("gunes");
-            satirlar[i] = new HayvanAksesuarAyari
-            {
-                aksesuarAdi = ad,
-                sprite = SpriteYukle(klasor + "/" + ad + ".png"),
-                ofset = new Vector2(0f, gozluk ? gozlukY : sapkaY),
-                olcekCarpani = 1f
-            };
-        }
-        return satirlar;
-    }
-
-    private static Sprite SpritePrefixBul(string klasor, string prefix)
-    {
-        string[] guids = AssetDatabase.FindAssets(prefix + " t:Texture2D", new[] { klasor });
-        foreach (string guid in guids)
-        {
-            string path = AssetDatabase.GUIDToAssetPath(guid);
-            if (!Path.GetFileNameWithoutExtension(path).StartsWith(prefix)) continue;
-            Object[] all = AssetDatabase.LoadAllAssetsAtPath(path);
-            Sprite s = all.OfType<Sprite>().FirstOrDefault();
-            if (s != null) return s;
-        }
-        // Dosya yolu ile dene
-        string direkt = klasor + "/" + prefix + ".png";
-        Object[] all2 = AssetDatabase.LoadAllAssetsAtPath(direkt);
-        return all2.OfType<Sprite>().FirstOrDefault();
-    }
-
-    /// <summary>UI katalog: yalnızca kedi klasörü, olcek=1 (art karaktere göre hazır).</summary>
-    private static AksesuarGorseli[] AksesuarGorselleriniYukle()
-    {
-        string klasor = "Assets/_Art/Avatar/Aksesuar/kedi";
-        if (!AssetDatabase.IsValidFolder(klasor)) return new AksesuarGorseli[0];
-
-        List<AksesuarGorseli> list = new List<AksesuarGorseli>();
-        foreach (string ad in AksesuarDosyaAdlari)
-        {
-            Sprite s = SpriteYukle(klasor + "/" + ad + ".png");
-            if (s == null) continue;
-            list.Add(new AksesuarGorseli
-            {
-                sprite = s,
-                olcek = 1f,
-                yerelOfset = Vector2.zero
-            });
-        }
-        return list.ToArray();
-    }
-
-    private static void LayoutElementEkle(GameObject go, float genislik, float yukseklik)
-    {
-        LayoutElement le = go.GetComponent<LayoutElement>();
-        if (le == null) le = go.AddComponent<LayoutElement>();
-        le.preferredWidth = genislik;
-        le.preferredHeight = yukseklik;
-        le.minWidth = genislik;
-        le.minHeight = yukseklik;
     }
 
     private static Sprite SpriteYukle(string path)

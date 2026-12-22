@@ -149,8 +149,10 @@ public class LogoTesti
         // Yerleşim ve yay bir-iki kare sonra oturur
         yield return null;
         LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)kok.transform);
-        yield return null;
-        yield return null;
+        // yield her zaman oyun karesi ilerletmez (açık sahne ağırsa); yay LateUpdate'te kurulur
+        int hedefKare = Time.frameCount + 3;
+        while (Time.frameCount < hedefKare)
+            yield return null;
 
         Assert.Less(((RectTransform)amblemT).anchoredPosition.x, ((RectTransform)yaziT).anchoredPosition.x, "Amblem solda");
 

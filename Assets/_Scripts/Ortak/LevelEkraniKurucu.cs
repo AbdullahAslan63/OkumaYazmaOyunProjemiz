@@ -19,10 +19,6 @@ public class LevelEkraniKurucu : MonoBehaviour
     public const string KilitYol = "Assets/_Art/Leveller/kilit_sari.png";
     public const string YildizYol = "Assets/_Art/Bolum2/UI/Dogru_Yildiz.png";
     public const string ArkaplanYol = "Assets/_Art/Bolum1/Arkaplan/arkaplan_adiyaman.png";
-    // Geri / profil butonu: seçili hayvan kafası
-    public const string ProfilKlasor = "Assets/_Art/Avatar/Profiller";
-    // 0=Kedi, 1=Tavşan, 2=Kuş, 3=Rakun (AvatarYoneticisi ile aynı)
-    public static readonly string[] ProfilDosyaAdlari = { "kedi", "tavsan", "kus", "rakun" };
     public const string FontYol = "Assets/Resources/Fonts/OyunFontu.asset";
     public const string VolumeAcikYol = "Assets/volume-on.png";
     public const string VolumeKapaliYol = "Assets/volume-off.png";
@@ -101,8 +97,6 @@ public class LevelEkraniKurucu : MonoBehaviour
         // Hazır PNG asset (kodla çizilmez)
         Sprite kilitSprite = KilitSpriteDosyadanYukle();
         Sprite yildiz = SpriteYukle(YildizYol);
-        // Geri butonu: seçili hayvanın profil kafası
-        Sprite profilSprite = SeciliProfilSpriteYukle();
         TMP_FontAsset font = FontYukle();
 
         // Arka plan: koyu uzay gradyanı + 3 katman paralaks yıldız (tekrarlanan doku, parçacık yok)
@@ -125,20 +119,9 @@ public class LevelEkraniKurucu : MonoBehaviour
         geriRt.pivot = new Vector2(0.5f, 0.5f);
         geriRt.anchoredPosition = new Vector2(100f, -90f);
         geri.GetComponent<Image>().color = SariSecili;
-        if (profilSprite != null)
-        {
-            Image ikonImg = ImageOlustur(geri.transform, "ProfilIkon", Vector2.zero, new Vector2(80f, 80f));
-            ikonImg.sprite = profilSprite;
-            ikonImg.preserveAspect = true;
-            ikonImg.color = Color.white;
-            ikonImg.raycastTarget = false;
-        }
-        else
-        {
-            TextMeshProUGUI okYazi = TmpOlustur(geri.transform, "OkYazi", "◀", 42f, Vector2.zero, new Vector2(80f, 80f));
-            okYazi.color = new Color(0.35f, 0.18f, 0.35f, 1f);
-            if (font != null) okYazi.font = font;
-        }
+        // İkon: seçili karakterin kıyafetli kafası
+        RectTransform profil = ImageOlustur(geri.transform, "ProfilIkon", Vector2.zero, new Vector2(80f, 80f)).rectTransform;
+        ProfiliCiz(profil);
         GezegenSecimi gs = canvasRoot.GetComponentInChildren<GezegenSecimi>(true);
         // Bölüme yakınlaşılmışken geri = uzaklaş; değilse önceki ekrana dön
         geri.onClick.AddListener(() =>
@@ -428,45 +411,18 @@ public class LevelEkraniKurucu : MonoBehaviour
         return GorselKatalogu.TamSpriteBul(KilitYol);
     }
 
-    /// <summary>Seçili hayvanın Profiller/{kedi|tavsan|kus|rakun}.png kafası.</summary>
-    private static Sprite SeciliProfilSpriteYukle()
+    static void ProfiliCiz(RectTransform ikon)
     {
-        int index = 0;
-        if (AvatarYoneticisi.Instance != null)
-            index = AvatarYoneticisi.Instance.seciliHayvanIndex;
-        else
-            index = PlayerPrefs.GetInt("Avatar_Hayvan", 0);
+        // Image yalnız yer tutar; omuzlar kutu dışına taşmasın
+        Image zemin = ikon.GetComponent<Image>();
+        zemin.color = Color.clear;
+        zemin.raycastTarget = false;
+        ikon.gameObject.AddComponent<RectMask2D>();
 
-        index = Mathf.Clamp(index, 0, ProfilDosyaAdlari.Length - 1);
-        return ProfilSpriteYukle(ProfilDosyaAdlari[index]);
-    }
-
-    /// <summary>Profiller klasöründen hayvan kafası sprite'ı yükler.</summary>
-    public static Sprite ProfilSpriteYukle(string dosyaAdi)
-    {
-        if (string.IsNullOrEmpty(dosyaAdi))
-            return null;
-
-        string fullPath = System.IO.Path.Combine(
-            Application.dataPath, "_Art/Avatar/Profiller", dosyaAdi + ".png");
-        if (System.IO.File.Exists(fullPath))
-        {
-            byte[] bytes = System.IO.File.ReadAllBytes(fullPath);
-            Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            if (tex.LoadImage(bytes))
-            {
-                tex.filterMode = FilterMode.Bilinear;
-                tex.wrapMode = TextureWrapMode.Clamp;
-                return Sprite.Create(
-                    tex,
-                    new Rect(0f, 0f, tex.width, tex.height),
-                    new Vector2(0.5f, 0.5f),
-                    100f);
-            }
-        }
-
-        // Build: katalogdaki tam doku
-        return GorselKatalogu.TamSpriteBul(ProfilKlasor + "/" + dosyaAdi + ".png");
+        int karakter = AvatarYoneticisi.Instance != null
+            ? AvatarYoneticisi.Instance.seciliHayvanIndex
+            : AvatarYoneticisi.KayitliKarakter();
+        KarakterResmi.Olustur(ikon, true).Goster(karakter, AvatarYoneticisi.KayitliDefter().Guncel(karakter));
     }
 
     private static TMP_FontAsset FontYukle()

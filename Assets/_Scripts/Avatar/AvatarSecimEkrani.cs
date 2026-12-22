@@ -1,9 +1,22 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>Menüdeki tek kıyafet satırı: ok, seçili parçanın simgesi, ok.</summary>
+public class GardiropSatiri
+{
+    public Yuva yuva;
+    public GameObject kok;
+    public CanvasGroup grup;
+    public Image simge;
+    public Button onceki;
+    public Button sonraki;
+}
+
 /// <summary>
-/// Ana menü: okla hayvan seçimi, Oyna ve Çıkış.
+/// Ana menü: karakter seçimi, kıyafet satırları, kaydetme, BAŞLA ve Çıkış.
+/// Görünüm AvatarSahneKurucu ile kurulur.
 /// </summary>
 public class AvatarSecimEkrani : MonoBehaviour
 {
@@ -13,30 +26,34 @@ public class AvatarSecimEkrani : MonoBehaviour
     // Devam butonu hedef sahnesi
     public string sonrakiSahneAdi = "LevelEkranı";
 
-    // Sol paneldeki içerik panelleri (sekme ile aç/kapa)
-    public GameObject karakterPaneli;
-    public GameObject renkPaneli;
-    public GameObject aksesuarPaneli;
-
-    // Üst sekme butonları (seçili rengi güncellemek için)
-    public Button karakterSekmeButon;
-    public Button renkSekmeButon;
-    public Button aksesuarSekmeButon;
-
     // Play'de UI bir kez kurulunca tekrar yıkılmasın
     [System.NonSerialized] public bool playDuzeniKuruldu;
 
-    // Karakterin durduğu yer; okla değişince buraya kayar
+    // Kurucunun doldurduğu parçalar
+    [System.NonSerialized] public List<GardiropSatiri> satirlar = new List<GardiropSatiri>();
+    [System.NonSerialized] public RectTransform solPanel;
+    [System.NonSerialized] public RectTransform sagPanel;
+    [System.NonSerialized] public KarakterResmi[] portreler;
+    [System.NonSerialized] public GameObject[] portreHalkalari;
+    [System.NonSerialized] public RectTransform kaydetButon;
+    [System.NonSerialized] public RectTransform rafButon;
+    [System.NonSerialized] public KayitRafi raf;
+
+    // Ayakların ekran altından yüksekliği ve karakterin en büyük boyu (tuval birimi)
+    const float AyakKenari = 170f;
+    const float EnBuyukBoy = 640f;
+
+    static readonly Color BosSimge = new Color(0.45f, 0.42f, 0.40f, 0.30f);
+
+    // Karakterin durduğu yer; karakter değişince buraya kayar
     Vector3 karakterTaban;
     bool tabanHazir;
     Coroutine kayma;
 
-    // Hayvan sayısı (Kedi, Tavşan, Kuş, Rakun)
-    private const int HayvanSayisi = 4;
+    // BAŞLA kutlaması sürerken ikinci tıklama yok
+    bool gecisSuruyor;
 
-    // Seçili sekme rengi
-    private static readonly Color SekmeAcik = new Color(0.22f, 0.22f, 0.25f, 1f);
-    private static readonly Color SekmeKapali = new Color(0.93f, 0.93f, 0.95f, 1f);
+    static AvatarYoneticisi Yonetici => AvatarYoneticisi.Instance;
 
     private void Awake()
     {
@@ -45,71 +62,151 @@ public class AvatarSecimEkrani : MonoBehaviour
 
     private void Start()
     {
-        // Awake atlanırsa (scene reload kapalı vb.) eski oklar kalmasın
+        // Awake atlanırsa (scene reload kapalı vb.) menü yine kurulsun
         AvatarSahneKurucu.MevcutCanvasaDolapUygula(this);
         if (avatarGorunumu == null)
             avatarGorunumu = Object.FindAnyObjectByType<AvatarGorunumu>();
+        KarakteriYerlestir();
         // BAŞLA sonrası menüye dönüşte mutlu/üzgün takılı kalmasın
-        if (AvatarYoneticisi.Instance != null)
-            AvatarYoneticisi.Instance.IfadeSec(0);
-        // Gövde ölçeği Start sırasından önce hazır olsun; butonlar ayaklara göre durur
-        else if (avatarGorunumu != null)
-            avatarGorunumu.Guncelle();
-        TabanıKaydet();
-        AvatarSahneKurucu.MenuyuKaraktereHizala(this, avatarGorunumu);
+        if (Yonetici != null)
+            Yonetici.IfadeSec(0);
+        Yenile();
     }
 
-    /// <summary>Sıradaki hayvana geçer (3'ten sonra 0).</summary>
-    public void SonrakiHayvan()
+    /// <summary>Ayakları portre şeridinin üstüne koyar, boyu ekrana göre ayarlar.</summary>
+    void KarakteriYerlestir()
     {
-        if (AvatarYoneticisi.Instance == null) return;
+        Camera cam = Camera.main;
+        if (avatarGorunumu == null || cam == null || !cam.orthographic)
+            return;
 
-        int yeni = (AvatarYoneticisi.Instance.seciliHayvanIndex + 1) % HayvanSayisi;
-        AvatarYoneticisi.Instance.HayvanSec(yeni);
-        GorunumuYenile();
-        Kaydir(1f);
+        Canvas.ForceUpdateCanvases();
+        float tuvalBoyu = ((RectTransform)transform).rect.height;
+        if (tuvalBoyu < 1f)
+            tuvalBoyu = 1080f;
+        float birim = cam.orthographicSize * 2f / tuvalBoyu;
+
+        karakterTaban = new Vector3(
+            cam.transform.position.x,
+            cam.transform.position.y - cam.orthographicSize + AyakKenari * birim,
+            0f);
+        tabanHazir = true;
+
+        avatarGorunumu.hedefZeminY = 0f;
+        avatarGorunumu.hedefGovdeYuksekligi = Mathf.Min(EnBuyukBoy, tuvalBoyu - AyakKenari * 2f) * birim;
+        avatarGorunumu.transform.position = karakterTaban;
+        avatarGorunumu.Guncelle();
     }
 
-    /// <summary>Önceki hayvana geçer (0'dan önce 3).</summary>
-    public void OncekiHayvan()
+    /// <summary>Satırları ve portreleri seçili karaktere göre tazeler.</summary>
+    public void Yenile()
     {
-        if (AvatarYoneticisi.Instance == null) return;
+        if (Yonetici == null)
+            return;
 
-        int yeni = AvatarYoneticisi.Instance.seciliHayvanIndex - 1;
-        if (yeni < 0) yeni = HayvanSayisi - 1;
-        AvatarYoneticisi.Instance.HayvanSec(yeni);
-        GorunumuYenile();
-        Kaydir(-1f);
+        int karakter = Yonetici.seciliHayvanIndex;
+        Kiyafet kiyafet = Yonetici.GuncelKiyafet;
+
+        int sagSatir = 0;
+        foreach (GardiropSatiri satir in satirlar)
+        {
+            YuvaDurumu durum = Gardirop.Durum(karakter, kiyafet, satir.yuva);
+            satir.kok.SetActive(durum != YuvaDurumu.Gizli);
+            if (durum == YuvaDurumu.Gizli)
+                continue;
+            if (satir.kok.transform.parent == sagPanel)
+                sagSatir++;
+
+            satir.grup.alpha = durum == YuvaDurumu.Acik ? 1f : 0.35f;
+            satir.onceki.interactable = durum != YuvaDurumu.Kapali;
+            satir.sonraki.interactable = durum != YuvaDurumu.Kapali;
+
+            string parca = kiyafet.Al(satir.yuva);
+            bool bos = parca == "";
+            // Boş satırda ilk seçeneğin soluk gölgesi durur
+            if (bos)
+                parca = Gardirop.Secenekler(karakter, kiyafet, satir.yuva)[1];
+            satir.simge.sprite = Resources.Load<Sprite>(Gardirop.SimgeYolu(satir.yuva, parca));
+            satir.simge.color = bos ? BosSimge : Color.white;
+        }
+
+        // Elbise satırı olmayan karakterde sağ panel 3 satıra kısalır
+        if (sagPanel != null && solPanel != null)
+        {
+            float satirBoyu = (solPanel.sizeDelta.y - 20f) / 4f;
+            sagPanel.sizeDelta = new Vector2(sagPanel.sizeDelta.x, sagSatir * satirBoyu + 20f);
+        }
+
+        if (portreler == null)
+            return;
+        for (int i = 0; i < portreler.Length; i++)
+        {
+            portreler[i].Goster(i, Yonetici.Defter.Guncel(i));
+            portreHalkalari[i].SetActive(i == karakter);
+        }
     }
 
-    /// <summary>Verilen indeksteki hayvanı seçer.</summary>
-    public void HayvanSec(int index)
+    public void ParcaDegistir(Yuva yuva, int yon)
     {
-        if (AvatarYoneticisi.Instance == null) return;
-        AvatarYoneticisi.Instance.HayvanSec(index);
-        GorunumuYenile();
+        if (Yonetici == null) return;
+        Yonetici.ParcaDegistir(yuva, yon);
+        Yenile();
     }
 
-    /// <summary>Sol panelde karakter listesini açar.</summary>
-    public void KarakterSekmesiniAc()
+    public void KarakterSec(int karakter)
     {
-        SekmeGoster(0);
+        if (Yonetici == null || Yonetici.seciliHayvanIndex == karakter) return;
+        float yon = karakter > Yonetici.seciliHayvanIndex ? 1f : -1f;
+        Yonetici.HayvanSec(karakter);
+        Yenile();
+        Kaydir(yon);
     }
 
-    /// <summary>Sol panelde renk listesini açar.</summary>
-    public void RenkSekmesiniAc()
+    /// <summary>Kalp düğmesi: görünümü rafa koyar; raf doluysa yer seçtirir.</summary>
+    public void Kaydet()
     {
-        SekmeGoster(1);
+        if (Yonetici == null) return;
+        if (Yonetici.Defter.Ekle(Yonetici.seciliHayvanIndex) < 0)
+        {
+            raf.Ac(true);
+            return;
+        }
+        Yonetici.Kaydet();
+        KayitKutlamasi();
     }
 
-    /// <summary>Sol panelde aksesuar listesini açar.</summary>
-    public void AksesuarSekmesiniAc()
+    public void RafiAc()
     {
-        SekmeGoster(2);
+        raf.Ac(false);
     }
 
-    // BAŞLA kutlaması sürerken ikinci tıklama yok
-    bool gecisSuruyor;
+    public void RaftanYukle(int yer)
+    {
+        if (Yonetici == null || !Yonetici.RaftanYukle(yer)) return;
+        raf.Kapat();
+        Yenile();
+    }
+
+    public void RafUzerineYaz(int yer)
+    {
+        if (Yonetici == null) return;
+        Yonetici.Defter.UzerineYaz(yer, Yonetici.seciliHayvanIndex);
+        Yonetici.Kaydet();
+        raf.Kapat();
+        KayitKutlamasi();
+    }
+
+    // Parıltı hem kalpte hem rafta: çocuk kaydın nereye gittiğini görsün
+    void KayitKutlamasi()
+    {
+        if (SesYoneticisi.Instance != null)
+            SesYoneticisi.Instance.DogruSesiCal();
+
+        EfektYoneticisi efekt = EfektYoneticisi.GarantiEt();
+        if (efekt == null) return;
+        efekt.Patlat(EfektYoneticisi.EkranNoktasi(kaydetButon.gameObject), EfektTuru.Yildiz);
+        efekt.Patlat(EfektYoneticisi.EkranNoktasi(rafButon.gameObject), EfektTuru.Yildiz);
+    }
 
     /// <summary>Seçimi kaydedip level ekranına eğlenceli geçişle gider.</summary>
     public void DevamEt()
@@ -138,7 +235,10 @@ public class AvatarSecimEkrani : MonoBehaviour
     IEnumerator OynaGecisi()
     {
         gecisSuruyor = true;
-        MenuButonlariniKilitle(false);
+        CanvasGroup kilit = GetComponent<CanvasGroup>();
+        if (kilit == null)
+            kilit = gameObject.AddComponent<CanvasGroup>();
+        kilit.interactable = false;
 
         // Kayma ortasındaysa kes; kutlama tabandan başlasın
         if (kayma != null)
@@ -146,8 +246,6 @@ public class AvatarSecimEkrani : MonoBehaviour
             StopCoroutine(kayma);
             kayma = null;
         }
-        if (!tabanHazir)
-            TabanıKaydet();
         if (avatarGorunumu != null && tabanHazir)
             avatarGorunumu.transform.position = karakterTaban;
 
@@ -171,50 +269,19 @@ public class AvatarSecimEkrani : MonoBehaviour
         }
 
         // Mutlu ifade
-        if (AvatarYoneticisi.Instance != null)
-            AvatarYoneticisi.Instance.IfadeSec(1);
-        if (avatarGorunumu != null)
-            avatarGorunumu.Guncelle();
+        if (Yonetici != null)
+            Yonetici.IfadeSec(1);
 
-        Vector3 taban = tabanHazir && avatarGorunumu != null
-            ? karakterTaban
-            : (avatarGorunumu != null ? avatarGorunumu.transform.position : Vector3.zero);
         if (avatarGorunumu != null)
-            yield return AvatarKutlama.Oynat(avatarGorunumu.transform, taban);
+            yield return AvatarKutlama.Oynat(avatarGorunumu.transform,
+                tabanHazir ? karakterTaban : avatarGorunumu.transform.position);
 
         SahneGecisi.GitEglenceli(sonrakiSahneAdi);
     }
 
-    /// <summary>BAŞLA ve yön oklarını aç/kapa.</summary>
-    void MenuButonlariniKilitle(bool acik)
-    {
-        string[] adlar = { "OynaButon", "SolOk", "SagOk", "CikisButon" };
-        for (int i = 0; i < adlar.Length; i++)
-        {
-            Transform t = transform.Find(adlar[i]);
-            if (t == null)
-                continue;
-            Button b = t.GetComponent<Button>();
-            if (b != null)
-                b.interactable = acik;
-        }
-    }
-
-    void TabanıKaydet()
-    {
-        if (avatarGorunumu == null)
-            avatarGorunumu = Object.FindAnyObjectByType<AvatarGorunumu>();
-        if (avatarGorunumu == null)
-            return;
-        karakterTaban = avatarGorunumu.transform.position;
-        tabanHazir = true;
-    }
-
-    /// <summary>Yeni hayvan yana kayarak gelir. yon: 1 sağdan, -1 soldan.</summary>
+    /// <summary>Yeni karakter yana kayarak gelir. yon: 1 sağdan, -1 soldan.</summary>
     void Kaydir(float yon)
     {
-        if (!tabanHazir)
-            TabanıKaydet();
         if (!tabanHazir || avatarGorunumu == null)
             return;
         if (kayma != null)
@@ -239,40 +306,5 @@ public class AvatarSecimEkrani : MonoBehaviour
         }
         govde.position = karakterTaban;
         kayma = null;
-        // Ok mesafesi tüm hayvanlar için aynı kalır; BAŞLA sağda sabit
-        AvatarSahneKurucu.MenuyuKaraktereHizala(this, avatarGorunumu);
-    }
-
-    /// <summary>0=karakter, 1=renk, 2=aksesuar panelini gösterir.</summary>
-    private void SekmeGoster(int sekme)
-    {
-        if (karakterPaneli != null) karakterPaneli.SetActive(sekme == 0);
-        if (renkPaneli != null) renkPaneli.SetActive(sekme == 1);
-        if (aksesuarPaneli != null) aksesuarPaneli.SetActive(sekme == 2);
-
-        SekmeRenginiAyarla(karakterSekmeButon, sekme == 0);
-        SekmeRenginiAyarla(renkSekmeButon, sekme == 1);
-        SekmeRenginiAyarla(aksesuarSekmeButon, sekme == 2);
-    }
-
-    /// <summary>Sekme butonunun açık/kapalı rengini ve yazı rengini ayarlar.</summary>
-    private static void SekmeRenginiAyarla(Button buton, bool acik)
-    {
-        if (buton == null) return;
-
-        Image img = buton.GetComponent<Image>();
-        if (img != null)
-            img.color = acik ? SekmeAcik : SekmeKapali;
-
-        Text yazi = buton.GetComponentInChildren<Text>();
-        if (yazi != null)
-            yazi.color = acik ? Color.white : new Color(0.18f, 0.18f, 0.2f, 1f);
-    }
-
-    // AvatarGorunumu varsa Guncelle çağır
-    private void GorunumuYenile()
-    {
-        if (avatarGorunumu != null)
-            avatarGorunumu.Guncelle();
     }
 }

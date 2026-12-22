@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 // Abdullah Aslan test yaptı.
 /// <summary>
-/// Oyuncunun seçtiği hayvan, renk ve aksesuarı tutar.
+/// Oyuncunun seçtiği karakteri, her karakterin kıyafetini ve "Karakterlerim" rafını tutar.
 /// Sahne değişse bile silinmez; kalıcı seçimler PlayerPrefs ile kaydedilir.
 /// </summary>
 [DefaultExecutionOrder(-100)]
@@ -13,23 +13,40 @@ public class AvatarYoneticisi : MonoBehaviour
 
     // PlayerPrefs anahtarları
     private const string PrefHayvan = "Avatar_Hayvan";
-    private const string PrefRenkR = "Avatar_Renk_R";
-    private const string PrefRenkG = "Avatar_Renk_G";
-    private const string PrefRenkB = "Avatar_Renk_B";
-    private const string PrefRenkA = "Avatar_Renk_A";
-    private const string PrefAksesuar = "Avatar_Aksesuar";
+    private const string PrefDefter = "Gardirop_Defter";
 
-    // 0=Kedi, 1=Tavşan, 2=Kuş, 3=Rakun
+    // Gardirop.Anahtar sırası; ilk dördü Kedi, Tavşan, Kuş, Rakun
     public int seciliHayvanIndex = 0;
-
-    // Gövdeye uygulanacak renk (varsayılan beyaz = orijinal renk)
-    public Color seciliRenk = Color.white;
-
-    // -1 = aksesuar yok
-    public int seciliAksesuarIndex = -1;
 
     // 0=normal, 1=mutlu, 2=üzgün — geçici; PlayerPrefs'e yazılmaz
     public int seciliIfadeIndex = 0;
+
+    GardiropDefteri defter;
+
+    public GardiropDefteri Defter
+    {
+        get
+        {
+            if (defter == null)
+                defter = GardiropDefteri.Oku(PlayerPrefs.GetString(PrefDefter, ""));
+            return defter;
+        }
+    }
+
+    /// <summary>Seçili karakterin üstündekiler.</summary>
+    public Kiyafet GuncelKiyafet => Defter.Guncel(seciliHayvanIndex);
+
+    /// <summary>Yönetici yokken de okunabilen kayıtlı karakter numarası.</summary>
+    public static int KayitliKarakter()
+    {
+        return Mathf.Clamp(PlayerPrefs.GetInt(PrefHayvan, 0), 0, Gardirop.KarakterSayisi - 1);
+    }
+
+    /// <summary>Yönetici yokken de okunabilen defter (seviye ekranı profili).</summary>
+    public static GardiropDefteri KayitliDefter()
+    {
+        return Instance != null ? Instance.Defter : GardiropDefteri.Oku(PlayerPrefs.GetString(PrefDefter, ""));
+    }
 
     private void Awake()
     {
@@ -46,8 +63,9 @@ public class AvatarYoneticisi : MonoBehaviour
         // Sahne değişince bu objeyi silme
         DontDestroyOnLoad(gameObject);
 
-        // Kayıtlı seçimleri yükle
-        KayitlariYukle();
+        seciliHayvanIndex = KayitliKarakter();
+        // İfade her açılışta normal başlar
+        seciliIfadeIndex = 0;
     }
 
     private void OnEnable()
@@ -79,38 +97,45 @@ public class AvatarYoneticisi : MonoBehaviour
     /// </summary>
     private void OnValidate()
     {
-        // Editörde değer değişince de ekranı güncelle
-        GorunumuYenile();
+#if UNITY_EDITOR
+        // OnValidate içinde katman nesnesi kurulamaz; bir sonraki editör döngüsüne bırakılır
+        if (Application.isPlaying)
+            UnityEditor.EditorApplication.delayCall += GorunumuYenile;
+#endif
     }
 
-    /// <summary>Hayvan seçer ve cihaza kaydeder.</summary>
+    /// <summary>Karakter seçer ve cihaza kaydeder.</summary>
     public void HayvanSec(int index)
     {
-        seciliHayvanIndex = index;
+        seciliHayvanIndex = Mathf.Clamp(index, 0, Gardirop.KarakterSayisi - 1);
+        Kaydet();
+        GorunumuYenile();
+    }
+
+    /// <summary>Kıyafet satırında ok: yon +1 sonraki, -1 önceki.</summary>
+    public void ParcaDegistir(Yuva yuva, int yon)
+    {
+        Gardirop.Degistir(seciliHayvanIndex, GuncelKiyafet, yuva, yon);
+        Kaydet();
+        GorunumuYenile();
+    }
+
+    /// <summary>Raftaki karakteri ve kıyafeti geri getirir; boş yerde false.</summary>
+    public bool RaftanYukle(int yer)
+    {
+        int karakter = Defter.Yukle(yer);
+        if (karakter < 0)
+            return false;
+        HayvanSec(karakter);
+        return true;
+    }
+
+    /// <summary>Seçili karakteri, kıyafetleri ve rafı cihaza yazar.</summary>
+    public void Kaydet()
+    {
         PlayerPrefs.SetInt(PrefHayvan, seciliHayvanIndex);
+        PlayerPrefs.SetString(PrefDefter, Defter.Yaz());
         PlayerPrefs.Save();
-        GorunumuYenile();
-    }
-
-    /// <summary>Renk seçer ve cihaza kaydeder.</summary>
-    public void RenkSec(Color renk)
-    {
-        seciliRenk = renk;
-        PlayerPrefs.SetFloat(PrefRenkR, seciliRenk.r);
-        PlayerPrefs.SetFloat(PrefRenkG, seciliRenk.g);
-        PlayerPrefs.SetFloat(PrefRenkB, seciliRenk.b);
-        PlayerPrefs.SetFloat(PrefRenkA, seciliRenk.a);
-        PlayerPrefs.Save();
-        GorunumuYenile();
-    }
-
-    /// <summary>Aksesuar seçer (-1 = yok) ve cihaza kaydeder.</summary>
-    public void AksesuarSec(int index)
-    {
-        seciliAksesuarIndex = index;
-        PlayerPrefs.SetInt(PrefAksesuar, seciliAksesuarIndex);
-        PlayerPrefs.Save();
-        GorunumuYenile();
     }
 
     /// <summary>
@@ -138,30 +163,5 @@ public class AvatarYoneticisi : MonoBehaviour
             if (gorunumler[i] != null)
                 gorunumler[i].Guncelle();
         }
-
-        // Sol panel kartlarındaki seçim çerçevesini güncelle
-        SecimVurgusu.HepsiniYenile();
-    }
-
-    /// <summary>PlayerPrefs'ten kayıtlı seçimleri okur.</summary>
-    private void KayitlariYukle()
-    {
-        seciliHayvanIndex = PlayerPrefs.GetInt(PrefHayvan, 0);
-
-        // Renk kaydı yoksa beyaz kalsın
-        if (PlayerPrefs.HasKey(PrefRenkR))
-        {
-            seciliRenk = new Color(
-                PlayerPrefs.GetFloat(PrefRenkR, 1f),
-                PlayerPrefs.GetFloat(PrefRenkG, 1f),
-                PlayerPrefs.GetFloat(PrefRenkB, 1f),
-                PlayerPrefs.GetFloat(PrefRenkA, 1f)
-            );
-        }
-
-        seciliAksesuarIndex = PlayerPrefs.GetInt(PrefAksesuar, -1);
-
-        // İfade her açılışta normal başlar
-        seciliIfadeIndex = 0;
     }
 }

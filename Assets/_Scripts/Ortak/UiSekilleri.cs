@@ -23,6 +23,7 @@ public static class UiSekilleri
     static Sprite daire;
     static Sprite isinlar;
     static Sprite duzBeyaz;
+    static Sprite kalp;
 
     // Editor bake aracı okunabilir doku ister; normalde GPU'ya yüklenip CPU kopyası bırakılır
     static bool okunabilirUret;
@@ -173,6 +174,36 @@ public static class UiSekilleri
         Sprite sp = Sprite.Create(DokuOlustur(n, px), new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f);
         sp.name = DuzBeyazAdi;
         return sp;
+    }
+
+    /// <summary>Kenarı yumuşatılmış dolu kalp (kaydet düğmesi ve raf).</summary>
+    public static Sprite KalpAl()
+    {
+        if (kalp != null) return kalp;
+
+        const int n = 128;
+        Color[] px = new Color[n * n];
+        for (int y = 0; y < n; y++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+                // (x²+y²−1)³ ≤ x²y³ eğrisinin içi; 4×4 örnekle yumuşatılır
+                int icinde = 0;
+                for (int s = 0; s < 16; s++)
+                {
+                    float u = ((x + (s % 4 + 0.5f) / 4f) / n - 0.5f) * 2.5f;
+                    float v = ((y + (s / 4 + 0.5f) / 4f) / n - 0.5f) * 2.5f + 0.12f;
+                    float a = u * u + v * v - 1f;
+                    if (a * a * a - u * u * v * v * v <= 0f)
+                        icinde++;
+                }
+                px[y * n + x] = new Color(1f, 1f, 1f, icinde / 16f);
+            }
+        }
+
+        kalp = Sprite.Create(DokuOlustur(n, px), new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f);
+        kalp.name = "UiKalp";
+        return kalp;
     }
 
     /// <summary>

@@ -65,9 +65,8 @@ public class SepetDemoKurucu : MonoBehaviour
         ArkaplaniHazirla(kamera);
         // Ortadaki deneme arabasını kapat
         DenemeArabasiniKapat();
-        // Seçim hafızası + şablon (köşe karakteri için)
+        // Seçim hafızası (köşe karakteri için)
         AvatarYoneticisiniGarantiEt();
-        OyunKarakteri.SablonuGarantiEt();
         // DDOL büyük seçim avatarını gizle (köşede küçük kopya var)
         SecimAvatariniGizle();
         // Harf kartlarını yükle
