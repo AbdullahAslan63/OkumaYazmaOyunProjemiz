@@ -178,21 +178,105 @@ public class GardiropTesti
         }, Yollar(Tavsan, k));
     }
 
-    [Test]
-    public void AslanSapkasi_Buyutulur_DigerKatmanlarAyni()
+    // PNG'nin dolu pikselleri; [x, y] ve y yukarıdan aşağı
+    static bool[,] Maske(string yol)
     {
-        List<Katman> aslan = Gardirop.Katmanlar(Aslan, Gardirop.Varsayilan(Aslan), 0);
-        foreach (Katman x in aslan)
-            Assert.AreEqual(x.yol.Contains("/bas/") ? 1.25f : 1f, x.olcek, 0.001f, x.yol);
+        var doku = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+        doku.LoadImage(System.IO.File.ReadAllBytes("Assets/_Art/Gardirop/Resources/" + yol + ".png"));
+        int n = (int)Gardirop.KareBoyu;
+        Assert.AreEqual(n, doku.width, yol);
+        Color32[] px = doku.GetPixels32();
+        Object.DestroyImmediate(doku);
+        var maske = new bool[n, n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+                maske[x, y] = px[(n - 1 - y) * n + x].a > 128;
+        return maske;
+    }
 
-        Katman fes = aslan.First(x => x.yol.EndsWith("/bas/fes"));
-        // Alt-orta nokta (269,111) sabit kalıp 6 px yukarı çıkar: görselde y aşağı, kayma y yukarı
-        Assert.AreEqual(-0.25f * (269f - 256f), fes.kayma.x, 0.01f);
-        Assert.AreEqual(0.25f * (111f - 256f) + 6f, fes.kayma.y, 0.01f);
+    static bool Aralik(bool[,] maske, int y, out int sol, out int sag)
+    {
+        sol = -1;
+        sag = -1;
+        for (int x = 0; x < maske.GetLength(0); x++)
+        {
+            if (!maske[x, y]) continue;
+            if (sol < 0) sol = x;
+            sag = x;
+        }
+        return sol >= 0;
+    }
 
-        Katman kedi = Gardirop.Katmanlar(Kedi, Gardirop.Varsayilan(Kedi), 0).First(x => x.yol.Contains("/bas/"));
-        Assert.AreEqual(1f, kedi.olcek);
-        Assert.AreEqual(Vector2.zero, kedi.kayma);
+    [Test]
+    public void Bereler_KafaninKenarindanSarkmaz()
+    {
+        const float Pay = 12f; // kenarlık kalınlığı kadar taşma doğal
+        const float Yari = Gardirop.KareBoyu * 0.5f;
+        var hatalar = new List<string>();
+        for (int c = 0; c < Gardirop.KarakterSayisi; c++)
+        {
+            bool[,] kafa = Maske("Gardirop/" + Gardirop.Anahtar(c) + "/yuz/normal");
+            foreach (string sapka in new[] { "bere", "ponpon", "kep" })
+            {
+                Kiyafet k = Gardirop.Varsayilan(c);
+                Gardirop.Giy(c, k, Yuva.Bas, sapka);
+                Katman katman = Gardirop.Katmanlar(c, k, 0).First(x => x.yol.EndsWith("/bas/" + sapka));
+                bool[,] maske = Maske(katman.yol);
+
+                // Alt kenardaki en geniş satır: şeridin kafaya değdiği yer
+                int alt = 511, enSol = 512, enSag = -1, satir = 0;
+                while (!Aralik(maske, alt, out _, out _)) alt--;
+                for (int y = alt; y > alt - 15; y--)
+                {
+                    Aralik(maske, y, out int s, out int g);
+                    if (g - s <= enSag - enSol) continue;
+                    enSol = s;
+                    enSag = g;
+                    satir = y;
+                }
+
+                float ekranY = Yari + (satir - Yari) * katman.olcek - katman.kayma.y;
+                float sol = Yari + (enSol - Yari) * katman.olcek + katman.kayma.x;
+                float sag = Yari + (enSag - Yari) * katman.olcek + katman.kayma.x;
+                Assert.IsTrue(Aralik(kafa, Mathf.RoundToInt(ekranY), out int kafaSol, out int kafaSag), katman.yol);
+                float tasma = Mathf.Max(kafaSol - sol, sag - kafaSag);
+                if (tasma > Pay)
+                    hatalar.Add(katman.yol + " " + tasma.ToString("0") + " px sarkıyor");
+            }
+        }
+        CollectionAssert.IsEmpty(hatalar);
+    }
+
+    [Test]
+    public void OturtmaAyarlari_GercekParcayaAit_VeOlculu()
+    {
+        for (int c = 0; c < Gardirop.KarakterSayisi; c++)
+            foreach (Yuva y in Yuvalar)
+                foreach (string parca in Gardirop.Katalog(y))
+                {
+                    Katman k = Gardirop.Oturt(c, y, parca);
+                    Assert.That(k.olcek, Is.InRange(0.75f, 1.25f), k.yol);
+                    Assert.That(k.kayma.magnitude, Is.LessThan(40f), k.yol);
+                }
+
+        // Yazım hatalı anahtar sessizce boşa düşmesin
+        foreach (string anahtar in Gardirop.AyarAnahtarlari)
+            Assert.IsTrue(anahtar.EndsWith("/gozluk")
+                ? Resources.Load<Sprite>("Gardirop/" + anahtar + "/kare") != null
+                : Resources.Load<Sprite>("Gardirop/" + anahtar) != null, anahtar);
+    }
+
+    [Test]
+    public void Bot_PantolonunUstunde_EteginAltinda()
+    {
+        Kiyafet k = Gardirop.Varsayilan(Penguen); // bot + eşofman altı
+        List<string> y = Yollar(Penguen, k);
+        Assert.Greater(y.IndexOf("Gardirop/penguen/ayakkabi/bot"), y.IndexOf("Gardirop/penguen/alt/spor_alt"));
+        Assert.Less(y.IndexOf("Gardirop/penguen/ayakkabi/bot"), y.IndexOf("Gardirop/penguen/ust/kaban"));
+
+        Gardirop.Giy(Penguen, k, Yuva.Alt, "etek");
+        y = Yollar(Penguen, k);
+        Assert.Less(y.IndexOf("Gardirop/penguen/ayakkabi/bot"), y.IndexOf("Gardirop/penguen/alt/etek"));
     }
 
     [Test]

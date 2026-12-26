@@ -132,17 +132,66 @@ public static class Gardirop
     static readonly HashSet<string> ortuluAlt = new HashSet<string> { "etek", "salvar" };
     static readonly HashSet<string> sapkalar = new HashSet<string> { "kasket", "bere", "ponpon", "kep", "fes" };
 
-    // Aslanın yelesi şapkaları küçük gösterir: alt-orta nokta (görsel koordinatı) sabit kalıp büyür
-    const float AslanSapkaOlcegi = 1.25f;
-    const float AslanSapkaYukari = 6f;
-    static readonly Dictionary<string, Vector2> aslanSapkaNoktalari = new Dictionary<string, Vector2>
+    struct Ayar
     {
-        { "kasket", new Vector2(254.5f, 132f) },
-        { "bere", new Vector2(256f, 130f) },
-        { "ponpon", new Vector2(256f, 130f) },
-        { "kep", new Vector2(256f, 135f) },
-        { "fes", new Vector2(269f, 111f) },
+        public readonly float olcek;
+        public readonly Vector2 kayma;
+
+        public Ayar(float olcek, float x, float y)
+        {
+            this.olcek = olcek;
+            kayma = new Vector2(x, y);
+        }
+    }
+
+    // Sanat tek kalıptan geldiği için başlıklar her kafaya oturmuyor. Anahtar "karakter/yuva/parça",
+    // yoksa "karakter/yuva"; ölçek karenin ortasından, kayma 512'lik karede piksel (y yukarı).
+    static readonly Dictionary<string, Ayar> ayarlar = new Dictionary<string, Ayar>
+    {
+        { "kus/gozluk", new Ayar(1f, 0f, 4f) },
+        { "penguen/gozluk", new Ayar(1f, 0f, 5f) },
+        { "kedi/bas/bere", new Ayar(1.07f, 0.0f, -14.5f) },
+        { "kedi/bas/ponpon", new Ayar(1.07f, 0.0f, -3.5f) },
+        { "kedi/bas/kep", new Ayar(1.07f, 0.0f, -13.1f) },
+        { "tavsan/bas/bere", new Ayar(0.86f, 0.0f, 9.0f) },
+        { "tavsan/bas/ponpon", new Ayar(0.86f, 0.0f, 13.1f) },
+        { "tavsan/bas/kep", new Ayar(0.86f, 0.0f, 10.3f) },
+        { "tavsan/bas/kasket", new Ayar(0.92f, 0.0f, 5.7f) },
+        { "tavsan/bas/fes", new Ayar(0.90f, 1.0f, 9.7f) },
+        { "kus/bas/bere", new Ayar(0.81f, 0.0f, 17.1f) },
+        { "kus/bas/ponpon", new Ayar(0.81f, 0.0f, 32.1f) },
+        { "kus/bas/kep", new Ayar(0.81f, 0.0f, 17.9f) },
+        { "rakun/bas/bere", new Ayar(0.93f, 0.0f, 4.0f) },
+        { "rakun/bas/ponpon", new Ayar(0.93f, 0.0f, 17.8f) },
+        { "rakun/bas/kep", new Ayar(0.93f, 0.0f, 5.5f) },
+        { "rakun/bas/kasket", new Ayar(0.96f, 0.0f, 4.0f) },
+        { "rakun/bas/fes", new Ayar(0.95f, 0.5f, 5.0f) },
+        { "maymun/bas/bere", new Ayar(0.86f, 0.0f, 11.7f) },
+        { "maymun/bas/ponpon", new Ayar(0.86f, 0.0f, 11.7f) },
+        { "maymun/bas/kep", new Ayar(0.86f, 0.0f, 13.0f) },
+        { "maymun/bas/kasket", new Ayar(0.92f, 0.0f, 5.8f) },
+        { "maymun/bas/fes", new Ayar(0.90f, 1.0f, 8.3f) },
+        { "aslan/bas/bere", new Ayar(1.12f, 0.0f, -17.2f) },
+        { "aslan/bas/ponpon", new Ayar(1.12f, 0.0f, -17.2f) },
+        { "aslan/bas/kep", new Ayar(1.12f, 0.0f, -14.6f) },
+        { "aslan/bas/kasket", new Ayar(1.18f, 0.0f, -22.5f) },
+        { "aslan/bas/fes", new Ayar(1.00f, 0.0f, -2.0f) },
+        { "kaplan/bas/bere", new Ayar(1.15f, 0.0f, -29.0f) },
+        { "kaplan/bas/ponpon", new Ayar(1.15f, 0.0f, -10.1f) },
+        { "kaplan/bas/kep", new Ayar(1.15f, 0.0f, -27.2f) },
+        { "kaplan/bas/kasket", new Ayar(1.15f, 0.0f, -24.7f) },
+        { "kaplan/bas/fes", new Ayar(1.05f, -0.5f, -9.3f) },
+        { "penguen/bas/bere", new Ayar(0.87f, 0.0f, 12.5f) },
+        { "penguen/bas/ponpon", new Ayar(0.87f, 0.0f, 23.4f) },
+        { "penguen/bas/kep", new Ayar(0.87f, 0.0f, 12.7f) },
     };
+
+    // Dar paçaların üstüne çekilir; şalvar ve etek botun üstüne düşer
+    static readonly HashSet<string> botaGiren = new HashSet<string> { "kot", "keten", "spor_alt" };
+
+    // Konç, paçayı yandan da örtsün diye bot tabanı (karede y) sabit kalarak büyür
+    const float BotOlcegi = 1.08f;
+    const float BotTabani = 499f;
 
     static readonly string[] ifadeler = { "normal", "mutlu", "uzgun" };
 
@@ -153,6 +202,9 @@ public static class Gardirop
     public static string[] Katalog(Yuva yuva) => katalog[(int)yuva];
     public static Kiyafet Varsayilan(int karakter) => Kiyafet.Oku(varsayilanlar[karakter]);
     public static string SimgeYolu(Yuva yuva, string parca) => Koku + "Ikon/" + Klasor(yuva) + "/" + parca;
+
+    /// <summary>Oturtma ayarı olan parçalar (testler için).</summary>
+    public static IEnumerable<string> AyarAnahtarlari => ayarlar.Keys;
 
     static bool Zorunlu(Yuva yuva) => yuva == Yuva.Ust || yuva == Yuva.Alt || yuva == Yuva.Ayakkabi;
 
@@ -272,39 +324,53 @@ public static class Gardirop
                 liste.Add(new Katman { yol = kok + klasor + "/" + parca, olcek = 1f });
         }
 
+        void Giydir(Yuva yuva)
+        {
+            string parca = kiyafet.Al(yuva);
+            if (parca != "")
+                liste.Add(Oturt(karakter, yuva, parca));
+        }
+
+        bool botUstte = !elbiseli && kiyafet.ayakkabi == "bot" && botaGiren.Contains(kiyafet.alt);
+
         Ekle("govde", "temel");
-        Ekle("ayakkabi", kiyafet.ayakkabi);
+        if (!botUstte)
+            Giydir(Yuva.Ayakkabi);
         if (!elbiseli)
         {
-            Ekle("alt", kiyafet.alt);
-            Ekle("ust", kiyafet.ust);
+            Giydir(Yuva.Alt);
+            if (botUstte)
+                liste.Add(PacayiOrtenBot(karakter));
+            Giydir(Yuva.Ust);
         }
-        Ekle("elbise", kiyafet.elbise);
-        Ekle("eldiven", kiyafet.eldiven);
+        Giydir(Yuva.Elbise);
+        Giydir(Yuva.Eldiven);
         if (!ortulu)
-            Ekle("boyun", kiyafet.boyun);
+            Giydir(Yuva.Boyun);
         Ekle(ortulu ? "yuz_ortulu" : "yuz", ifadeler[Mathf.Clamp(ifade, 0, 2)]);
         // Tavşan ve rakunun kulakları yüzle şapka arasına girer
         if ((karakter == 1 || karakter == 3) && sapkalar.Contains(kiyafet.bas))
             Ekle("kulak", "sapka");
-        Ekle("bas", kiyafet.bas);
-        if (Anahtar(karakter) == "aslan")
-            AslanSapkasiniOturt(liste, kiyafet.bas);
-        Ekle("gozluk", kiyafet.gozluk);
+        Giydir(Yuva.Bas);
+        Giydir(Yuva.Gozluk);
         return liste;
     }
 
-    // Son eklenen katman şapkaysa büyütüp yerine oturtur
-    static void AslanSapkasiniOturt(List<Katman> liste, string bas)
+    /// <summary>Parçanın katmanı, bu karaktere göre ölçek ve kaymasıyla.</summary>
+    public static Katman Oturt(int karakter, Yuva yuva, string parca)
     {
-        if (!aslanSapkaNoktalari.TryGetValue(bas, out Vector2 nokta))
-            return;
-        Katman k = liste[liste.Count - 1];
-        float yariKare = KareBoyu * 0.5f;
-        k.olcek = AslanSapkaOlcegi;
-        k.kayma = new Vector2(
-            (nokta.x - yariKare) * (1f - AslanSapkaOlcegi),
-            -(nokta.y - yariKare) * (1f - AslanSapkaOlcegi) + AslanSapkaYukari);
-        liste[liste.Count - 1] = k;
+        string klasor = Anahtar(karakter) + "/" + Klasor(yuva);
+        string anahtar = klasor + "/" + parca;
+        if (!ayarlar.TryGetValue(anahtar, out Ayar ayar) && !ayarlar.TryGetValue(klasor, out ayar))
+            ayar = new Ayar(1f, 0f, 0f);
+        return new Katman { yol = Koku + anahtar, olcek = ayar.olcek, kayma = ayar.kayma };
+    }
+
+    static Katman PacayiOrtenBot(int karakter)
+    {
+        Katman k = Oturt(karakter, Yuva.Ayakkabi, "bot");
+        k.olcek = BotOlcegi;
+        k.kayma = new Vector2(0f, (BotTabani - KareBoyu * 0.5f) * (BotOlcegi - 1f));
+        return k;
     }
 }
