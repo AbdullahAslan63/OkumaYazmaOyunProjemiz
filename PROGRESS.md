@@ -7,7 +7,7 @@ Eski durum notları, bitmiş planlar ve oturum günlüğü: `docs/progress-arsiv
 Kıyafetler karakterlere otursun, gardırop menüsü profesyonelleşsin, soru sorulmasın, GitHub'a push'lansın. **`main`'e birleştirme yalnız kullanıcının onayından sonra.**
 
 ## Şu an
-Kıyafetler 8 karakterin hepsinde Unity'de denendi ve oturtuldu (şapkalar, gözlük, bot). Menü yenilendi: ahşap çerçeveli paneller, sade oklar, resme dokununca açılan parça seçici, portre tepsisi, eşit boy düğmeler, çentik payı. Bulgular `docs/AUDIT.md` "Gardırop turu". Derleme temiz; EditMode 125 test, 124 geçti, 1 Explicit. Play'de menü 16:9, 20:9 ve 4:3'te, seçici, raf, ayarlar, seviye ekranı ve iki oyun görüldü. **Cihazda ve parmakla denenmedi.**
+Kıyafetler 8 karakterin hepsinde Unity'de denendi ve oturtuldu (şapkalar, gözlük, bot). Menü yenilendi: ahşap çerçeveli paneller, sade oklar, resme dokununca açılan parça seçici, portre tepsisi, eşit boy düğmeler, çentik payı. Bulgular `docs/AUDIT.md` "Gardırop turu". Derleme temiz; EditMode 128 test, 127 geçti, 1 Explicit. Bağımsız doğrulayıcının bulduğu hata (seçici ayarlar kartını örtüyordu) düzeltildi. Play'de menü 16:9, 20:9 ve 4:3'te, seçici, raf, ayarlar, seviye ekranı ve iki oyun görüldü. **Cihazda ve parmakla denenmedi.**
 
 ## Sıradaki işler
 0. Kullanıcı menüye ve kıyafetlere bakar; onaylarsa `claude/gardirop` → `main` birleştirilir.

@@ -89,7 +89,10 @@ public class ParcaSecici : MonoBehaviour
         rt.offsetMax = new Vector2(sag.x, -14f);
     }
 
-    /// <summary>Paneli örterek açılır; panelin üst kenarına hizalanır.</summary>
+    /// <summary>
+    /// Paneli örterek açılır; panelin üst kenarına hizalanır. Kurulum sırası gereği panellerin
+    /// üstünde, ayarlar kartının altındadır; sıra değiştirilmez.
+    /// </summary>
     public void Ac(Yuva yuva, RectTransform panel)
     {
         AcikYuva = yuva;
@@ -100,7 +103,6 @@ public class ParcaSecici : MonoBehaviour
         rt.pivot = panel.pivot;
         rt.anchoredPosition = panel.anchoredPosition;
         gameObject.SetActive(true);
-        transform.SetAsLastSibling();
     }
 
     public void Kapat()

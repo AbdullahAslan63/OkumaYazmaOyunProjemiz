@@ -280,6 +280,42 @@ public class GardiropTesti
     }
 
     [Test]
+    public void Bot_DarPacayiOrter_TabaniKaymaz()
+    {
+        for (int c = 0; c < Gardirop.KarakterSayisi; c++)
+            foreach (string alt in new[] { "kot", "keten", "spor_alt", "salvar" })
+            {
+                Kiyafet k = Gardirop.Varsayilan(c);
+                k.bas = k.elbise = "";
+                k.alt = alt;
+                k.ayakkabi = "bot";
+                List<Katman> liste = Gardirop.Katmanlar(c, k, 0);
+                int bot = liste.FindIndex(x => x.yol.EndsWith("/ayakkabi/bot"));
+                int pantolon = liste.FindIndex(x => x.yol.EndsWith("/alt/" + alt));
+                string ad = Gardirop.Anahtar(c) + "/" + alt;
+                Assert.AreEqual(alt != "salvar", bot > pantolon, ad);
+                Assert.AreEqual(alt != "salvar", liste[bot].olcek > 1.05f, ad);
+
+                // Ayak tabanı (karede y = 499) büyüyünce de yerinde kalır
+                float yari = Gardirop.KareBoyu * 0.5f;
+                Assert.AreEqual(499f, yari + (499f - yari) * liste[bot].olcek - liste[bot].kayma.y, 0.01f, ad);
+            }
+    }
+
+    [Test]
+    public void BuyukKafalilaraSapkaBuyur_GagalilaraGozlukYukselir()
+    {
+        // Kedi, aslan, kaplan: olduğu gibi çizilirse bere kulakların arasında küçük kalıyor
+        foreach (int c in new[] { 0, 5, 6 })
+            foreach (string sapka in new[] { "bere", "ponpon", "kep" })
+                Assert.Greater(Gardirop.Oturt(c, Yuva.Bas, sapka).olcek, 1.05f, Gardirop.Anahtar(c) + "/" + sapka);
+        // Kuş ve penguen: her gözlük göz hizasına çıkar
+        foreach (int c in new[] { 2, 7 })
+            foreach (string gozluk in Gardirop.Katalog(Yuva.Gozluk).Where(g => g != ""))
+                Assert.That(Gardirop.Oturt(c, Yuva.Gozluk, gozluk).kayma.y, Is.InRange(3f, 6f), Gardirop.Anahtar(c) + "/" + gozluk);
+    }
+
+    [Test]
     public void ParcaSecici_ButunSeceneklereYeter()
     {
         for (int c = 0; c < Gardirop.KarakterSayisi; c++)

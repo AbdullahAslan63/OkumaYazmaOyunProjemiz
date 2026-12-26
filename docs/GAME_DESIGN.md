@@ -11,7 +11,7 @@ Chapter 1 teaches vowel first letters: A E I İ O Ö U Ü.
   - **Headscarf:** bottoms are limited to skirt or şalvar (trousers turn into a skirt and come back when the scarf is removed); the neck-scarf row is dimmed and disabled.
   - **Dress** (girls only row): while worn, top and bottom are dimmed; tapping either arrow takes the dress off.
 - "None" is an option for headwear, glasses, scarf, gloves and dress (dark slot, faded icon and a "none" sign). Top, bottom and shoes are always worn.
-- Each character remembers its own clothes. Hats, glasses and boots are scaled and shifted per character so they fit every head.
+- Each character remembers its own clothes. Hats are scaled and shifted per character and glasses sit higher on the bird and penguin; boots are drawn slightly larger over narrow trousers.
 - **Kaydet** (heart) stores character + clothes on the 8-slot **Karakterlerim** shelf; the same look is not stored twice; when the shelf is full the child taps the picture to replace. Tapping a shelf picture restores it.
 - The selected character, dressed the same way, is shown in the bottom-right corner of both mini games (`OyunKarakteri`) and on the level screen's back button.
 - BAŞLA leads to `LevelEkranı` with a playful transition.

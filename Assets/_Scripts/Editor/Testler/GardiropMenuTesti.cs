@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
@@ -162,6 +163,28 @@ public class GardiropMenuTesti
         Bas("Satir_Bas", "Kutu");
         Bas("RafButon");
         Assert.IsFalse(secici.AcikMi);
+    }
+
+    [UnityTest]
+    public IEnumerator SeciciAcikken_AyarlarUstteKalir()
+    {
+        yield return new EnterPlayMode();
+        yield return SceneManager.LoadSceneAsync("AvatarOlusturmaEkrani");
+        yield return null;
+        yield return null;
+
+        Bas("Satir_Bas", "Kutu");
+        Bas(AyarlarMenusu.ButonAdi);
+        yield return null;
+
+        var olay = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current)
+        {
+            position = Bul(AyarlarMenusu.MuzikButonAdi).position
+        };
+        var degen = new List<UnityEngine.EventSystems.RaycastResult>();
+        UnityEngine.EventSystems.EventSystem.current.RaycastAll(olay, degen);
+        Assert.IsNotEmpty(degen);
+        Assert.AreEqual(AyarlarMenusu.MuzikButonAdi, degen[0].gameObject.GetComponentInParent<Button>().name);
     }
 
     [UnityTest]
