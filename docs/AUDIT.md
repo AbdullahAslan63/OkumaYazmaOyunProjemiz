@@ -1,3 +1,20 @@
+# Gardırop turu (2026-12-26)
+
+Kapsam yalnız gardırop: her karakterde her parça Unity'de giydirilip bakıldı, menü yerleşimi gözden geçirildi. Dal `claude/gardirop`.
+
+| ID | Önem | Bulgu | Durum |
+|---|---|---|---|
+| UX-30 | P2 | Bere, ponpon ve kep kuş, tavşan, penguen, maymunda (hafifçe rakunda) kafadan taşıyordu; kedi ve kaplanda küçüktü; aslanın fesi büyük ve havadaydı | çözüldü (`Gardirop.ayarlar` tablosu) |
+| UX-31 | P2 | Kuş ve penguen gözlüğü göz hizasının 4–5 px altındaydı | çözüldü (aynı tablo) |
+| UX-32 | P2 | Botun konçu dar pantolonun altında kayboluyordu | çözüldü (katman sırası + 1,08 ölçek) |
+| UX-33 | P2 | 9 üst için oka 8 kez basmak gerekiyordu; bütün seçenekler bir arada görünmüyordu | çözüldü (`ParcaSecici`) |
+| UX-34 | P2 | Boş satırdaki soluk gölge giyili parça sanılıyordu | çözüldü (koyu yuva + "yok" işareti) |
+| UX-35 | P2 | 16 parlak ok ile BAŞLA yarışıyordu; düğmelerin boyu, hizası ve köşeleri farklıydı; Kaydet zeminsizdi | çözüldü (tek palet, ortak ölçüler) |
+| UX-8 | P2 | Çentikli telefonda kenar düğmeleri çentiğin altında kalabilir | ana menüde çözüldü (`GuvenliAlan`), cihazda denenmedi; seviye ekranı ve oyunlar açık |
+| UX-36 | P3 | Arka plan resminde "Try On" yazısı kalmıştı | çözüldü (yazı boyandı; orijinali `docs/gece/orijinaller`) |
+
+---
+
 # Proje denetimi (2026-12-19, ikinci tur)
 
 Kapsam: bu turda değişen alanlar (Level 2 rastgele balonlar, büyük soru bandı, ortak bitiş kartı `SonucKarti`) + 2026-12-16 denetiminden açık kalanlar. Beş denetçi (mimari/performans, UX, bağımlılık, test, güvenlik) çalıştı; P1'ler kodda doğrulandı. Bu turda **UnityMCP bağlıydı**: değişiklikler derlendi, EditMode testleri koşuldu (94 test: 93 geçti, 1 Explicit atlandı) ve Play'de MCP ile denendi.

@@ -23,12 +23,13 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
 ## Scripts (`Assets/_Scripts/`)
 | Folder | Script | Responsibility |
 |---|---|---|
-| Avatar | `Gardirop` | Plain static rules: 8 characters, catalog, gender / headscarf / dress rules, layer order, lion cap fix. Returns Resources paths |
+| Avatar | `Gardirop` | Plain static rules: 8 characters, catalog, gender / headscarf / dress rules, layer order, per-character fit table (`ayarlar`: scale + offset per `character/slot/item`). Returns Resources paths |
 | | `GardiropDefteri` | Per-character clothes + 8 saved looks; one JSON string in PlayerPrefs `Gardirop_Defter` |
 | | `AvatarYoneticisi` | Selected character (`Avatar_Hayvan`), expression, the defter; DDOL |
 | | `AvatarGorunumu` | World-space layered `SpriteRenderer`s under a `SortingGroup` (menu 10, games 7) |
 | | `KarakterResmi` | Same layers as UI `Image`s (portraits, shelf, level screen head) |
-| | `AvatarSecimEkrani`, `AvatarSahneKurucu`, `KayitRafi` | Main menu: clothing rows, portrait strip, save heart, shelf panel, BAŞLA, Çıkış |
+| | `AvatarSecimEkrani`, `AvatarSahneKurucu`, `KayitRafi` | Main menu: clothing rows, portrait strip, save heart, shelf panel, BAŞLA, Çıkış. Palette, sizes and shared pieces (`Cerceve`, `Dugme`…) live in `AvatarSahneKurucu` |
+| | `ParcaSecici` | Picker opened by tapping a row's picture: all items of that slot in a 3×3 grid over the side panel |
 | Ortak | `SesYoneticisi` | All audio: music per scene, `TiklamaSesiCal`, `DogruSesiCal`, `YanlisSesiCal`, `SoruPromptSesiCal`, `HarfSesiCal`, `ObjeSesiCal` (clip found by sprite name). Loaded from `Resources/SesYoneticisi` |
 | | `SahneGecisi` | Fade transitions |
 | | `GunesSayac` | 60 s timer: 15 rays × 4 s; `Baslat/Durdur/Duraklat/DevamEt`; shows seconds |
@@ -47,6 +48,7 @@ AvatarOlusturmaEkrani ──Oyna──► LevelEkranı ──Level 1──► Se
 | | `SesYoneticisi` (space SFX) | `UzayYaklasSesiCal/UzayUzaklasSesiCal/HarfSacilmaSesiCal/UyduBelirSesiCal/KilitliSesiCal`; clips fall back to `Resources/Ses/Uzay/*.wav` (made by `tools/gece/ses-uret.py`, stdlib only) |
 | | `OyunFontu` | Single font (Nunito Bold TMP asset `Resources/Fonts/OyunFontu`); `Al/Uygula/Kontur` helpers. Never set `outlineWidth` directly |
 | | `OyunLogosu`, `YayliYazi` | Main-menu logo: emblem + gradient/outlined/shadowed TMP title bent on an arc |
+| | `GuvenliAlan` | Root rect of the main menu; insets both sides equally by the larger `Screen.safeArea` margin |
 | | `AyarlarMenusu`, `SesAcKapaButonu` | Gear + settings panel (music toggle; state in `SesYoneticisi`, PlayerPrefs `SesKapali`) |
 | | `HarfObjeVerisi` | ScriptableObject: letter + object sprites |
 | | `OrtamPariltilari`, `YumusakPariltiYardimcisi`, `ButonTiklamaSesi` | Ambient sparkles, halo sprites, button SFX |

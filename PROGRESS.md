@@ -1,21 +1,24 @@
 # PROGRESS
 
-Son güncelleme: 2026-12-23 · Dal: `claude/gardirop` (`gece-calismasi`'ndan; birleştirilmedi, push yok)
+Son güncelleme: 2026-12-26 · Dal: `claude/gardirop` (`gece-calismasi`'ndan; birleştirilmedi)
 Eski durum notları, bitmiş planlar ve oturum günlüğü: `docs/progress-arsiv.md`.
 
-## Kullanıcı notu (2026-12-23)
-"Şimdilik bu branchte kalsın zira düzeltilmesi gereken epey nokta var." **`gece-calismasi`'na birleştirme.** Düzeltilecek noktalar henüz söylenmedi.
+## Kullanıcı notu (2026-12-26)
+Kıyafetler karakterlere otursun, gardırop menüsü profesyonelleşsin, soru sorulmasın, GitHub'a push'lansın. **`main`'e birleştirme yalnız kullanıcının onayından sonra.**
 
 ## Şu an
-Gardırop sistemi `claude/gardirop` dalında çalışıyor: 8 karakter (3 kız, 5 erkek, cinsiyet düğmesi yok), yeni giydirme menüsü, 8 yerlik "Karakterlerim" rafı; seçilen görünüm seviye ekranına ve iki mini oyuna taşınıyor. Eski 4 hayvanlık sistem silindi. Derleme temiz; EditMode 120 test, 119 geçti, 1 Explicit. Play'de menü (2:1, 20:9, 4:3), raf, kayıt kalıcılığı, seviye ekranı ve iki oyun görüldü. **Cihazda ve parmakla denenmedi; kullanıcı düzeltilecek çok nokta olduğunu söylüyor.**
+Kıyafetler 8 karakterin hepsinde Unity'de denendi ve oturtuldu (şapkalar, gözlük, bot). Menü yenilendi: ahşap çerçeveli paneller, sade oklar, resme dokununca açılan parça seçici, portre tepsisi, eşit boy düğmeler, çentik payı. Bulgular `docs/AUDIT.md` "Gardırop turu". Derleme temiz; EditMode 125 test, 124 geçti, 1 Explicit. Play'de menü 16:9, 20:9 ve 4:3'te, seçici, raf, ayarlar, seviye ekranı ve iki oyun görüldü. **Cihazda ve parmakla denenmedi.**
 
 ## Sıradaki işler
-0. `claude/gardirop` dalında kal; kullanıcıdan gardıropta düzeltilmesini istediği noktaların listesini al, her birini ayrı madde olarak buraya yaz, sonra sırayla düzelt. Menü kodu: `Assets/_Scripts/Avatar/AvatarSahneKurucu.cs` (yerleşim), `AvatarSecimEkrani.cs` (davranış), `Gardirop.cs` (giyim kuralları); testler `Editor/Testler/Gardirop*Testi.cs`.
+0. Kullanıcı menüye ve kıyafetlere bakar; onaylarsa `claude/gardirop` → `main` birleştirilir.
 1. Aşağıdaki "Gözle kontrol (gardırop)" listesi.
 2. Öneri (onaylanmadı): menüde sesli yönerge ya da el öğreticisi; çocuk "Kaydet" ve "Karakterlerim" yazılarını okuyamaz.
 3. ARC-1 devamı (onaylı): Sepet PuanBari + geri bildirim ikonları sahneye, ardından Level (`AUDIT.md` "Bake haritası"). Sonra ARC-5.
 
 ## Gözle kontrol (2026-12-23, gardırop)
+- [ ] Parça seçici parmakla: satırdaki resme dokun, birkaç parça dene, X ve Android Geri ile kapat.
+- [ ] Çentikli telefonda kenar düğmeleri çentiğin dışında kalıyor mu (`GuvenliAlan`).
+- [ ] Editörde logo harflerinin çevresinde ince kesik çizgiler görünebilir: açık editörün bellekteki yazı atlası kirlenmiş (taze atlasta yok). Editörü yeniden açınca sürüyorsa haber ver.
 - [ ] Telefonda ok ve portre boyutu; çocuk satır mantığını (ok, parça, ok) anlıyor mu; soluk satırlar anlaşılıyor mu.
 - [ ] Parmakla: oklar, portreler, Kaydet, raf, X ve Android Geri tuşu; tık sesleri.
 - [ ] BAŞLA zıplaması, karakter değişiminde kayma, kaydetme parıltısı ve sesi.
@@ -26,7 +29,6 @@ Gardırop sistemi `claude/gardirop` dalında çalışıyor: 8 karakter (3 kız, 
 ## Gardıroptan kalan
 - `_Art/Avatar` eski karakter/aksesuar resimleri artık kullanılmıyor; `GorselKatalogu` hâlâ belleğe alıyor. Unity içinden silinebilir (ok, logo ve UI görselleri kalmalı).
 - `SesYoneticisi.HayvanMuziginiCal` / `hayvanMuzikleri` hiçbir yerden çağrılmıyor (bu işten önce de böyleydi).
-- `.claude/skills` içinde eski anlatım kaldı: build-and-test "Arrows switch the animal; menu music changes per animal", ui-canvas-rules "10 / 11 Avatar body / accessory" (artık tek `SortingGroup`: menü 10, oyun 7).
 
 ## Gözle kontrol (2026-12-19)
 - [ ] **L2 balonlar:** her soruda 4 farklı renkli balon; obje plakası balonun içinde.
@@ -67,6 +69,7 @@ Onay kapısı 2026-12-16'da soruldu; 2026-12-19 turunda soru sorulmadı (kullan�
 - `Physics2D` simülasyon modu değiştirilmedi (sürükle-bırak `OverlapPoint`'e bağlı).
 - Ölü kod silmede ölçüt: tüm `Assets` (`.cs/.unity/.prefab`, Editor dahil) taramasında başvuru yok + derleme temiz. Eski seçici betikler ve `SolPaneliKur` zinciri gardırop işinde sahne bağlarıyla birlikte silindi (e820894).
 - Gardırop: `.claude/settings.json`, `OyunFontu.asset` ve `Minik_Gardirop_Tam_Paket_V2/` bilerek commit edilmedi.
+- Gardırop (2026-12-26): parça seçici plandaki orta kart yerine yan panelin yerinde açılır; yeni parça çizilmedi, giyim kuralları ve kayıt biçimi değişmedi.
 - Gardırop: elbise satırı sağ panelde en altta (erkek karakterde diğer satırlar yerinden oynamasın).
 - `.wav` dosyalarının 62 "değişmiş" görünmesi sandbox kaynaklı (okuma yasağı yüzünden git hash'leyemiyor); gerçek değişiklik değil, commit'lere alınmadı.
 
@@ -87,4 +90,5 @@ Onay kapısı 2026-12-16'da soruldu; 2026-12-19 turunda soru sorulmadı (kullan�
 - Efekt: menü ortam tozu, harita gezegen tozu, düğme basma dalgası, sayaçta son 10 sn kıvılcım, balon patlama konfetisi (`EfektYoneticisi.Patlat`'a yeni `EfektTuru` eklenir).
 
 ## Oturum günlüğü
+- **2026-12-26 gardırop oturtma + menü:** kıyafet ayar tablosu (469f03f), menü ve parça seçici, arka plandaki yazı, belgeler.
 - **2026-12-23 gardırop:** sanat + giyim kuralları + kayıt defteri (36c228c); menü, raf, oyun köşesi, seviye portresi, eski avatar sistemi silindi [ARC-2, ARC-4] (e820894); belgeler (1fbdc78). Bağımsız gözden geçirme yapılmadı. Kullanıcı: birleştirme yok, düzeltilecek çok nokta var.

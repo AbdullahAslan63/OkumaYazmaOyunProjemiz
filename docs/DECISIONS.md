@@ -2,13 +2,20 @@
 
 Biçim: tarih · karar · neden · sonuç.
 
+## 2026-12-26 (gardırop düzeni)
+- **Kıyafet oturtma tek tabloda.** `Gardirop.ayarlar`: anahtar `karakter/yuva/parça`, yoksa `karakter/yuva`; değer ölçek + kayma. PNG'lere dokunulmadı (paketin kaynak çizimleri yok). Aslana özel 1,25× kuralının yerine geçti. Test, berenin kafadan taşmadığını PNG'lerden ölçer.
+- **Bot dar pantolonun üstünde, şalvar, etek ve elbisenin altında.** Konç paçayı kenardan da örtsün diye bot 1,08× çizilir.
+- **Parça seçici yan panelin yerinde açılır.** Ortayı kaplayan kart düşünüldü, elendi: çocuk parçayı denerken karakteri görmeli. Dokunuş hemen giydirir, seçici açık kalır.
+- **Dolap görünümü.** Ahşap çerçeve, raf tahtası, sade ok; tek sarı düğme BAŞLA (ve küçük ayarlar dişlisi).
+- **Güvenli alan boşluğu iki yana eşit verilir.** Ortadaki öğeler kaymaz, telefon ters çevrilince yerleşim değişmez.
+
 ## 2026-12-23 (gardırop)
 - **Cinsiyet düğmesi yok, cinsiyet karakterin parçası.** 3 kız (Kedi, Kuş, Penguen), 5 erkek. Kullanıcı kararı. Kurallar tek saf sınıfta (`Gardirop`), arayüz yalnız izin verilen parçaları görür.
 - **Başörtüsünde etek, şalvar, elbise.** Kullanıcı kararı.
 - **İki yan panel + altta portre şeridi.** Kullanıcı kararı; 8 kategori tek panele sığmıyordu, 8 karakter okla gezilirse çocuk aradığını bulamıyor.
 - **PNG katmanları çalışma zamanında üst üste.** Paketin atlası + JSON'u (ek ayrıştırma, büyük doku) ve hazır birleşik resimler (kombinasyon sayısı) elendi.
 - **Sanat `_Art/Avatar` dışında, `Resources` altında.** `GorselKatalogu` `_Art/Avatar`'ı komple belleğe alıyor; gardırop yalnız giyilen katmanı yükler.
-- **Aslanın şapkaları 1,25× büyütülüyor.** Yeni çizim istemeden yeleye oturuyor.
+- ~~**Aslanın şapkaları 1,25× büyütülüyor.**~~ 2026-12-26'da genel ayar tablosuna taşındı.
 
 ## 2026-12-19 (/iyilestir: ARC-1 HarfSecme)
 - **Sahneye taşınan UI yalnız asset'e başvurur.** Kodla çizilen şekiller (yuvarlak dörtgen, daire, ışın, düz beyaz, ev, parıltı elipsi) önce PNG'ye yazıldı (`Assets/_Art/Ortak/Resources/UI/Sekiller`, Editor menüsü + `AssetPostprocessor`). Çalışma zamanında üretilen `Sprite` sahneye kaydedilemez (kayıtta boş kalır); test bunu denetler. Kod yolu yedek olarak durur.

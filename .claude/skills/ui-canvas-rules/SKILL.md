@@ -28,7 +28,7 @@ Players are young children who cannot read yet; the game runs on phones and Wind
 |---|---|
 | 1 / 3 | Waiting / active balloon (`BalonKuyrugu`); 3 also the light cone |
 | 5 | Object sprites (`SepetOyunYoneticisi`, `SepetDemoKurucu`) |
-| 10 / 11 | Avatar body / accessory |
+| 7 / 10 | Avatar, one `SortingGroup` (`AvatarGorunumu`): 7 in the mini games, 10 in the menu |
 | 12 | Letter text on a balloon (TMP `MeshRenderer`) |
 | 29 / 30 / 31 | Dragged object children / object / particles (`ObjeSurukleme`) |
 | 50 | Ambient sparkles (`OrtamPariltilari`) |

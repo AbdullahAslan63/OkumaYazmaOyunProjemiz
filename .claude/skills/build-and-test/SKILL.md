@@ -16,7 +16,7 @@ There are no automated tests. "Done" means: compiles clean, and the affected row
 Start from `AvatarOlusturmaEkrani`. Run the rows the change touches; run all of them before a release. Play mode can be driven with `manage_editor` play/stop, but taps and drags need the user: list the rows for them to check.
 
 **Menu and level select**
-- [ ] Arrows switch the animal; menu music changes per animal; the choice survives a restart.
+- [ ] Portraits switch the character; arrows and the picker (tap a row's picture) change clothes; Kaydet and the Karakterlerim shelf work; the look survives a restart.
 - [ ] Oyna fades to `LevelEkranı`; cards show best stars; levels 3–10 are locked; music toggle works.
 
 **Both mini games**

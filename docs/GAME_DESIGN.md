@@ -5,13 +5,13 @@ It runs on mobile and on Windows interactive whiteboards, so UI must be large an
 Chapter 1 teaches vowel first letters: A E I İ O Ö U Ü.
 
 ## Main menu: `AvatarOlusturmaEkrani`
-- The character stands in the middle. Two side panels hold one row per clothing category (arrow, selected item, arrow): left = headwear, glasses, scarf, gloves; right = top, bottom, shoes, dress. A portrait strip at the bottom picks one of 8 characters. **BAŞLA** (play) bottom right, **Çıkış** top right, settings top left.
+- The character stands in the middle. Two side panels hold one row per clothing category (arrow, selected item, arrow). Tapping the item's picture opens a picker over that panel with every item of the category; a tap puts it on at once, the picker stays open, X closes it. Rows: left = headwear, glasses, scarf, gloves; right = top, bottom, shoes, dress. A portrait strip at the bottom picks one of 8 characters. **BAŞLA** (play) bottom right, **Çıkış** top right, settings top left.
 - **No gender button.** Gender is part of the character: Kedi, Kuş, Penguen are girls; Tavşan, Rakun, Maymun, Aslan, Kaplan are boys. Rows only offer what that character may wear:
   - girls only: skirt, both dresses, headscarf, bow, mary-jane shoes; boys only: flat cap, fez. Everything else is shared.
   - **Headscarf:** bottoms are limited to skirt or şalvar (trousers turn into a skirt and come back when the scarf is removed); the neck-scarf row is dimmed and disabled.
   - **Dress** (girls only row): while worn, top and bottom are dimmed; tapping either arrow takes the dress off.
-- "None" is an option for headwear, glasses, scarf, gloves and dress (faded icon). Top, bottom and shoes are always worn.
-- Each character remembers its own clothes. The lion's caps are drawn 1.25× larger so they sit on the mane.
+- "None" is an option for headwear, glasses, scarf, gloves and dress (dark slot, faded icon and a "none" sign). Top, bottom and shoes are always worn.
+- Each character remembers its own clothes. Hats, glasses and boots are scaled and shifted per character so they fit every head.
 - **Kaydet** (heart) stores character + clothes on the 8-slot **Karakterlerim** shelf; the same look is not stored twice; when the shelf is full the child taps the picture to replace. Tapping a shelf picture restores it.
 - The selected character, dressed the same way, is shown in the bottom-right corner of both mini games (`OyunKarakteri`) and on the level screen's back button.
 - BAŞLA leads to `LevelEkranı` with a playful transition.
