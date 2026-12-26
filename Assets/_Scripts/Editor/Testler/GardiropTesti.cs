@@ -280,6 +280,23 @@ public class GardiropTesti
     }
 
     [Test]
+    public void ParcaSecici_ButunSeceneklereYeter()
+    {
+        for (int c = 0; c < Gardirop.KarakterSayisi; c++)
+            foreach (Yuva y in Yuvalar)
+                Assert.LessOrEqual(Gardirop.Secenekler(c, Gardirop.Varsayilan(c), y).Count, ParcaSecici.Hucre,
+                    Gardirop.Anahtar(c) + "/" + y);
+    }
+
+    [Test]
+    public void GuvenliAlan_CentigiIkiYanaEsitPaylastirir()
+    {
+        Assert.AreEqual(0f, GuvenliAlan.YanPay(new Rect(0, 0, 2400, 1080), 2400));
+        Assert.AreEqual(0.05f, GuvenliAlan.YanPay(new Rect(120, 0, 2280, 1080), 2400), 0.0001f);
+        Assert.AreEqual(0.05f, GuvenliAlan.YanPay(new Rect(0, 0, 2280, 1080), 2400), 0.0001f);
+    }
+
+    [Test]
     public void Defter_GidisDonus()
     {
         var d = new GardiropDefteri();

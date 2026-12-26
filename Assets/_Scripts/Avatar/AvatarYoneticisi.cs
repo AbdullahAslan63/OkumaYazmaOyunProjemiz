@@ -120,6 +120,14 @@ public class AvatarYoneticisi : MonoBehaviour
         GorunumuYenile();
     }
 
+    /// <summary>Parça seçiciden doğrudan giydirir ("" = çıkar).</summary>
+    public void ParcaGiy(Yuva yuva, string parca)
+    {
+        Gardirop.Giy(seciliHayvanIndex, GuncelKiyafet, yuva, parca);
+        Kaydet();
+        GorunumuYenile();
+    }
+
     /// <summary>Raftaki karakteri ve kıyafeti geri getirir; boş yerde false.</summary>
     public bool RaftanYukle(int yer)
     {

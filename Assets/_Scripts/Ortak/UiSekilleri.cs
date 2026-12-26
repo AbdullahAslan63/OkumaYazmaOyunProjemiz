@@ -24,6 +24,8 @@ public static class UiSekilleri
     static Sprite isinlar;
     static Sprite duzBeyaz;
     static Sprite kalp;
+    static Sprite ok;
+    static Sprite yok;
 
     // Editor bake aracı okunabilir doku ister; normalde GPU'ya yüklenip CPU kopyası bırakılır
     static bool okunabilirUret;
@@ -204,6 +206,48 @@ public static class UiSekilleri
         kalp = Sprite.Create(DokuOlustur(n, px), new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f);
         kalp.name = "UiKalp";
         return kalp;
+    }
+
+    /// <summary>Sağa bakan, ucu yuvarlak sade ok (sola için ölçeği çevirin).</summary>
+    public static Sprite OkAl()
+    {
+        if (ok == null)
+            ok = MesafeCiz("UiOk", (x, y) => Mathf.Min(
+                ParcayaUzaklik(x, y, -0.13f, 0.27f, 0.14f, 0f),
+                ParcayaUzaklik(x, y, -0.13f, -0.27f, 0.14f, 0f)) - 0.095f);
+        return ok;
+    }
+
+    /// <summary>"Yok" işareti: içinden çizgi geçen halka.</summary>
+    public static Sprite YokAl()
+    {
+        if (yok == null)
+            yok = MesafeCiz("UiYok", (x, y) => Mathf.Min(
+                Mathf.Abs(Mathf.Sqrt(x * x + y * y) - 0.4f) - 0.06f,
+                ParcayaUzaklik(x, y, -0.28f, -0.28f, 0.28f, 0.28f) - 0.06f));
+        return yok;
+    }
+
+    // Merkeze göre (-0.5..0.5) işaretli uzaklık: eksi değer şeklin içi, kenar bir pikselde yumuşar
+    static Sprite MesafeCiz(string ad, System.Func<float, float, float> uzaklik)
+    {
+        const int n = 128;
+        Color[] px = new Color[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+                px[y * n + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(
+                    0.5f - n * uzaklik((x + 0.5f) / n - 0.5f, (y + 0.5f) / n - 0.5f)));
+        Sprite sp = Sprite.Create(DokuOlustur(n, px), new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f);
+        sp.name = ad;
+        return sp;
+    }
+
+    static float ParcayaUzaklik(float x, float y, float ax, float ay, float bx, float by)
+    {
+        Vector2 a = new Vector2(ax, ay);
+        Vector2 ab = new Vector2(bx, by) - a;
+        Vector2 ap = new Vector2(x, y) - a;
+        return (ap - ab * Mathf.Clamp01(Vector2.Dot(ap, ab) / ab.sqrMagnitude)).magnitude;
     }
 
     /// <summary>

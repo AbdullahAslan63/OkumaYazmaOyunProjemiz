@@ -129,6 +129,42 @@ public class GardiropMenuTesti
     }
 
     [UnityTest]
+    public IEnumerator ParcaSecici_ResimdenAcilir_Giydirir_VeSatirKalkincaKapanir()
+    {
+        yield return new EnterPlayMode();
+        yield return SceneManager.LoadSceneAsync("AvatarOlusturmaEkrani");
+        yield return null;
+        yield return null;
+
+        Bas("Portre0");
+        Bas("Satir_Elbise", "Kutu");
+        ParcaSecici secici = Bul("ParcaSecici").GetComponent<ParcaSecici>();
+        Assert.IsTrue(secici.AcikMi);
+        Assert.IsTrue(Bul("Parca0").Find("Yok").gameObject.activeSelf, "ilk hücre: yok");
+        Bas("Parca1");
+        Assert.AreEqual("lale", Defter().Guncel(0).elbise);
+        Assert.IsTrue(secici.AcikMi, "çocuk denemeye devam edebilsin");
+        Assert.IsFalse(Bul("Parca3").gameObject.activeSelf, "boş hücre görünmez");
+        Bas("Parca0");
+        Assert.AreEqual("", Defter().Guncel(0).elbise);
+
+        // Erkek karakterde elbise satırı yok: seçici de açık kalmaz
+        Bas("Portre3");
+        Assert.IsFalse(secici.AcikMi);
+
+        Bas("Satir_Ust", "Kutu");
+        Bas("Parca4");
+        Assert.AreEqual(Gardirop.Katalog(Yuva.Ust)[4], Defter().Guncel(3).ust);
+        Bas("SeciciKapat");
+        Assert.IsFalse(secici.AcikMi);
+
+        // Raf açılırken seçici kapanır: Geri tuşu tek pencere görür
+        Bas("Satir_Bas", "Kutu");
+        Bas("RafButon");
+        Assert.IsFalse(secici.AcikMi);
+    }
+
+    [UnityTest]
     public IEnumerator OyunKosesi_SeciliKarakteriAyniKiyafetleGosterir()
     {
         var defter = new GardiropDefteri();

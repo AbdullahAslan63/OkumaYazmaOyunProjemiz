@@ -20,7 +20,8 @@ public class AyarlarMenusu : MonoBehaviour
     private const string VolumeKapaliYol = "Assets/volume-off.png";
 
     private static readonly Color Sari = new Color(1f, 0.85f, 0.15f, 1f);
-    private static readonly Color Krem = new Color(0.96f, 0.90f, 0.78f, 1f);
+    private static readonly Color Krem = new Color(1f, 0.96f, 0.88f, 1f);
+    private static readonly Color Ahsap = new Color(0.72f, 0.44f, 0.22f, 1f);
     private static readonly Color Kahve = new Color(0.35f, 0.20f, 0.10f, 1f);
 
     // Açık panel (kapalıyken null/pasif)
@@ -88,6 +89,7 @@ public class AyarlarMenusu : MonoBehaviour
         disliRt.anchorMax = new Vector2(0f, 1f);
         disliRt.pivot = new Vector2(0.5f, 0.5f);
         disliRt.anchoredPosition = konum;
+        disli.GetComponent<Image>().sprite = UiSekilleri.DaireAl();
         disli.GetComponent<Image>().color = Sari;
 
         Image ikon = ImageOlustur(disli.transform, "DisliIkon", new Vector2(72f, 72f));
@@ -118,8 +120,9 @@ public class AyarlarMenusu : MonoBehaviour
         RectTransform perdeRt = (RectTransform)perde.transform;
         perdeRt.anchorMin = Vector2.zero;
         perdeRt.anchorMax = Vector2.one;
-        perdeRt.offsetMin = Vector2.zero;
-        perdeRt.offsetMax = Vector2.zero;
+        // Kök güvenli alanın içinde olabilir; perde yine ekran kenarına ulaşsın
+        perdeRt.offsetMin = new Vector2(-400f, -400f);
+        perdeRt.offsetMax = new Vector2(400f, 400f);
         perde.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.35f);
         perde.GetComponent<Button>().onClick.AddListener(PaneliKapat);
 
@@ -133,10 +136,12 @@ public class AyarlarMenusu : MonoBehaviour
         kartRt.sizeDelta = new Vector2(420f, 190f);
         kartRt.anchoredPosition = new Vector2(disliKonum.x - 48f, disliKonum.y - 48f - 16f);
         Image kartImg = kart.GetComponent<Image>();
-        kartImg.color = Krem;
-        Outline cerceve = kart.AddComponent<Outline>();
-        cerceve.effectColor = new Color(0.45f, 0.28f, 0.14f, 1f);
-        cerceve.effectDistance = new Vector2(4f, -4f);
+        kartImg.color = Ahsap;
+        UiSekilleri.YuvarlakKoseUygula(kartImg, 40f);
+        Image zemin = ImageOlustur(kart.transform, "Zemin", new Vector2(404f, 174f));
+        zemin.color = Krem;
+        zemin.raycastTarget = false;
+        UiSekilleri.YuvarlakKoseUygula(zemin, 32f);
 
         TextMeshProUGUI baslik = YaziOlustur(kart.transform, "Baslik", "Ayarlar", 40f, new Vector2(0f, 60f), new Vector2(380f, 56f));
         baslik.fontStyle = FontStyles.Bold;
@@ -145,6 +150,7 @@ public class AyarlarMenusu : MonoBehaviour
         etiket.alignment = TextAlignmentOptions.MidlineLeft;
 
         Button muzik = ButonOlustur(kart.transform, MuzikButonAdi, new Vector2(120f, -30f), new Vector2(100f, 100f));
+        muzik.GetComponent<Image>().sprite = UiSekilleri.DaireAl();
         muzik.GetComponent<Image>().color = Sari;
         Image muzikIkon = ImageOlustur(muzik.transform, "SesIkon", new Vector2(76f, 76f));
         muzikIkon.preserveAspect = true;

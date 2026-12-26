@@ -11,16 +11,13 @@ public class KayitRafi : MonoBehaviour
     public const string KokAdi = "KayitRafi";
 
     static readonly Color Karartma = new Color(0.10f, 0.05f, 0.12f, 0.70f);
-    static readonly Color Kart = new Color(1f, 0.96f, 0.88f, 1f);
-    static readonly Color Bos = new Color(0.92f, 0.86f, 0.74f, 1f);
-    static readonly Color Secili = new Color(1f, 0.85f, 0.15f, 1f);
-    static readonly Color Kahve = new Color(0.35f, 0.20f, 0.10f, 1f);
 
     AvatarSecimEkrani ekran;
     TextMeshProUGUI baslik;
     readonly Button[] yerler = new Button[GardiropDefteri.Yer];
     readonly KarakterResmi[] resimler = new KarakterResmi[GardiropDefteri.Yer];
     readonly GameObject[] bosKalpler = new GameObject[GardiropDefteri.Yer];
+    readonly GameObject[] zeminler = new GameObject[GardiropDefteri.Yer];
     bool uzerineYazma;
 
     public static KayitRafi Olustur(Transform tuval, AvatarSecimEkrani ekran)
@@ -37,17 +34,24 @@ public class KayitRafi : MonoBehaviour
 
     void Kur()
     {
-        Image kart = AvatarSahneKurucu.Kutu(transform, "Kart", new Vector2(1180f, 820f), Kart, 60f);
+        Image kart = AvatarSahneKurucu.Cerceve(transform, "Kart", new Vector2(1200f, 840f), 60f);
 
-        baslik = AvatarSahneKurucu.Yazi(kart.transform, "", 56f, Kahve);
-        AvatarSahneKurucu.Yay(baslik.rectTransform, new Vector2(0f, 0.86f), new Vector2(1f, 0.98f));
+        baslik = AvatarSahneKurucu.Yazi(kart.transform, "", 56f, AvatarSahneKurucu.YaziKahve);
+        AvatarSahneKurucu.Yay(baslik.rectTransform, new Vector2(0f, 0.85f), new Vector2(1f, 0.97f));
 
         for (int i = 0; i < yerler.Length; i++)
         {
-            Button dugme = AvatarSahneKurucu.Dugme(kart.transform, "Yer" + i, new Vector2(260f, 320f), Bos, 36f);
+            Button dugme = AvatarSahneKurucu.Dugme(kart.transform, "Yer" + i, new Vector2(260f, 310f), AvatarSahneKurucu.Yuvacik, 36f);
             ((RectTransform)dugme.transform).anchoredPosition =
-                new Vector2((i % 4 - 1.5f) * 280f, i < 4 ? 110f : -230f);
+                new Vector2((i % 4 - 1.5f) * 280f, i < 4 ? 124f : -210f);
             yerler[i] = dugme;
+
+            // Beyaz iç zemin: düğmenin kendi rengi seçili kayıtta çerçeve olur
+            Image zemin = AvatarSahneKurucu.Kutu(dugme.transform, "Zemin", Vector2.zero, Color.white, 28f);
+            zemin.raycastTarget = false;
+            AvatarSahneKurucu.Yay(zemin.rectTransform, Vector2.zero, Vector2.one);
+            zemin.rectTransform.sizeDelta = new Vector2(-20f, -20f);
+            zeminler[i] = zemin.gameObject;
 
             Image kalp = AvatarSahneKurucu.Resim(dugme.transform, "Kalp", UiSekilleri.KalpAl(), new Color(1f, 1f, 1f, 0.7f));
             AvatarSahneKurucu.Yay(kalp.rectTransform, new Vector2(0.32f, 0.37f), new Vector2(0.68f, 0.63f));
@@ -62,7 +66,7 @@ public class KayitRafi : MonoBehaviour
             dugme.onClick.AddListener(() => Sec(yer));
         }
 
-        Button kapat = AvatarSahneKurucu.DaireDugme(kart.transform, "KapatButon", 130f, new Color(0.90f, 0.32f, 0.30f, 1f));
+        Button kapat = AvatarSahneKurucu.DaireDugme(kart.transform, "KapatButon", 130f, AvatarSahneKurucu.Kirmizi);
         RectTransform rt = (RectTransform)kapat.transform;
         rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
         rt.anchoredPosition = new Vector2(-20f, -20f);
@@ -83,8 +87,9 @@ public class KayitRafi : MonoBehaviour
             GardiropKaydi kayit = yonetici != null ? yonetici.Defter.Kayit(i) : null;
             resimler[i].gameObject.SetActive(kayit != null);
             bosKalpler[i].SetActive(kayit == null);
+            zeminler[i].SetActive(kayit != null);
             yerler[i].interactable = kayit != null;
-            yerler[i].image.color = kayit == null ? Bos : i == simdiki ? Secili : Color.white;
+            yerler[i].image.color = kayit != null && i == simdiki ? AvatarSahneKurucu.Secili : AvatarSahneKurucu.Yuvacik;
             if (kayit != null)
                 resimler[i].Goster(kayit.karakter, kayit.kiyafet);
         }

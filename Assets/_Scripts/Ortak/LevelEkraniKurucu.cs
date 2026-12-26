@@ -118,9 +118,11 @@ public class LevelEkraniKurucu : MonoBehaviour
         geriRt.anchorMax = new Vector2(0f, 1f);
         geriRt.pivot = new Vector2(0.5f, 0.5f);
         geriRt.anchoredPosition = new Vector2(100f, -90f);
+        // Yanındaki ayarlar düğmesi gibi yuvarlak
+        geri.GetComponent<Image>().sprite = UiSekilleri.DaireAl();
         geri.GetComponent<Image>().color = SariSecili;
         // İkon: seçili karakterin kıyafetli kafası
-        RectTransform profil = ImageOlustur(geri.transform, "ProfilIkon", Vector2.zero, new Vector2(80f, 80f)).rectTransform;
+        RectTransform profil = ImageOlustur(geri.transform, "ProfilIkon", Vector2.zero, new Vector2(84f, 84f)).rectTransform;
         ProfiliCiz(profil);
         GezegenSecimi gs = canvasRoot.GetComponentInChildren<GezegenSecimi>(true);
         // Bölüme yakınlaşılmışken geri = uzaklaş; değilse önceki ekrana dön
@@ -413,11 +415,12 @@ public class LevelEkraniKurucu : MonoBehaviour
 
     static void ProfiliCiz(RectTransform ikon)
     {
-        // Image yalnız yer tutar; omuzlar kutu dışına taşmasın
+        // Yuvarlak zemin; omuzlar dışına taşmasın
         Image zemin = ikon.GetComponent<Image>();
-        zemin.color = Color.clear;
+        zemin.sprite = UiSekilleri.DaireAl();
+        zemin.color = AvatarSahneKurucu.PortreZemini;
         zemin.raycastTarget = false;
-        ikon.gameObject.AddComponent<RectMask2D>();
+        ikon.gameObject.AddComponent<Mask>().showMaskGraphic = true;
 
         int karakter = AvatarYoneticisi.Instance != null
             ? AvatarYoneticisi.Instance.seciliHayvanIndex

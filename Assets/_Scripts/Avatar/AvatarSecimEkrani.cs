@@ -9,7 +9,9 @@ public class GardiropSatiri
     public Yuva yuva;
     public GameObject kok;
     public CanvasGroup grup;
+    public Button kutu;
     public Image simge;
+    public GameObject yok;
     public Button onceki;
     public Button sonraki;
 }
@@ -37,13 +39,15 @@ public class AvatarSecimEkrani : MonoBehaviour
     [System.NonSerialized] public GameObject[] portreHalkalari;
     [System.NonSerialized] public RectTransform kaydetButon;
     [System.NonSerialized] public RectTransform rafButon;
+    [System.NonSerialized] public Transform oynaButon;
     [System.NonSerialized] public KayitRafi raf;
+    [System.NonSerialized] public ParcaSecici secici;
 
     // Ayakların ekran altından yüksekliği ve karakterin en büyük boyu (tuval birimi)
-    const float AyakKenari = 170f;
+    const float AyakKenari = 178f;
     const float EnBuyukBoy = 640f;
 
-    static readonly Color BosSimge = new Color(0.45f, 0.42f, 0.40f, 0.30f);
+    static readonly Color BosSimge = new Color(0.45f, 0.36f, 0.26f, 0.28f);
 
     // Karakterin durduğu yer; karakter değişince buraya kayar
     Vector3 karakterTaban;
@@ -120,22 +124,24 @@ public class AvatarSecimEkrani : MonoBehaviour
             satir.grup.alpha = durum == YuvaDurumu.Acik ? 1f : 0.35f;
             satir.onceki.interactable = durum != YuvaDurumu.Kapali;
             satir.sonraki.interactable = durum != YuvaDurumu.Kapali;
+            satir.kutu.interactable = durum != YuvaDurumu.Kapali;
 
             string parca = kiyafet.Al(satir.yuva);
             bool bos = parca == "";
-            // Boş satırda ilk seçeneğin soluk gölgesi durur
+            // Boş satır: koyu yuva, ne konacağını gösteren soluk gölge ve "yok" işareti
             if (bos)
                 parca = Gardirop.Secenekler(karakter, kiyafet, satir.yuva)[1];
             satir.simge.sprite = Resources.Load<Sprite>(Gardirop.SimgeYolu(satir.yuva, parca));
             satir.simge.color = bos ? BosSimge : Color.white;
+            satir.kutu.image.color = bos ? AvatarSahneKurucu.Yuvacik : Color.white;
+            satir.yok.SetActive(bos);
         }
 
         // Elbise satırı olmayan karakterde sağ panel 3 satıra kısalır
-        if (sagPanel != null && solPanel != null)
-        {
-            float satirBoyu = (solPanel.sizeDelta.y - 20f) / 4f;
-            sagPanel.sizeDelta = new Vector2(sagPanel.sizeDelta.x, sagSatir * satirBoyu + 20f);
-        }
+        if (sagPanel != null)
+            sagPanel.sizeDelta = AvatarSahneKurucu.PanelBoyutu(sagSatir);
+        if (secici != null)
+            secici.Yenile(karakter, kiyafet);
 
         if (portreler == null)
             return;
@@ -150,6 +156,22 @@ public class AvatarSecimEkrani : MonoBehaviour
     {
         if (Yonetici == null) return;
         Yonetici.ParcaDegistir(yuva, yon);
+        Yenile();
+    }
+
+    /// <summary>Satırdaki resim: o yuvanın bütün parçalarını panelin yerinde açar.</summary>
+    public void SeciciAc(Yuva yuva)
+    {
+        if (Yonetici == null) return;
+        GardiropSatiri satir = satirlar.Find(s => s.yuva == yuva);
+        secici.Ac(yuva, (RectTransform)satir.kok.transform.parent);
+        secici.Yenile(Yonetici.seciliHayvanIndex, Yonetici.GuncelKiyafet);
+    }
+
+    public void ParcaSec(Yuva yuva, string parca)
+    {
+        if (Yonetici == null) return;
+        Yonetici.ParcaGiy(yuva, parca);
         Yenile();
     }
 
@@ -168,7 +190,7 @@ public class AvatarSecimEkrani : MonoBehaviour
         if (Yonetici == null) return;
         if (Yonetici.Defter.Ekle(Yonetici.seciliHayvanIndex) < 0)
         {
-            raf.Ac(true);
+            RafiGoster(true);
             return;
         }
         Yonetici.Kaydet();
@@ -177,7 +199,14 @@ public class AvatarSecimEkrani : MonoBehaviour
 
     public void RafiAc()
     {
-        raf.Ac(false);
+        RafiGoster(false);
+    }
+
+    // Geri tuşu tek pencereyi kapatsın diye seçici açık kalmaz
+    void RafiGoster(bool uzerineYaz)
+    {
+        secici.Kapat();
+        raf.Ac(uzerineYaz);
     }
 
     public void RaftanYukle(int yer)
@@ -249,7 +278,7 @@ public class AvatarSecimEkrani : MonoBehaviour
         if (avatarGorunumu != null && tabanHazir)
             avatarGorunumu.transform.position = karakterTaban;
 
-        Transform btn = transform.Find("OynaButon");
+        Transform btn = oynaButon;
         if (btn != null)
         {
             Vector3 olcek = btn.localScale;

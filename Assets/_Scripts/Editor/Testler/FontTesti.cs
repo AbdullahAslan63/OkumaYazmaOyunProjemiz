@@ -218,7 +218,7 @@ public class FontTesti
         var t = typeof(AvatarSahneKurucu);
         Color yazi = RenkAl(t, "YaziKahve");
         Assert.GreaterOrEqual(Kontrast(yazi, RenkAl(t, "SariOyna")), MinKontrast, "BAŞLA");
-        Assert.GreaterOrEqual(Kontrast(yazi, RenkAl(t, "KremCikis")), MinKontrast, "Çıkış");
+        Assert.GreaterOrEqual(Kontrast(yazi, RenkAl(t, "Krem")), MinKontrast, "Çıkış");
     }
 }
 #endif
